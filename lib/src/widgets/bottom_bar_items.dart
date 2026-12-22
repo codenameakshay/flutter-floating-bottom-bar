@@ -241,14 +241,16 @@ class BottomBarItems extends StatelessWidget {
       return track == null ? row : track(row, reveal: reveal);
     }
 
+    final resolvedLabelBehavior =
+        rowLabelBehavior(this) ??
+        itemThemeOf(context).labelBehavior ??
+        BottomBarLabelBehavior.alwaysShow;
     return BottomBarItemsScope(
-      labelBehavior:
-          rowLabelBehavior(this) ??
-          itemThemeOf(context).labelBehavior ??
-          BottomBarLabelBehavior.alwaysShow,
+      labelBehavior: resolvedLabelBehavior,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final sideLabelBreakpoint = itemThemeOf(context).sideLabelBreakpoint;
+          final theme = itemThemeOf(context);
+          final sideLabelBreakpoint = theme.sideLabelBreakpoint;
           final sideLabels =
               sideLabelBreakpoint != null &&
               constraints.hasBoundedWidth &&
@@ -278,7 +280,25 @@ class BottomBarItems extends StatelessWidget {
           final actionWidth = action == null
               ? 0.0
               : centerActionGeometry(context, action).slotWidth;
-          if (constraints.maxWidth < children.length * 48 + actionWidth) {
+          final minItemWidth = sideLabels
+              ? math.max(
+                  48.0,
+                  ((theme.sideLabelPadding ?? theme.padding)
+                              ?.resolve(Directionality.of(context))
+                              .horizontal ??
+                          16.0) +
+                      math.max(
+                        theme.iconSize ?? IconTheme.of(context).size ?? 24.0,
+                        theme.selectedIconSize ?? 0.0,
+                      ) +
+                      (resolvedLabelBehavior ==
+                              BottomBarLabelBehavior.alwaysHide
+                          ? 0.0
+                          : 4.0),
+                )
+              : 48.0;
+          if (constraints.maxWidth <
+              children.length * minItemWidth + actionWidth) {
             return withItemHeight(
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
@@ -401,6 +421,7 @@ class _SelectableItemsState extends State<_SelectableItems>
 
   late final IndicatorMotion _motion;
   bool _reduceMotion = false;
+  bool? _hasSideLabelBreakpoint;
   BottomBarIndicator? _indicator;
   BottomBarHaptics _haptics = BottomBarHaptics.none;
 
@@ -428,9 +449,14 @@ class _SelectableItemsState extends State<_SelectableItems>
 
   void _syncTheme() {
     final theme = itemThemeOf(context);
+    final hasSideLabelBreakpoint = theme.sideLabelBreakpoint != null;
+    final breakpointToggled =
+        _hasSideLabelBreakpoint != null &&
+        _hasSideLabelBreakpoint != hasSideLabelBreakpoint;
+    _hasSideLabelBreakpoint = hasSideLabelBreakpoint;
     _indicator = effectiveIndicator(widget.items.indicator, theme.indicator);
     _haptics = theme.haptics ?? BottomBarHaptics.none;
-    if (_indicator == null && _dragIndex != null) {
+    if ((_indicator == null || breakpointToggled) && _dragIndex != null) {
       _dragIndex = null;
       _settle();
     }

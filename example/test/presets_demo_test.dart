@@ -6,10 +6,13 @@ import 'package:flutter_floating_bottom_bar_example/main.dart';
 Future<void> _openPresets(
   WidgetTester tester, {
   Size size = const Size(390, 844),
+  double textScale = 1,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   tester.binding.platformDispatcher.defaultRouteNameTestValue = '/presets';
   addTearDown(tester.binding.platformDispatcher.clearDefaultRouteNameTestValue);
 
@@ -46,7 +49,7 @@ void main() {
       ('M3 toolbar', 'BottomBarThemeData.material3Toolbar()'),
       (
         'M3 toolbar vibrant',
-        'BottomBarThemeData\n  .material3Toolbar(vibrant: colorScheme)',
+        'BottomBarThemeData.material3Toolbar(vibrant: colorScheme)',
       ),
     ]) {
       await tester.ensureVisible(find.text(label));
@@ -98,4 +101,23 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  for (final textScale in const [1.0, 2.0]) {
+    testWidgets('vibrant toolbar keeps the app bar toolbar at full height '
+        '(textScale: $textScale)', (tester) async {
+      await _openPresets(
+        tester,
+        size: const Size(900, 700),
+        textScale: textScale,
+      );
+      await tester.ensureVisible(find.text('M3 toolbar vibrant'));
+      await tester.tap(find.text('M3 toolbar vibrant'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(NavigationToolbar)).height,
+        kToolbarHeight,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

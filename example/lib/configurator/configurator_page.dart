@@ -269,7 +269,7 @@ class _ConfiguratorPageState extends State<ConfiguratorPage> {
         dense: true,
         title: Text(knob.label),
         subtitle: reasonText,
-        value: value,
+        value: knob == Knob.labels && !enabled ? false : value,
         onChanged: enabled ? (next) => set(next as T) : null,
       );
     }

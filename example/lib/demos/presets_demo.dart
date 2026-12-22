@@ -11,7 +11,7 @@ enum _Preset {
   toolbar(label: 'M3 toolbar', code: 'BottomBarThemeData.material3Toolbar()'),
   toolbarVibrant(
     label: 'M3 toolbar vibrant',
-    code: 'BottomBarThemeData\n  .material3Toolbar(vibrant: colorScheme)',
+    code: 'BottomBarThemeData.material3Toolbar(vibrant: colorScheme)',
   ),
   pill(label: 'Pill', code: 'BottomBarThemeData.pill()'),
   minimal(label: 'Minimal', code: 'BottomBarThemeData.minimal()');
@@ -87,7 +87,9 @@ class _PresetsDemoPageState extends State<PresetsDemoPage> {
                       ),
                     ],
                     bottom: PreferredSize(
-                      preferredSize: const Size.fromHeight(120),
+                      preferredSize: Size.fromHeight(
+                        88 + MediaQuery.textScalerOf(context).scale(32),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Column(

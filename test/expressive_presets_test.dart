@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_floating_bottom_bar/src/internal/bar_surface.dart';
+import 'package:flutter_floating_bottom_bar/src/internal/minimize.dart'
+    show DefaultCompactPill;
 import 'package:flutter_floating_bottom_bar/src/widgets/bottom_bar_indicator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,16 +19,21 @@ const _tabs = <(IconData, String)>[
 Future<void> _pump(
   WidgetTester tester, {
   required BottomBarThemeData theme,
+  Key? barKey,
   double width = 390,
   int count = 4,
   int selected = 1,
   double textScale = 1,
   bool rtl = false,
+  bool highContrast = false,
+  ColorScheme? colorScheme,
+  BottomBarController? controller,
   ValueChanged<int>? onSelected,
   BottomBarIndicator? indicator,
   BottomBarLabelBehavior? labelBehavior,
   BottomBarCenterAction? centerAction,
   Axis direction = Axis.horizontal,
+  List<Widget>? children,
 }) async {
   tester.view
     ..physicalSize = Size(width, 800)
@@ -32,11 +41,14 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(colorSchemeSeed: Colors.indigo),
+      theme: colorScheme == null
+          ? ThemeData(colorSchemeSeed: Colors.indigo)
+          : ThemeData(colorScheme: colorScheme),
       builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
+          highContrast: highContrast,
+        ),
         child: Directionality(
           textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
           child: child!,
@@ -44,7 +56,9 @@ Future<void> _pump(
       ),
       home: Scaffold(
         body: BottomBar(
+          key: barKey,
           theme: theme,
+          controller: controller,
           showIcon: false,
           body: const SizedBox.expand(),
           child: BottomBarItems(
@@ -54,10 +68,19 @@ Future<void> _pump(
             labelBehavior: labelBehavior,
             centerAction: centerAction,
             direction: direction,
-            children: [
-              for (final (icon, label) in _tabs.take(count))
-                BottomBarItem(icon: Icon(icon), label: Text(label)),
-            ],
+            children:
+                children ??
+                [
+                  for (var i = 0; i < count; i++)
+                    BottomBarItem(
+                      icon: Icon(_tabs[i % _tabs.length].$1),
+                      label: Text(
+                        i < _tabs.length
+                            ? _tabs[i].$2
+                            : '${_tabs[i % _tabs.length].$2} ${i + 1}',
+                      ),
+                    ),
+                ],
           ),
         ),
       ),
@@ -87,6 +110,34 @@ Color _labelColor(WidgetTester tester, String label) => tester
     .text
     .style!
     .color!;
+
+Color _iconColor(WidgetTester tester, Finder icon) => tester
+    .widget<RichText>(
+      find.descendant(of: icon, matching: find.byType(RichText)).first,
+    )
+    .text
+    .style!
+    .color!;
+
+double _contrastRatio(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
+}
+
+Rect _indicatorRect(WidgetTester tester) {
+  final track = find.byType(IndicatorTrack);
+  late Rect rect;
+  expect(
+    tester.renderObject(track),
+    paints..something((method, arguments) {
+      if (method != #drawRRect) return false;
+      rect = (arguments.first as RRect).outerRect;
+      return true;
+    }),
+  );
+  return rect.shift(tester.getTopLeft(track));
+}
 
 /// Expects the container indicator to paint exactly [rect], in screen
 /// coordinates.
@@ -231,6 +282,168 @@ void main() {
       expect(bar.bottom - _label(tester, 'Search').bottom, closeTo(6, 0.01));
       expect(_icon(tester, Icons.search).top - bar.top, 10);
     });
+
+    testWidgets('merging material3Toolbar lays out 5 items without overflow', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        theme: BottomBarThemeData.material3Flexible().merge(
+          BottomBarThemeData.material3Toolbar(),
+        ),
+        width: 390,
+        count: 5,
+      );
+      expect(_bar(tester).height, 64);
+    });
+
+    testWidgets('keeps custom backgroundColor under high contrast', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        theme: BottomBarThemeData.material3Flexible(
+          backgroundColor: Colors.black,
+        ),
+        highContrast: true,
+      );
+      final surface = tester
+          .renderObject<RenderBarSurface>(find.byType(BarSurface))
+          .paintedSurface;
+      expect(surface.tint, Colors.black);
+    });
+
+    testWidgets('scrolls crowded side-label rows instead of overflowing', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        theme: BottomBarThemeData.material3Flexible(),
+        width: 600,
+        count: 11,
+      );
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+
+      await _pump(
+        tester,
+        theme: BottomBarThemeData.material3Flexible().merge(
+          const BottomBarThemeData(
+            items: BottomBarItemThemeData(sideLabelBreakpoint: 0),
+          ),
+        ),
+        width: 390,
+        count: 7,
+      );
+      expect(find.byType(SingleChildScrollView), findsOneWidget);
+    });
+
+    testWidgets('resizing across 599 and 600 mid-selection settles cleanly', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(599, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      var selected = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(colorSchemeSeed: Colors.indigo),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => BottomBar(
+                theme: BottomBarThemeData.material3Flexible(),
+                showIcon: false,
+                body: const SizedBox.expand(),
+                child: BottomBarItems(
+                  selectedIndex: selected,
+                  onSelected: (i) => setState(() => selected = i),
+                  children: [
+                    for (final (icon, label) in _tabs.take(4))
+                      BottomBarItem(icon: Icon(icon), label: Text(label)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final searchElement = tester.element(find.byType(BottomBarItem).at(1));
+      await tester.tap(find.text('Search'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        tester
+            .widget<IndicatorTrack>(find.byType(IndicatorTrack))
+            .motion
+            .settled,
+        isFalse,
+      );
+
+      tester.view.physicalSize = const Size(600, 800);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+      expect(
+        identical(
+          tester.element(find.byType(BottomBarItem).at(1)),
+          searchElement,
+        ),
+        isTrue,
+      );
+      expect(
+        _label(tester, 'Search').left,
+        greaterThan(_icon(tester, Icons.search).right),
+      );
+
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final bar = _bar(tester);
+      final searchIcon = _icon(tester, Icons.search);
+      final searchLabel = _label(tester, 'Search');
+      _expectIndicator(
+        tester,
+        Rect.fromLTRB(
+          searchIcon.left - 16,
+          bar.top + 12,
+          searchLabel.right + 16,
+          bar.bottom - 12,
+        ),
+      );
+
+      final inboxElement = tester.element(find.byType(BottomBarItem).at(2));
+      await tester.tap(find.text('Inbox'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(
+        tester
+            .widget<IndicatorTrack>(find.byType(IndicatorTrack))
+            .motion
+            .settled,
+        isFalse,
+      );
+
+      tester.view.physicalSize = const Size(599, 800);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.takeException(), isNull);
+      expect(
+        identical(
+          tester.element(find.byType(BottomBarItem).at(2)),
+          inboxElement,
+        ),
+        isTrue,
+      );
+
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final inboxIcon = _icon(tester, Icons.inbox);
+      expect(_label(tester, 'Inbox').top, greaterThan(inboxIcon.bottom));
+      _expectIndicator(
+        tester,
+        Rect.fromCenter(center: inboxIcon.center, width: 56, height: 32),
+      );
+    });
   });
 
   group('material3Toolbar', () {
@@ -296,6 +509,68 @@ void main() {
           icon.center.dy + 20,
         ),
       );
+    });
+
+    testWidgets(
+      'vibrant keeps selected icon contrast without indicator and when minimized',
+      (tester) async {
+        for (final brightness in Brightness.values) {
+          final scheme = ColorScheme.fromSeed(
+            seedColor: Colors.indigo,
+            brightness: brightness,
+            contrastLevel: 1.0,
+          );
+          final theme = BottomBarThemeData.material3Toolbar(vibrant: scheme);
+          expect(theme.items!.selectedColor, scheme.onPrimaryContainer);
+
+          final controller = BottomBarController();
+          addTearDown(controller.dispose);
+          await _pump(
+            tester,
+            barKey: ValueKey(brightness),
+            theme: theme,
+            colorScheme: scheme,
+            controller: controller,
+            indicator: const BottomBarIndicator.none(),
+          );
+          final iconColor = _iconColor(tester, find.byIcon(Icons.search));
+          expect(iconColor, scheme.onPrimaryContainer);
+          expect(
+            _contrastRatio(iconColor, scheme.primaryContainer),
+            greaterThanOrEqualTo(4.5),
+          );
+
+          controller.minimize();
+          await tester.pumpAndSettle();
+          expect(find.byType(DefaultCompactPill), findsOneWidget);
+          final pillIcon = find.descendant(
+            of: find.byType(DefaultCompactPill),
+            matching: find.byIcon(Icons.search),
+          );
+          final pillColor = _iconColor(tester, pillIcon);
+          expect(pillColor, scheme.onPrimaryContainer);
+          expect(
+            _contrastRatio(pillColor, scheme.primaryContainer),
+            greaterThanOrEqualTo(4.5),
+          );
+        }
+      },
+    );
+
+    testWidgets('lays out 1, 2, 3, 4 and 6 items cleanly', (tester) async {
+      for (final count in [1, 2, 3, 4, 6]) {
+        await _pump(
+          tester,
+          theme: BottomBarThemeData.material3Toolbar(),
+          count: count,
+          selected: 0,
+        );
+        expect(_bar(tester).height, 64);
+        expect(
+          find.byType(SingleChildScrollView),
+          count == 6 ? findsOneWidget : findsNothing,
+        );
+      }
     });
   });
 
@@ -413,5 +688,216 @@ void main() {
       expect(late.sideLabelBreakpoint, 840);
       expect(late.sideLabelPadding, const EdgeInsets.all(7));
     });
+
+    test('asserts sideLabelBreakpoint is non-negative and not NaN', () {
+      for (final invalid in [-1.0, double.nan]) {
+        expect(
+          () => BottomBarItemThemeData(sideLabelBreakpoint: invalid),
+          throwsAssertionError,
+        );
+      }
+      expect(
+        const BottomBarItemThemeData(
+          sideLabelBreakpoint: 0,
+        ).sideLabelBreakpoint,
+        0,
+      );
+      expect(
+        const BottomBarItemThemeData(
+          sideLabelBreakpoint: double.infinity,
+        ).sideLabelBreakpoint,
+        double.infinity,
+      );
+    });
+
+    test('lerp does not collapse sideLabelPadding toward zero', () {
+      final a = BottomBarThemeData.material3Flexible().items;
+      final b = BottomBarThemeData.material3().items;
+      final mid = BottomBarItemThemeData.lerp(a, b, 0.4)!;
+      expect(mid.sideLabelPadding, isNotNull);
+      expect(
+        mid.sideLabelPadding!.resolve(TextDirection.ltr).vertical,
+        inInclusiveRange(32, 40),
+      );
+      expect(
+        BottomBarItemThemeData.lerp(a, b, 0)!.sideLabelPadding,
+        a!.sideLabelPadding,
+      );
+      expect(BottomBarItemThemeData.lerp(a, b, 1)!.sideLabelPadding, isNull);
+    });
+
+    testWidgets('updating sideLabelBreakpoint mid-drag cancels the drag', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(700, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      double? breakpoint;
+      final selections = <int>[];
+      late StateSetter update;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(colorSchemeSeed: Colors.indigo),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                update = setState;
+                return BottomBar(
+                  theme: BottomBarThemeData(
+                    layout: const BottomBarLayout.docked(),
+                    items: BottomBarItemThemeData(
+                      sideLabelBreakpoint: breakpoint,
+                    ),
+                  ),
+                  showIcon: false,
+                  body: const SizedBox.expand(),
+                  child: BottomBarItems(
+                    selectedIndex: 0,
+                    dragToSelect: true,
+                    indicator: const BottomBarIndicator.container(),
+                    onSelected: selections.add,
+                    children: [
+                      for (final (icon, label) in _tabs.take(4))
+                        BottomBarItem(icon: Icon(icon), label: Text(label)),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final c0 = tester.getCenter(find.byType(BottomBarItem).at(0));
+      final c1 = tester.getCenter(find.byType(BottomBarItem).at(1));
+      final gesture = await tester.startGesture(c0);
+      await gesture.moveBy(const Offset(30, 0));
+      await tester.pump();
+      await gesture.moveTo(c1);
+      await tester.pump();
+
+      List<int> selectedIndices() => tester
+          .widgetList<BottomBarItemSelectionScope>(
+            find.byType(BottomBarItemSelectionScope),
+          )
+          .where((scope) => scope.selected)
+          .map((scope) => scope.index)
+          .toList();
+
+      expect(selectedIndices(), [1]);
+
+      update(() => breakpoint = 600);
+      await tester.pumpAndSettle();
+
+      expect(selectedIndices(), [0]);
+      expect(
+        tester
+            .widget<IndicatorTrack>(find.byType(IndicatorTrack))
+            .motion
+            .dragging,
+        isFalse,
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(selections, isEmpty);
+      expect(selectedIndices(), [0]);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('container indicator stays within its slot on a long label', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        theme: const BottomBarThemeData(
+          layout: BottomBarLayout.docked(),
+          items: BottomBarItemThemeData(sideLabelBreakpoint: 600),
+        ),
+        indicator: const BottomBarIndicator.container(),
+        width: 600,
+        selected: 1,
+        children: const [
+          BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+          BottomBarItem(
+            icon: Icon(Icons.subscriptions),
+            label: Text('Subscriptions & Billing'),
+          ),
+          BottomBarItem(icon: Icon(Icons.inbox), label: Text('Inbox')),
+          BottomBarItem(icon: Icon(Icons.person), label: Text('Profile')),
+        ],
+      );
+      final slot = _slot(tester, 1);
+      final rect = _indicatorRect(tester);
+      expect(rect.left, greaterThanOrEqualTo(slot.left - 0.01));
+      expect(rect.right, lessThanOrEqualTo(slot.right + 0.01));
+    });
+
+    testWidgets(
+      'container indicator covers content when icon is wider than size',
+      (tester) async {
+        await _pump(
+          tester,
+          theme: const BottomBarThemeData(
+            layout: BottomBarLayout.docked(),
+            items: BottomBarItemThemeData(sideLabelBreakpoint: 0, iconSize: 48),
+          ),
+          indicator: const BottomBarIndicator.container(size: Size.square(40)),
+          width: 600,
+          count: 2,
+          selected: 1,
+        );
+        final content = _icon(
+          tester,
+          Icons.search,
+        ).expandToInclude(_label(tester, 'Search'));
+        final rect = _indicatorRect(tester);
+        expect(rect.width, greaterThanOrEqualTo(content.width - 0.01));
+        expect(rect.height, greaterThanOrEqualTo(content.height - 0.01));
+        expect(rect.left, lessThanOrEqualTo(content.left + 0.01));
+        expect(rect.right, greaterThanOrEqualTo(content.right - 0.01));
+        expect(rect.top, lessThanOrEqualTo(content.top + 0.01));
+        expect(rect.bottom, greaterThanOrEqualTo(content.bottom - 0.01));
+      },
+    );
+
+    testWidgets(
+      'zero-height custom label uses side-label indicator in LTR and RTL',
+      (tester) async {
+        const labelKey = Key('zero-height-label');
+        for (final rtl in [false, true]) {
+          await _pump(
+            tester,
+            barKey: ValueKey(rtl),
+            theme: BottomBarThemeData.material3Flexible(),
+            width: 700,
+            rtl: rtl,
+            selected: 1,
+            children: const [
+              BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+              BottomBarItem(
+                icon: Icon(Icons.search),
+                label: SizedBox(key: labelKey, width: 40, height: 0),
+              ),
+              BottomBarItem(icon: Icon(Icons.inbox), label: Text('Inbox')),
+              BottomBarItem(icon: Icon(Icons.person), label: Text('Profile')),
+            ],
+          );
+          final icon = _icon(tester, Icons.search);
+          final label = tester.getRect(find.byKey(labelKey));
+          final content = icon.expandToInclude(label);
+          final rect = _indicatorRect(tester);
+          expect(rect.height, greaterThanOrEqualTo(40 - 0.01));
+          expect(rect.width, greaterThanOrEqualTo(24 + 4 + 40 - 0.01));
+          expect(rect.left, lessThanOrEqualTo(content.left + 0.01));
+          expect(rect.right, greaterThanOrEqualTo(content.right - 0.01));
+          expect(rect.top, lessThanOrEqualTo(content.top + 0.01));
+          expect(rect.bottom, greaterThanOrEqualTo(content.bottom - 0.01));
+        }
+      },
+    );
   });
 }

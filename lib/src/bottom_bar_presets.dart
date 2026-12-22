@@ -96,25 +96,36 @@ BottomBarThemeData material3Preset({
 BottomBarThemeData material3FlexiblePreset({
   Color? backgroundColor,
   Color? indicatorColor,
-}) => BottomBarThemeData(
-  layout: const BottomBarLayout.docked(),
-  motion: const BottomBarMotion.curved(curve: Curves.easeInOutCubicEmphasized),
-  surface: BottomBarSurface.solid(color: backgroundColor),
-  scrollEdgeSurface: BottomBarSurface.solid(color: backgroundColor),
-  items: BottomBarItemThemeData(
-    iconSize: _m3IconSize,
-    labelStyle: _m3LabelStyle,
-    // 64 tall: 6, the 32 indicator, 4, the 16 label and 6.
-    padding: const EdgeInsets.only(top: 10, bottom: 6),
-    iconLabelGap: (_m3IndicatorHeight - _m3IconSize) / 2 + _m3LabelGap,
-    sideLabelBreakpoint: 600,
-    // 64 tall: 12, the 40 indicator and 12. The indicator ends 16 past the
-    // icon and the label.
-    sideLabelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-    inkBorderRadius: const BorderRadius.all(Radius.circular(16)),
-    indicator: flexibleIndicator(indicatorColor),
-  ),
-);
+}) {
+  final surface = BottomBarSurface.solid(
+    color: backgroundColor,
+    fallbackColor: backgroundColor,
+  );
+  return BottomBarThemeData(
+    layout: const BottomBarLayout.docked(),
+    motion: const BottomBarMotion.curved(
+      curve: Curves.easeInOutCubicEmphasized,
+    ),
+    surface: surface,
+    scrollEdgeSurface: surface,
+    items: BottomBarItemThemeData(
+      iconSize: _m3IconSize,
+      labelStyle: _m3LabelStyle,
+      // 64 tall: 6, the 32 indicator, 4, the 16 label and 6.
+      padding: const EdgeInsets.only(top: 10, bottom: 6),
+      iconLabelGap: (_m3IndicatorHeight - _m3IconSize) / 2 + _m3LabelGap,
+      sideLabelBreakpoint: 600,
+      // 64 tall: 12, the 40 indicator and 12. The indicator ends 16 past the
+      // icon and the label.
+      sideLabelPadding: const EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: 20,
+      ),
+      inkBorderRadius: const BorderRadius.all(Radius.circular(16)),
+      indicator: flexibleIndicator(indicatorColor),
+    ),
+  );
+}
 
 /// Every size is from the tokens and diagrams on
 /// https://m3.material.io/components/toolbars/specs. The 40 container is the
@@ -148,12 +159,14 @@ BottomBarThemeData material3ToolbarPreset({ColorScheme? vibrant}) {
     scrollEdgeSurface: surface,
     items: BottomBarItemThemeData(
       color: vibrant?.onPrimaryContainer,
+      selectedColor: vibrant?.onPrimaryContainer,
       labelBehavior: BottomBarLabelBehavior.alwaysHide,
       iconSize: _m3IconSize,
       labelStyle: _m3LabelStyle,
       // 64 tall: 12, the 40 container and 12.
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
       sideLabelBreakpoint: 0,
+      sideLabelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
       inkBorderRadius: _capsule,
       indicator: vibrant == null
           ? const BottomBarIndicator.container(size: Size.square(40))

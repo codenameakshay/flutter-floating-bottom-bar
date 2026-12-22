@@ -160,7 +160,7 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// ```
   ///
   /// The bar is at most 272 wide, which fits five items. Set
-  /// [BottomBarLayout.maxWidth] to 16 plus 52 for each item to fit another
+  /// [BottomBarLayout.maxWidth] to 12 plus 52 for each item to fit another
   /// count. Labels are hidden and still name the items for screen readers.
   /// With another [BottomBarItemThemeData.labelBehavior] they show beside the
   /// icons, which needs a wider bar.

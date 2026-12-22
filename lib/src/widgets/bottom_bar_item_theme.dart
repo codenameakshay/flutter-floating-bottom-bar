@@ -73,7 +73,10 @@ class BottomBarItemThemeData {
     this.badge,
     this.haptics,
     this.centerAction,
-  });
+  }) : assert(
+         sideLabelBreakpoint == null || sideLabelBreakpoint >= 0,
+         'sideLabelBreakpoint must be non-negative',
+       );
 
   /// Icon and label colour of an unselected item.
   ///
@@ -292,11 +295,17 @@ class BottomBarItemThemeData {
       sideLabelBreakpoint: first
           ? a.sideLabelBreakpoint
           : b.sideLabelBreakpoint,
-      sideLabelPadding: EdgeInsetsGeometry.lerp(
-        a.sideLabelPadding,
-        b.sideLabelPadding,
-        t,
-      ),
+      sideLabelPadding: t == 0
+          ? a.sideLabelPadding
+          : t == 1
+          ? b.sideLabelPadding
+          : a.sideLabelPadding == null && b.sideLabelPadding == null
+          ? null
+          : EdgeInsetsGeometry.lerp(
+              a.sideLabelPadding ?? a.padding,
+              b.sideLabelPadding ?? b.padding,
+              t,
+            ),
       inkBorderRadius: BorderRadius.lerp(
         a.inkBorderRadius,
         b.inkBorderRadius,

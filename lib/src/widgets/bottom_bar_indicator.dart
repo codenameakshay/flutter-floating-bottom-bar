@@ -358,21 +358,32 @@ final class _ContainerIndicator extends BottomBarIndicator {
   final bool secondaryLabel;
 
   @override
-  Rect _target(
-    IndicatorGeometry geometry,
-    TextDirection direction,
-    Axis axis,
-  ) => geometry.sideLabel
-      ? Rect.fromCenter(
-          center: geometry.content.center,
-          width: geometry.content.width + size.width - geometry.icon.width,
-          height: math.max(size.height, _sideLabelHeight),
-        )
-      : Rect.fromCenter(
-          center: geometry.icon.center,
-          width: size.width,
-          height: size.height,
-        );
+  Rect _target(IndicatorGeometry geometry, TextDirection direction, Axis axis) {
+    if (!geometry.sideLabel) {
+      return Rect.fromCenter(
+        center: geometry.icon.center,
+        width: size.width,
+        height: size.height,
+      );
+    }
+    final pad = math.max(0.0, size.width - geometry.icon.width) / 2;
+    final left = math.min(
+      geometry.content.left,
+      math.max(geometry.slot.left, geometry.content.left - pad),
+    );
+    final right = math.max(
+      geometry.content.right,
+      math.min(geometry.slot.right, geometry.content.right + pad),
+    );
+    return Rect.fromCenter(
+      center: Offset((left + right) / 2, geometry.content.center.dy),
+      width: right - left,
+      height: math.max(
+        math.max(size.height, _sideLabelHeight),
+        geometry.content.height,
+      ),
+    );
+  }
 
   @override
   RRect _shape(Rect rect, TextDirection direction) =>
@@ -1225,7 +1236,11 @@ class RenderIndicatorTrack extends RenderBox
       content: labelRect == null
           ? iconRect
           : iconRect.expandToInclude(labelRect),
-      sideLabel: labelRect != null && labelRect.top < iconRect.center.dy,
+      sideLabel:
+          labelRect != null &&
+          (labelRect.top < iconRect.center.dy ||
+              labelRect.left > iconRect.right ||
+              labelRect.right < iconRect.left),
       floor: floor,
     );
   }
