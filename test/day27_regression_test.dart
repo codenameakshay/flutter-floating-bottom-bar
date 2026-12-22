@@ -117,6 +117,35 @@ void main() {
       });
     }
 
+    testWidgets('fills a see-through surfaceContainer', (tester) async {
+      for (final surface in const [
+        BottomBarSurface.solid(),
+        BottomBarSurface.glass(),
+      ]) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: ThemeData(
+              colorScheme: const ColorScheme.light(
+                surfaceContainer: Color(0x80FFFFFF),
+              ),
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(highContrast: true),
+              child: child!,
+            ),
+            home: BottomBar(
+              theme: BottomBarThemeData(surface: surface),
+              body: const SizedBox.expand(),
+              child: _items(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final bar = tester.widget<BarSurface>(find.byType(BarSurface));
+        expect(bar.surface!.tint, const Color(0xFFFFFFFF));
+      }
+    });
+
     testWidgets('keeps an opaque barDecoration that blends to an edge', (
       tester,
     ) async {
