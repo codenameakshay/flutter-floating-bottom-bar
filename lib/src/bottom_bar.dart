@@ -288,6 +288,15 @@ class _BottomBarState extends State<BottomBar>
   /// says, until [_go] settles it.
   bool _tracking = false;
 
+  /// Whether the bar takes pointers, focus and semantics, and the back-to-top
+  /// button does not. Notifies only when that flips, so a followed scroll
+  /// moves the bar without rebuilding either.
+  final ValueNotifier<bool> _interactive = ValueNotifier(true);
+
+  void _syncInteractive() => _interactive.value = _tracking
+      ? _motionController.value > 0
+      : _targetVisible;
+
   /// Whether the bar's shape is the pill: true while minimized, and kept
   /// while hidden so a minimized bar hides and comes back as a pill.
   bool _pill = false;
@@ -497,6 +506,7 @@ class _BottomBarState extends State<BottomBar>
     _motionController
       ..stop(canceled: true)
       ..value = to;
+    _syncInteractive();
   }
 
   /// Settles a followed bar on the spring: toward [velocity], in logical
@@ -542,6 +552,7 @@ class _BottomBarState extends State<BottomBar>
     _tracking = false;
     if (next == _visibility) {
       if (settles) {
+        _syncInteractive();
         _animate(_motionController, _targetVisible ? 1 : 0, velocity: velocity);
       }
       return;
@@ -571,6 +582,7 @@ class _BottomBarState extends State<BottomBar>
         _pill = next == BottomBarVisibility.minimized;
       }
     });
+    _syncInteractive();
     _visibilityNotifier.value = next;
     if (transition != _visibilityTransition) return;
     _isVisibleNotifier.value = _targetVisible;
@@ -802,6 +814,7 @@ class _BottomBarState extends State<BottomBar>
     _edgeController.dispose();
     _minimizeController.dispose();
     _accessoryPlacement.dispose();
+    _interactive.dispose();
     _barHeight.dispose();
     _isVisibleNotifier.dispose();
     _visibilityNotifier.dispose();
@@ -835,12 +848,12 @@ class _BottomBarState extends State<BottomBar>
       bar = ValueListenableBuilder(
         valueListenable: _barHeight,
         child: bar,
-        builder: (context, footprint, bar) => AnimatedBuilder(
-          animation: follows ? _motionController : kAlwaysCompleteAnimation,
+        builder: (context, footprint, bar) => ValueListenableBuilder(
+          valueListenable: _interactive,
           child: bar,
-          builder: (context, bar) => VisibilityAnimator(
+          builder: (context, interactive, bar) => VisibilityAnimator(
             animation: _motionController,
-            isVisible: _tracking ? _motionController.value > 0 : _targetVisible,
+            isVisible: interactive,
             motion: _motion,
             slideTargetResolver: _resolveBarRenderBox,
             slideTravel: follows && footprint > 0 ? footprint : null,
@@ -869,7 +882,8 @@ class _BottomBarState extends State<BottomBar>
               visibility: _visibilityNotifier,
               visibleHeight: _visibleHeight,
               bottomInset: bottomInset,
-              child: widget.body,
+              // The moving bar repaints the stack around it, not the page.
+              child: RepaintBoundary(child: widget.body),
             ),
           ),
         ),
@@ -877,11 +891,10 @@ class _BottomBarState extends State<BottomBar>
           _wrapWithSafeArea(
             l,
             translate: l.resolveIconOffset(Directionality.of(context)),
-            child: AnimatedBuilder(
-              animation: _follows(_scrollBehavior)
-                  ? _motionController
-                  : kAlwaysCompleteAnimation,
-              builder: (context, _) => _buildIcon(theme),
+            child: ValueListenableBuilder(
+              valueListenable: _interactive,
+              builder: (context, interactive, _) =>
+                  _buildIcon(theme, enabled: !interactive),
             ),
           ),
         bar,
@@ -956,13 +969,13 @@ class _BottomBarState extends State<BottomBar>
     _syncVisibleHeight();
   }
 
-  Widget _buildIcon(BottomBarThemeData theme) {
+  Widget _buildIcon(BottomBarThemeData theme, {required bool enabled}) {
     // _resolvedTheme always seeds iconWidth/iconHeight.
     final iconWidth = theme.iconWidth!;
     final iconHeight = theme.iconHeight!;
     return BottomBarAction(
       animation: ReverseAnimation(_motionController),
-      enabled: _tracking ? _motionController.value <= 0 : !_targetVisible,
+      enabled: enabled,
       visualWidth: iconWidth,
       visualHeight: iconHeight,
       decoration: theme.iconDecoration ?? const BoxDecoration(),
@@ -1282,16 +1295,14 @@ class _BottomBarState extends State<BottomBar>
             ),
           ),
         );
-        final paintedBar = surface == null ? bar : RepaintBoundary(child: bar);
+        final paintedBar = RepaintBoundary(child: bar);
         if (!animate) return paintedBar;
-        return AnimatedBuilder(
-          animation: _follows(_scrollBehavior)
-              ? _motionController
-              : kAlwaysCompleteAnimation,
+        return ValueListenableBuilder(
+          valueListenable: _interactive,
           child: paintedBar,
-          builder: (context, child) => VisibilityAnimator(
+          builder: (context, interactive, child) => VisibilityAnimator(
             animation: _motionController,
-            isVisible: _tracking ? _motionController.value > 0 : _targetVisible,
+            isVisible: interactive,
             motion: _motion,
             fade: !fadesItself,
             child: child!,
