@@ -287,4 +287,40 @@ void main() {
     expect(_previewConfig(tester), BarConfig.defaults);
     expect(tester.takeException(), isNull);
   });
+
+  for (final label in const ['M3 toolbar', 'M3 toolbar vibrant']) {
+    testWidgets('$label disables labels and shows the switch off', (
+      tester,
+    ) async {
+      await _open(tester, '/configurator', _wide);
+      await _tap(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('knob-preset')),
+          matching: find.widgetWithText(ChoiceChip, label),
+        ),
+      );
+
+      final labels = find.byKey(const ValueKey('knob-labels'));
+      await tester.dragUntilVisible(
+        labels,
+        find.byType(Scrollable).first,
+        const Offset(0, -300),
+      );
+      await tester.ensureVisible(labels);
+      await tester.pumpAndSettle();
+
+      final tile = tester.widget<SwitchListTile>(labels);
+      expect(tile.value, isFalse);
+      expect(tile.onChanged, isNull);
+      expect(
+        find.descendant(
+          of: labels,
+          matching: find.text('The toolbar shows icons only.'),
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

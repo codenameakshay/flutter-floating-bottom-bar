@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_floating_bottom_bar/src/internal/bar_surface.dart';
 import 'package:flutter_floating_bottom_bar/src/widgets/bottom_bar_indicator.dart';
+import 'package:flutter_floating_bottom_bar/src/widgets/bottom_bar_items.dart'
+    show SideLabelScope;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +23,19 @@ const _seeds = <Color>[
 const _white = Color(0xFFFFFFFF);
 const _black = Color(0xFF000000);
 
+BottomBarThemeData _withItems(
+  BottomBarThemeData theme,
+  BottomBarItemThemeData items,
+) => theme.merge(BottomBarThemeData(items: items));
+
+/// A toolbar hides its labels, so the tests show them to check their colour.
+BottomBarThemeData _withLabels(BottomBarThemeData theme) => _withItems(
+  theme,
+  const BottomBarItemThemeData(
+    labelBehavior: BottomBarLabelBehavior.alwaysShow,
+  ),
+);
+
 /// How each preset fills behind the selected item. Pill and tint
 /// indicators paint on a canvas, so the test restates their documented
 /// fills.
@@ -28,25 +43,45 @@ final _presets =
     <
       String,
       ({
-        BottomBarThemeData Function() theme,
+        BottomBarThemeData Function(ColorScheme cs) theme,
         Color Function(ColorScheme cs, Color bar) selectedFill,
       })
     >{
       'glass': (
-        theme: BottomBarThemeData.glass,
+        theme: (_) => BottomBarThemeData.glass(),
         selectedFill: (cs, bar) =>
             Color.alphaBlend(cs.primary.withValues(alpha: 0.12), bar),
       ),
       'material3': (
-        theme: BottomBarThemeData.material3,
+        theme: (_) => BottomBarThemeData.material3(),
         selectedFill: (cs, bar) => cs.secondaryContainer,
       ),
+      'material3Flexible': (
+        theme: (_) => BottomBarThemeData.material3Flexible(),
+        selectedFill: (cs, bar) => cs.secondaryContainer,
+      ),
+      'material3Flexible, side labels': (
+        theme: (_) => _withItems(
+          BottomBarThemeData.material3Flexible(),
+          const BottomBarItemThemeData(sideLabelBreakpoint: 0),
+        ),
+        selectedFill: (cs, bar) => cs.secondaryContainer,
+      ),
+      'material3Toolbar': (
+        theme: (_) => _withLabels(BottomBarThemeData.material3Toolbar()),
+        selectedFill: (cs, bar) => cs.secondaryContainer,
+      ),
+      'material3Toolbar, vibrant': (
+        theme: (cs) =>
+            _withLabels(BottomBarThemeData.material3Toolbar(vibrant: cs)),
+        selectedFill: (cs, bar) => cs.surfaceContainer,
+      ),
       'pill': (
-        theme: BottomBarThemeData.pill,
+        theme: (_) => BottomBarThemeData.pill(),
         selectedFill: (cs, bar) => cs.primary,
       ),
       'minimal': (
-        theme: BottomBarThemeData.minimal,
+        theme: (_) => BottomBarThemeData.minimal(),
         selectedFill: (cs, bar) => bar,
       ),
     };
@@ -96,6 +131,21 @@ BottomBarIndicator _indicatorNamed(String style) => switch (style) {
   _ => throw StateError('Unexpected indicator $style'),
 };
 
+/// [style] as `material3Toolbar` documents it for the vibrant colours: a tint
+/// keeps the bar's own content colour, because `primary` gives a label 4.26:1.
+BottomBarIndicator _onVibrant(
+  String style,
+  Color seed,
+  Brightness brightness,
+) => style == 'tint'
+    ? BottomBarIndicator.tint(
+        foregroundColor: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: brightness,
+        ).onPrimaryContainer,
+      )
+    : _indicatorNamed(style);
+
 /// The default fill a covering indicator paints behind selected content, or
 /// null when the indicator paints beneath the content instead.
 Color? _indicatorPaint(String style, ColorScheme cs) => switch (style) {
@@ -110,20 +160,21 @@ Future<ColorScheme> _pumpBar(
   required Color seed,
   required Brightness brightness,
   required bool highContrast,
-  required BottomBarThemeData theme,
+  required BottomBarThemeData Function(ColorScheme cs) theme,
   BottomBarIndicator? indicator,
   bool badge = false,
 }) async {
+  final data = ThemeData(colorSchemeSeed: seed, brightness: brightness);
   await tester.pumpWidget(
     MaterialApp(
-      theme: ThemeData(colorSchemeSeed: seed, brightness: brightness),
+      theme: data,
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context).copyWith(highContrast: highContrast),
         child: child!,
       ),
       home: Scaffold(
         body: BottomBar(
-          theme: theme,
+          theme: theme(data.colorScheme),
           showIcon: false,
           body: const SizedBox.expand(),
           child: BottomBarItems(
@@ -225,12 +276,13 @@ void main() {
           (tester) async {
             final failures = <String>[];
             for (final seed in _seeds) {
+              final data = ThemeData(
+                colorSchemeSeed: seed,
+                brightness: brightness,
+              );
               await tester.pumpWidget(
                 MaterialApp(
-                  theme: ThemeData(
-                    colorSchemeSeed: seed,
-                    brightness: brightness,
-                  ),
+                  theme: data,
                   builder: (context, child) => MediaQuery(
                     data: MediaQuery.of(
                       context,
@@ -239,7 +291,7 @@ void main() {
                   ),
                   home: Scaffold(
                     body: BottomBar(
-                      theme: preset.theme(),
+                      theme: preset.theme(data.colorScheme),
                       showIcon: false,
                       body: const SizedBox.expand(),
                       child: BottomBarItems(
@@ -269,7 +321,11 @@ void main() {
               final tint = surface.tint!;
               final fill = switch (name) {
                 'glass' => cs.primary.withValues(alpha: 0.12),
-                'material3' => cs.secondaryContainer,
+                'material3' ||
+                'material3Flexible' ||
+                'material3Flexible, side labels' ||
+                'material3Toolbar' => cs.secondaryContainer,
+                'material3Toolbar, vibrant' => cs.surfaceContainer,
                 'pill' => cs.primary,
                 'minimal' => cs.primary,
                 _ => throw StateError('Unexpected preset $name'),
@@ -320,7 +376,9 @@ void main() {
                   check(
                     'selected label',
                     c,
-                    name == 'material3' ? bar : selected,
+                    name == 'material3' || name == 'material3Flexible'
+                        ? bar
+                        : selected,
                     _textMin,
                   );
                 }
@@ -352,8 +410,10 @@ void main() {
                     seed: seed,
                     brightness: brightness,
                     highContrast: highContrast,
-                    theme: preset.theme(),
-                    indicator: _indicatorNamed(style),
+                    theme: preset.theme,
+                    indicator: name == 'material3Toolbar, vibrant'
+                        ? _onVibrant(style, seed, brightness)
+                        : _indicatorNamed(style),
                   );
                   final surface = tester
                       .widget<BarSurface>(find.byType(BarSurface))
@@ -389,7 +449,10 @@ void main() {
                         ? null
                         : Color.alphaBlend(painted, bar);
                     final iconBacking = fill ?? bar;
-                    final labelBacking = style == 'container'
+                    final sideLabels = tester
+                        .widget<SideLabelScope>(find.byType(SideLabelScope))
+                        .sideLabels;
+                    final labelBacking = style == 'container' && !sideLabels
                         ? bar
                         : fill ?? bar;
 
@@ -432,17 +495,17 @@ void main() {
               '(highContrast: $highContrast)', (tester) async {
             final failures = <String>[];
             for (final seed in _seeds) {
-              final theme = preset.theme();
               final cs = await _pumpBar(
                 tester,
                 seed: seed,
                 brightness: brightness,
                 highContrast: highContrast,
-                theme: theme,
+                theme: preset.theme,
                 badge: true,
               );
               expect(find.text('3'), findsOneWidget, reason: '$name badge');
-              final fill = theme.items?.badge?.backgroundColor ?? cs.error;
+              final fill =
+                  preset.theme(cs).items?.badge?.backgroundColor ?? cs.error;
               final text = _textColor(tester, find.text('3'));
               final r = _ratio(text, fill);
               if (r < _textMin) {
@@ -471,7 +534,7 @@ void main() {
             seed: seed,
             brightness: brightness,
             highContrast: true,
-            theme: _presets['glass']!.theme(),
+            theme: _presets['glass']!.theme,
           );
           final surface = tester
               .widget<BarSurface>(find.byType(BarSurface))

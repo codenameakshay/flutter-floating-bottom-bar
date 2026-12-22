@@ -4,6 +4,7 @@ import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_floating_bottom_bar_example/configurator/bar_code.dart';
 import 'package:flutter_floating_bottom_bar_example/configurator/bar_config.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'configurator_configs.dart';
 
@@ -60,6 +61,41 @@ void main() {
       expect(code, isNot(contains('labelBehavior:')));
       expect(code, isNot(contains('BottomBarLayout')));
     }
+  });
+
+  test('the vibrant toolbar reads the scheme and disables the labels', () {
+    final config = BarConfig.defaults.set(
+      Knob.preset,
+      BarPreset.material3ToolbarVibrant,
+    );
+    expect(
+      _normalize(generateCode(config)),
+      contains(
+        'theme:BottomBarThemeData.material3Toolbar('
+        'vibrant:Theme.of(context).colorScheme),',
+      ),
+    );
+    expect(config.disabledReason(Knob.labels), isNotNull);
+    expect(generateCode(config.set(Knob.labels, false)), generateCode(config));
+  });
+
+  test('buildTheme applies the vibrant toolbar colours from the scheme', () {
+    final colors = ColorScheme.fromSeed(seedColor: const Color(0xFF6750A4));
+    final config = BarConfig.defaults.set(
+      Knob.preset,
+      BarPreset.material3ToolbarVibrant,
+    );
+    final theme = buildTheme(config, colors: colors)!.value;
+    expect(theme.surface?.tint, colors.primaryContainer);
+    expect(theme.items?.color, colors.onPrimaryContainer);
+    expect(
+      theme.items?.indicator,
+      BottomBarIndicator.container(
+        color: colors.surfaceContainer,
+        foregroundColor: colors.onSurface,
+        size: const Size.square(40),
+      ),
+    );
   });
 
   test('a changed knob adds only its own field', () {

@@ -1,5 +1,19 @@
 ## Unreleased
 
+### Presets
+
+- Add two Material 3 Expressive presets. `BottomBarThemeData.material3Flexible()`
+  is the 64 px flexible navigation bar. Labels sit below the icons in a bar
+  narrower than 600 and beside them from 600.
+  `BottomBarThemeData.material3Toolbar()` is the floating toolbar, in the
+  standard colours or, with `vibrant: colorScheme`, the vibrant ones. Both are
+  in the presets demo and the configurator.
+
+- Add `BottomBarItemThemeData.sideLabelBreakpoint`, the row width from which labels
+  sit beside their icons, and `sideLabelPadding`. Both default to null, which
+  keeps labels below as before. `BottomBarIndicator.container` covers the icon
+  and the label when they sit side by side.
+
 ### Fixes
 
 - Read an item with a custom (non-`Text`) label before its `BottomBarBadge`,

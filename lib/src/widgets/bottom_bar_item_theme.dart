@@ -61,6 +61,8 @@ class BottomBarItemThemeData {
     this.selectedLabelStyle,
     this.padding,
     this.iconLabelGap,
+    this.sideLabelBreakpoint,
+    this.sideLabelPadding,
     this.inkBorderRadius,
     this.overlayColor,
     this.splashFactory,
@@ -71,7 +73,10 @@ class BottomBarItemThemeData {
     this.badge,
     this.haptics,
     this.centerAction,
-  });
+  }) : assert(
+         sideLabelBreakpoint == null || sideLabelBreakpoint >= 0,
+         'sideLabelBreakpoint must be non-negative',
+       );
 
   /// Icon and label colour of an unselected item.
   ///
@@ -113,6 +118,23 @@ class BottomBarItemThemeData {
 
   /// Space between the icon and the label. Defaults to 2.
   final double? iconLabelGap;
+
+  /// The width from which a [BottomBarItems] row puts labels beside their
+  /// icons instead of below, as Material 3's flexible navigation bar does from
+  /// 600.
+  ///
+  /// Defaults to null, which keeps labels below at every width. `0` puts them
+  /// beside at every width. The label follows the icon in reading order, 4
+  /// pixels away whatever [iconLabelGap] says. Each item takes at most 140
+  /// pixels, and the items sit in the centre of a wider row. A
+  /// [BottomBarIndicator.container] then covers the icon and the label.
+  ///
+  /// A column ([Axis.vertical]) and an item outside a row ignore it.
+  final double? sideLabelBreakpoint;
+
+  /// Padding around the icon and label while [sideLabelBreakpoint] puts them side
+  /// by side. Defaults to [padding].
+  final EdgeInsetsGeometry? sideLabelPadding;
 
   /// Corner radius of the ink highlight and splash. Defaults to 8.
   final BorderRadius? inkBorderRadius;
@@ -176,6 +198,8 @@ class BottomBarItemThemeData {
       selectedLabelStyle: other.selectedLabelStyle,
       padding: other.padding,
       iconLabelGap: other.iconLabelGap,
+      sideLabelBreakpoint: other.sideLabelBreakpoint,
+      sideLabelPadding: other.sideLabelPadding,
       inkBorderRadius: other.inkBorderRadius,
       overlayColor: other.overlayColor,
       splashFactory: other.splashFactory,
@@ -201,6 +225,8 @@ class BottomBarItemThemeData {
     TextStyle? selectedLabelStyle,
     EdgeInsetsGeometry? padding,
     double? iconLabelGap,
+    double? sideLabelBreakpoint,
+    EdgeInsetsGeometry? sideLabelPadding,
     BorderRadius? inkBorderRadius,
     WidgetStateProperty<Color?>? overlayColor,
     InteractiveInkFeatureFactory? splashFactory,
@@ -222,6 +248,8 @@ class BottomBarItemThemeData {
       selectedLabelStyle: selectedLabelStyle ?? this.selectedLabelStyle,
       padding: padding ?? this.padding,
       iconLabelGap: iconLabelGap ?? this.iconLabelGap,
+      sideLabelBreakpoint: sideLabelBreakpoint ?? this.sideLabelBreakpoint,
+      sideLabelPadding: sideLabelPadding ?? this.sideLabelPadding,
       inkBorderRadius: inkBorderRadius ?? this.inkBorderRadius,
       overlayColor: overlayColor ?? this.overlayColor,
       splashFactory: splashFactory ?? this.splashFactory,
@@ -239,9 +267,8 @@ class BottomBarItemThemeData {
   ///
   /// Colours, sizes, styles, padding and radii interpolate. [badge] and
   /// [centerAction] use their own `lerp` methods. [splashFactory],
-  /// [labelBehavior], [motion], [indicator], [indicatorMotion] and [haptics]
-  /// switch at
-  /// `t == 0.5`.
+  /// [labelBehavior], [sideLabelBreakpoint], [motion], [indicator],
+  /// [indicatorMotion] and [haptics] switch at `t == 0.5`.
   static BottomBarItemThemeData? lerp(
     BottomBarItemThemeData? a,
     BottomBarItemThemeData? b,
@@ -265,6 +292,20 @@ class BottomBarItemThemeData {
       ),
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
       iconLabelGap: lerpDouble(a.iconLabelGap, b.iconLabelGap, t),
+      sideLabelBreakpoint: first
+          ? a.sideLabelBreakpoint
+          : b.sideLabelBreakpoint,
+      sideLabelPadding: t == 0
+          ? a.sideLabelPadding
+          : t == 1
+          ? b.sideLabelPadding
+          : a.sideLabelPadding == null && b.sideLabelPadding == null
+          ? null
+          : EdgeInsetsGeometry.lerp(
+              a.sideLabelPadding ?? a.padding,
+              b.sideLabelPadding ?? b.padding,
+              t,
+            ),
       inkBorderRadius: BorderRadius.lerp(
         a.inkBorderRadius,
         b.inkBorderRadius,
@@ -304,6 +345,8 @@ class BottomBarItemThemeData {
         other.selectedLabelStyle == selectedLabelStyle &&
         other.padding == padding &&
         other.iconLabelGap == iconLabelGap &&
+        other.sideLabelBreakpoint == sideLabelBreakpoint &&
+        other.sideLabelPadding == sideLabelPadding &&
         other.inkBorderRadius == inkBorderRadius &&
         other.overlayColor == overlayColor &&
         other.splashFactory == splashFactory &&
@@ -317,7 +360,7 @@ class BottomBarItemThemeData {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     color,
     selectedColor,
     labelBehavior,
@@ -327,6 +370,8 @@ class BottomBarItemThemeData {
     selectedLabelStyle,
     padding,
     iconLabelGap,
+    sideLabelBreakpoint,
+    sideLabelPadding,
     inkBorderRadius,
     overlayColor,
     splashFactory,
@@ -337,7 +382,7 @@ class BottomBarItemThemeData {
     badge,
     haptics,
     centerAction,
-  );
+  ]);
 }
 
 /// [TextStyle.lerp] that switches at `t == 0.5` instead of asserting when

@@ -23,6 +23,12 @@ import 'configurator_snapshots/pill_tinted_glass.dart' as pill_tinted_glass;
 import 'configurator_snapshots/pill_tinted_solid.dart' as pill_tinted_solid;
 import 'configurator_snapshots/preset_glass.dart' as preset_glass;
 import 'configurator_snapshots/preset_material3.dart' as preset_material3;
+import 'configurator_snapshots/preset_material3_flexible.dart'
+    as preset_material3_flexible;
+import 'configurator_snapshots/preset_material3_toolbar.dart'
+    as preset_material3_toolbar;
+import 'configurator_snapshots/preset_material3_toolbar_vibrant.dart'
+    as preset_material3_toolbar_vibrant;
 import 'configurator_snapshots/preset_minimal.dart' as preset_minimal;
 import 'configurator_snapshots/preset_none.dart' as preset_none;
 import 'configurator_snapshots/preset_pill.dart' as preset_pill;
@@ -47,6 +53,9 @@ final _snapshotMains = <String, VoidCallback>{
   'pill_tinted_glass': pill_tinted_glass.main,
   'preset_glass': preset_glass.main,
   'preset_material3': preset_material3.main,
+  'preset_material3_flexible': preset_material3_flexible.main,
+  'preset_material3_toolbar': preset_material3_toolbar.main,
+  'preset_material3_toolbar_vibrant': preset_material3_toolbar_vibrant.main,
   'preset_minimal': preset_minimal.main,
   'preset_none': preset_none.main,
   'preset_pill': preset_pill.main,

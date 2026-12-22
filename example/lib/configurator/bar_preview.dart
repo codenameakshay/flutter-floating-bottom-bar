@@ -38,57 +38,62 @@ class _BarPreviewState extends State<BarPreview> {
           ).copyWith(textScaler: TextScaler.linear(config.get(Knob.textScale))),
           child: ScaffoldMessenger(
             child: Scaffold(
-              body: BottomBar(
-                theme: buildTheme(config)?.value,
-                leading: config.effective(Knob.leading)
-                    ? IconButton(
-                        tooltip: 'Profile',
-                        onPressed: () {},
-                        icon: const Icon(Icons.person_rounded),
-                      )
-                    : null,
-                trailing: config.effective(Knob.trailing)
-                    ? IconButton(
-                        tooltip: 'Search',
-                        onPressed: () {},
-                        icon: const Icon(Icons.search_rounded),
-                      )
-                    : null,
-                accessory: config.get(Knob.accessory)
-                    ? const ListTile(
-                        leading: Icon(Icons.music_note_rounded),
-                        title: Text('Now playing'),
-                      )
-                    : null,
-                body: const BottomBarBodyPadding(child: _Feed()),
-                child: BottomBarItems(
-                  selectedIndex: _index.clamp(0, count - 1),
-                  onSelected: (i) => setState(() => _index = i),
-                  labelBehavior: config.get(Knob.labels)
-                      ? null
-                      : BottomBarLabelBehavior.alwaysHide,
-                  indicator: buildIndicator(config)?.value,
-                  centerAction: center == CenterStyle.none
-                      ? null
-                      : BottomBarCenterAction(
-                          icon: const Icon(Icons.add_rounded),
-                          tooltip: 'Create',
-                          style: BottomBarCenterActionStyle.values.byName(
-                            center.name,
-                          ),
+              body: Builder(
+                builder: (context) => BottomBar(
+                  theme: buildTheme(
+                    config,
+                    colors: Theme.of(context).colorScheme,
+                  )?.value,
+                  leading: config.effective(Knob.leading)
+                      ? IconButton(
+                          tooltip: 'Profile',
                           onPressed: () {},
+                          icon: const Icon(Icons.person_rounded),
+                        )
+                      : null,
+                  trailing: config.effective(Knob.trailing)
+                      ? IconButton(
+                          tooltip: 'Search',
+                          onPressed: () {},
+                          icon: const Icon(Icons.search_rounded),
+                        )
+                      : null,
+                  accessory: config.get(Knob.accessory)
+                      ? const ListTile(
+                          leading: Icon(Icons.music_note_rounded),
+                          title: Text('Now playing'),
+                        )
+                      : null,
+                  body: const BottomBarBodyPadding(child: _Feed()),
+                  child: BottomBarItems(
+                    selectedIndex: _index.clamp(0, count - 1),
+                    onSelected: (i) => setState(() => _index = i),
+                    labelBehavior: config.effective(Knob.labels)
+                        ? null
+                        : BottomBarLabelBehavior.alwaysHide,
+                    indicator: buildIndicator(config)?.value,
+                    centerAction: center == CenterStyle.none
+                        ? null
+                        : BottomBarCenterAction(
+                            icon: const Icon(Icons.add_rounded),
+                            tooltip: 'Create',
+                            style: BottomBarCenterActionStyle.values.byName(
+                              center.name,
+                            ),
+                            onPressed: () {},
+                          ),
+                    children: [
+                      for (final (i, item) in barItems.take(count).indexed)
+                        BottomBarItem(
+                          icon: Icon(item.icon),
+                          selectedIcon: Icon(item.selectedIcon),
+                          label: Text(item.label),
+                          badge: config.get(Knob.badge) && i == badgeIndex
+                              ? const BottomBarBadge.count(badgeCount)
+                              : null,
                         ),
-                  children: [
-                    for (final (i, item) in barItems.take(count).indexed)
-                      BottomBarItem(
-                        icon: Icon(item.icon),
-                        selectedIcon: Icon(item.selectedIcon),
-                        label: Text(item.label),
-                        badge: config.get(Knob.badge) && i == badgeIndex
-                            ? const BottomBarBadge.count(badgeCount)
-                            : null,
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

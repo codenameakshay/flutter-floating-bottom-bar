@@ -4,6 +4,15 @@ import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 enum _Preset {
   glass(label: 'Glass', code: 'BottomBarThemeData.glass()'),
   material3(label: 'M3', code: 'BottomBarThemeData.material3()'),
+  flexible(
+    label: 'M3 flexible',
+    code: 'BottomBarThemeData.material3Flexible()',
+  ),
+  toolbar(label: 'M3 toolbar', code: 'BottomBarThemeData.material3Toolbar()'),
+  toolbarVibrant(
+    label: 'M3 toolbar vibrant',
+    code: 'BottomBarThemeData.material3Toolbar(vibrant: colorScheme)',
+  ),
   pill(label: 'Pill', code: 'BottomBarThemeData.pill()'),
   minimal(label: 'Minimal', code: 'BottomBarThemeData.minimal()');
 
@@ -12,9 +21,14 @@ enum _Preset {
   final String label;
   final String code;
 
-  BottomBarThemeData get theme => switch (this) {
+  BottomBarThemeData theme(ColorScheme colors) => switch (this) {
     _Preset.glass => BottomBarThemeData.glass(),
     _Preset.material3 => BottomBarThemeData.material3(),
+    _Preset.flexible => BottomBarThemeData.material3Flexible(),
+    _Preset.toolbar => BottomBarThemeData.material3Toolbar(),
+    _Preset.toolbarVibrant => BottomBarThemeData.material3Toolbar(
+      vibrant: colors,
+    ),
     _Preset.pill => BottomBarThemeData.pill(),
     _Preset.minimal => BottomBarThemeData.minimal(),
   };
@@ -54,7 +68,7 @@ class _PresetsDemoPageState extends State<PresetsDemoPage> {
           final colorScheme = Theme.of(context).colorScheme;
           return Scaffold(
             body: BottomBar(
-              theme: _preset.theme,
+              theme: _preset.theme(colorScheme),
               body: CustomScrollView(
                 slivers: [
                   SliverAppBar(
@@ -73,20 +87,28 @@ class _PresetsDemoPageState extends State<PresetsDemoPage> {
                       ),
                     ],
                     bottom: PreferredSize(
-                      preferredSize: const Size.fromHeight(104),
+                      preferredSize: Size.fromHeight(
+                        88 + MediaQuery.textScalerOf(context).scale(32),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                         child: Column(
                           children: [
-                            SegmentedButton<_Preset>(
-                              showSelectedIcon: false,
-                              segments: [
-                                for (final p in _Preset.values)
-                                  ButtonSegment(value: p, label: Text(p.label)),
-                              ],
-                              selected: {_preset},
-                              onSelectionChanged: (s) =>
-                                  setState(() => _preset = s.first),
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                spacing: 8,
+                                children: [
+                                  for (final p in _Preset.values)
+                                    ChoiceChip(
+                                      label: Text(p.label),
+                                      selected: p == _preset,
+                                      showCheckmark: false,
+                                      onSelected: (_) =>
+                                          setState(() => _preset = p),
+                                    ),
+                                ],
+                              ),
                             ),
                             const SizedBox(height: 10),
                             _codeLine(colorScheme),
@@ -182,14 +204,17 @@ class _PresetsDemoPageState extends State<PresetsDemoPage> {
                   alignment: AlignmentDirectional.centerStart,
                   children: [...previous, ?current],
                 ),
-                child: Text(
-                  _preset.code,
+                child: FittedBox(
                   key: ValueKey(_preset),
-                  style: TextStyle(
-                    fontFamily: 'Menlo',
-                    fontFamilyFallback: const ['Courier', 'monospace'],
-                    fontSize: 13,
-                    color: colorScheme.onSurface,
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _preset.code,
+                    style: TextStyle(
+                      fontFamily: 'Menlo',
+                      fontFamilyFallback: const ['Courier', 'monospace'],
+                      fontSize: 13,
+                      color: colorScheme.onSurface,
+                    ),
                   ),
                 ),
               ),

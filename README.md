@@ -67,7 +67,7 @@ surface, or any custom child.
 - [Centre action](#centre-action): an inline, raised or notched button in the middle of the row. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/center-action).
 - [Glass surface](#glass-surface): `BottomBarThemeData.surface` paints the bar as frosted glass or a solid fill, and [`scrollEdgeSurface`](#scroll-edge-surface) changes it when nothing scrolls under the bar. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface).
 - [Works with go_router](#works-with-go_router): a `StatefulShellRoute` recipe, with no go_router dependency in the package. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/go-router-shell).
-- [Presets](#presets): `glass()`, `material3()`, `pill()` and `minimal()` give a finished bar in one line. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/presets).
+- [Presets](#presets): `glass()`, `material3()`, `material3Flexible()`, `material3Toolbar()`, `pill()` and `minimal()` give a finished bar in one line. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/presets).
 - [Groups](#groups): `BottomBar.leading` and `BottomBar.trailing` sit beside the pill like the iOS 26 split tab bar. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/groups).
 - [RTL](#rtl): directional alignment, corners, icon offset and slide follow the reading direction. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked).
 - [Edge-to-edge and safe area](#edge-to-edge-and-safe-area): the bar and `BottomBarBodyPadding` count the bottom inset once. [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked).
@@ -162,25 +162,30 @@ A preset is one line to a finished bar, and each one is a plain `BottomBarThemeD
 | Glass | Material 3 |
 | --- | --- |
 | ![Glass](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/test/goldens/preset_glass_light.png) | ![Material 3](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/test/goldens/preset_material3_light.png) |
+| **Material 3 flexible** | **Material 3 toolbar, vibrant** |
+| ![Material 3 flexible](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/test/goldens/preset_material3_flexible_light.png) | ![Material 3 toolbar, vibrant](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/test/goldens/preset_material3_toolbar_vibrant_light.png) |
 | **Pill** | **Minimal** |
 | ![Pill](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/test/goldens/preset_pill_light.png) | ![Minimal](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/test/goldens/preset_minimal_light.png) |
 
 ```dart
 BottomBar(theme: BottomBarThemeData.glass(), body: body, child: items)      // iOS 26 glass capsule
 BottomBar(theme: BottomBarThemeData.material3(), body: body, child: items)  // Flutter's NavigationBar
+BottomBar(theme: BottomBarThemeData.material3Flexible(), body: body, child: items)  // M3 Expressive bar, 64 tall
+BottomBar(theme: BottomBarThemeData.material3Toolbar(), body: body, child: items)   // M3 Expressive floating toolbar
 BottomBar(theme: BottomBarThemeData.pill(), body: body, child: items)       // rounded bar, sliding pill
 BottomBar(theme: BottomBarThemeData.minimal(), body: body, child: items)    // flat bar, dot indicator
 ```
 
 - `glass()` is the iOS 26 tab bar. It is a floating glass capsule that clears at the scroll edge. A tinted capsule sits behind the selected item, with springs and a selection haptic. The glass is 98% opaque, so labels keep 4.5:1 contrast over a white or a black backdrop. `accent` colours the selected item and its tint. `indicator` replaces the tint.
 - `material3()` matches the size and indicator of Flutter's Material 3 `NavigationBar`. The bar is docked, full width, on a solid `surfaceContainer`, and 80 px tall, with a 64 x 32 stadium. Its `BottomBarIndicator.container()` gives the selected icon `onSecondaryContainer` and the selected label `onSurface`, as `NavigationBar` does. `backgroundColor` and `indicatorColor` replace the two fills.
+- `material3Flexible()` is the [Material 3 Expressive navigation bar](https://m3.material.io/components/navigation-bar/specs). It is docked and 64 px tall. In a bar narrower than 600, labels sit below the icons and a 56 x 32 stadium sits behind the selected icon. From 600, labels move beside the icons, a 40 px tall stadium covers both, and the items sit in the centre. `backgroundColor` and `indicatorColor` replace the two fills. Set `sideLabelBreakpoint` on the item theme to move the switch, or to use it with any other bar.
+- `material3Toolbar()` is the [Material 3 Expressive floating toolbar](https://m3.material.io/components/toolbars/specs): a 64 px tall capsule with a shadow and icons only. The default is the standard colours. Pass `vibrant: Theme.of(context).colorScheme` for the vibrant ones. That call reads the scheme once, so make it in a `build` method. The bar is at most 272 wide, for five items. For another count, replace its `layout` with a `maxWidth` of 12 plus 52 for each item.
 - `pill()` is a floating, fully rounded, solid bar with a soft shadow. A sliding pill sits behind the selected item, with a small press scale and a selection haptic. The content under the pill takes black or white for contrast. `accent` fills the pill. `indicator` replaces it.
 - `minimal()` is a flat floating bar with no shadow. A dot sits under the selected item, with no ink and short, quiet motion. The bar fades instead of sliding. `accent` colours the selected item and the dot. `indicator` replaces the dot, for example with `BottomBarIndicator.underline()`. Only the selected item shows its label. Set `labelBehavior` on `BottomBarItems` or on the item theme to change that.
 
 To change a preset, use `copyWith` or `merge`.
 
-The `material3()`, `pill()` and `minimal()` presets keep their surface at the
-scroll edge. Merging one over `glass()` resets the glass edge surface. If you
+Every preset except `glass()` keeps its surface at the scroll edge. Merging one over `glass()` resets the glass edge surface. If you
 replace a preset's `surface` with `copyWith` and want the same surface at the
 edge, set `scrollEdgeSurface` to that surface too.
 
@@ -418,6 +423,7 @@ It sets:
 - Icon sizes, through `iconSize` and `selectedIconSize`.
 - Label styles, through `labelStyle` and `selectedLabelStyle`. A heavier selected weight animates in.
 - Padding and the gap between icon and label, through `padding` and `iconLabelGap`.
+- Labels beside the icons in a wide row, through `sideLabelBreakpoint` and `sideLabelPadding`. It is off by default. `sideLabelBreakpoint: 600` switches a row that is at least 600 wide, and `0` switches every row.
 - Ink radius, overlay and splash, through `inkBorderRadius`, `overlayColor` and `splashFactory`. `NoSplash.splashFactory` removes the ripple.
 - `pressedScale`, which scales the icon and label while the item is pressed.
 - The `motion` spring for item transitions.
