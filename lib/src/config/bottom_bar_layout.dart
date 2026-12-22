@@ -174,7 +174,10 @@ class BottomBarLayout {
   final double groupSpacing;
 
   /// Whether the bar is docked: its surface reaches the bottom edge under the
-  /// safe-area inset. Set by [BottomBarLayout.docked].
+  /// safe-area inset. Set by [BottomBarLayout.docked], false otherwise.
+  ///
+  /// `BottomBarLayout.docked().copyWith(alignment: Alignment.topCenter)` docks
+  /// it to the top edge, clear of the top inset instead.
   final bool docked;
 
   /// [directionalAlignment], or [alignment] when it is null.

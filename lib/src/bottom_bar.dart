@@ -1299,8 +1299,11 @@ class _BottomBarState extends State<BottomBar>
                           minimize: _minimizeController,
                           MediaQuery.maybeOf(context) != null
                               ? SafeArea(
-                                  top: false,
-                                  bottom: l.docked && l.respectSafeArea,
+                                  top:
+                                      l.docked &&
+                                      l.respectSafeArea &&
+                                      _alignmentY(l) < 0,
+                                  bottom: l.docked && _avoidsBottomInset(l),
                                   left: l.docked && l.respectSafeArea,
                                   right: l.docked && l.respectSafeArea,
                                   child: content,
