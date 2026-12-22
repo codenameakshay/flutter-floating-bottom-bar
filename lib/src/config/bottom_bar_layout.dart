@@ -194,7 +194,8 @@ class BottomBarLayout {
   final bool avoidKeyboard;
 
   /// The clear gap between the pill and each of `BottomBar.leading` and
-  /// `BottomBar.trailing`. Defaults to 8. Unused when the bar has neither.
+  /// `BottomBar.trailing`, and between the bar and a `BottomBar.accessory`.
+  /// Defaults to 8. Unused when the bar has none of them.
   final double groupSpacing;
 
   /// Whether the bar is docked: its surface reaches the bottom edge under the

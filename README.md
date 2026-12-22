@@ -1489,7 +1489,7 @@ No backward-compatibility shim ships with v2.
 | `body` | `Widget` | required | Descendant scrollables here drive hide/show via notifications. |
 | `leading` | `Widget?` | `null` | A detached piece before the bar. See [Groups](#groups). |
 | `trailing` | `Widget?` | `null` | A detached piece after the bar. See [Groups](#groups). |
-| `compactChild` | `Widget?` | `null` | What the minimized pill shows. Defaults to the selected item's icon and badge. See [Minimize on scroll](#minimize-on-scroll). |
+| `compactChild` | `Widget?` | `null` | What the minimized pill shows. Defaults to the selected item's icon and badge when `child` is a `BottomBarItems` with a `selectedIndex`. See [Minimize on scroll](#minimize-on-scroll). |
 | `accessory` | `Widget?` | `null` | A mini player or dock above the bar. See [Accessory](#accessory). |
 | `controller` | `BottomBarController?` | `null` | Imperative show/hide/scroll API. |
 | `layout` | `BottomBarLayout?` | `null` | Falls back to theme layout, then `const BottomBarLayout()`. Any layout also sets the corners. See [`BottomBarLayout`](#bottombarlayout). |
@@ -1527,6 +1527,10 @@ scrollable is eligible, it still shows the bar.
 | `direction` | `Axis` | `Axis.horizontal` | `Axis.vertical` stacks the items, as in a rail. |
 | `mainAxisAlignment` | `MainAxisAlignment` | `spaceAround` | The row's alignment. Items inside a bar share its full width, so it rarely shows. |
 | `spacing` | `MainAxisAlignment` | `spaceAround` | Deprecated. The old name of `mainAxisAlignment`, removed in 4.0. |
+
+`onSelected`, `onReselected`, `onLongPressed`, `scrollToStartOnReselect`,
+`dragToSelect`, `indicator` and `indicatorMotion` do nothing while
+`selectedIndex` is null. `dragToSelect` also needs an indicator.
 
 ### `BottomBarLayout`
 

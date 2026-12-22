@@ -156,6 +156,12 @@ class BottomBar extends StatefulWidget {
   /// second time. With neither, the bar has no pill, and minimizing hides it
   /// instead.
   ///
+  /// The pill is named like its item. An item named only by a custom
+  /// (non-[Text]) label has that label built a second time, unseen, for its
+  /// name, unless the label has a [GlobalKey]. Give such an item a
+  /// [BottomBarItem.semanticLabel] when its label holds a [GlobalKey] or
+  /// cannot be built twice.
+  ///
   /// The pill sits at the bar's leading edge (the right edge in RTL),
   /// vertically centred and inset from that edge as far as from the bar's
   /// top, whatever [BottomBarLayout.alignment] says. [compactChild] takes its
@@ -217,9 +223,10 @@ class BottomBar extends StatefulWidget {
   /// defaults when null.
   ///
   /// **A layout also sets the bar's corners.** Its
-  /// [BottomBarLayout.borderRadius], 28 when you leave it out, replaces the
-  /// radius of [BottomBarThemeData.barDecoration], even in a layout you pass
-  /// only for its width. See [BottomBarLayout.borderRadius].
+  /// [BottomBarLayout.borderRadius] replaces the radius of
+  /// [BottomBarThemeData.barDecoration], even in a layout you pass only for
+  /// its width. When you leave it out it is 28, or square in a
+  /// [BottomBarLayout.docked] layout. See [BottomBarLayout.borderRadius].
   final BottomBarLayout? layout;
 
   /// Show/hide animation configuration.

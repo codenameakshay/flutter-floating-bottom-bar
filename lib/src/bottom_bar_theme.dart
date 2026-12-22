@@ -233,8 +233,8 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   ///
   /// **Its `borderRadius` counts only while no layout is set**, neither here
   /// in [layout] nor on [BottomBar.layout]. Any layout brings its own
-  /// [BottomBarLayout.borderRadius], 28 by default, and that one wins. Every
-  /// preset sets a layout.
+  /// [BottomBarLayout.borderRadius], 28 by default and square when docked,
+  /// and that one wins. Every preset sets a layout.
   final BoxDecoration? barDecoration;
 
   /// Decoration applied to the back-to-top icon's container.

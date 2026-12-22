@@ -17,9 +17,10 @@ import 'package:flutter/painting.dart';
 /// opacity moves smoothly.
 ///
 /// When the platform asks for high contrast, the bar paints no blur and an
-/// opaque fill, and keeps the outline, [border] and [shadows]. A surface that
-/// nothing shows through keeps its own [tint] and [gradient]. Any other one
-/// fills with [fallbackColor].
+/// opaque fill, and keeps the outline, [border] and [shadows]. The fill is
+/// [fallbackColor] when that is set. Without one, a surface that nothing
+/// shows through keeps its own [tint] and [gradient], and any other one
+/// fills with the `ColorScheme.surfaceContainer`.
 @immutable
 class BottomBarSurface {
   /// Creates a surface. Every field defaults to a plain, opaque bar.
