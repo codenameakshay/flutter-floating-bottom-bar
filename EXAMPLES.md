@@ -240,13 +240,32 @@ trailing: IconButton(
 - The gaps between the pieces pass taps through to the content below.
 - The grid pads itself with `BottomBarScope.barHeight`, so the photos scroll under the glass.
 
+## Showcase
+
+Ten finished bars for ten kinds of app, each under 40 lines of bar code on today's API. Swipe through them in the [showcase](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase), or open one from the table. "Show code" shows the whole file, ready to paste: give the widget your page as `body`.
+
+| Bar | Uses | Playground |
+| --- | --- | --- |
+| [Music](example/lib/showcase/music.dart) | Glass preset, now-playing accessory, minimize on scroll | [showcase-music](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-music) |
+| [Chat](example/lib/showcase/chat.dart) | `BottomBarSwitcher` between tabs and a message field, trailing group, count badge | [showcase-chat](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-chat) |
+| [Shop](example/lib/showcase/shop.dart) | A button as the bar, bag group with a live count badge, panel | [showcase-shop](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-shop) |
+| [Maps](example/lib/showcase/maps.dart) | A search bar that opens a panel of nearby places | [showcase-maps](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-maps) |
+| [Social](example/lib/showcase/social.dart) | Docked glass, icons only, centre action, dot badge, tap again to scroll to the top | [showcase-social](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-social) |
+| [Video](example/lib/showcase/video.dart) | Dark glass around a seek bar and play controls | [showcase-video](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-video) |
+| [Banking](example/lib/showcase/banking.dart) | Docked, notched centre action, panel, underline indicator | [showcase-banking](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-banking) |
+| [Fitness](example/lib/showcase/fitness.dart) | Pill preset, raised centre action, drag to select, label on the selected tab | [showcase-fitness](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-fitness) |
+| [Reading](example/lib/showcase/reading.dart) | Follows the finger, chapter progress | [showcase-reading](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-reading) |
+| [Travel](example/lib/showcase/travel.dart) | Menu and search groups, own colours, drag to select | [showcase-travel](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-travel) |
+
+The 40 lines are the bar's `State` class with its fields, callbacks and panels, without the imports and the `StatefulWidget` declaration.
+
 ## Minimal bar
 
 Related runnable demo: `example/lib/demos/basic_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MinimalBottomBarExample extends StatelessWidget {
   const MinimalBottomBarExample({super.key});
@@ -284,8 +303,8 @@ To opt out, pass
 Related runnable demo: `example/lib/demos/badges_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BottomBarItemsExample extends StatefulWidget {
   const BottomBarItemsExample({super.key});
@@ -346,8 +365,8 @@ descendant semantics remain visible.
 Related runnable demo: `example/lib/demos/nested_scroll_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NestedScrollExample extends StatefulWidget {
   const NestedScrollExample({super.key});
@@ -407,8 +426,8 @@ class _NestedScrollExampleState extends State<NestedScrollExample> {
 Related runnable demo: `example/lib/demos/custom_transition_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomTransitionExample extends StatelessWidget {
   const CustomTransitionExample({super.key});
@@ -462,9 +481,9 @@ follows the active branch and shows itself on a branch change; see
 `go_router` to your app's `pubspec.yaml`. This package does not depend on it.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 const branchRoots = ['/home', '/search', '/inbox', '/profile'];
 
@@ -647,9 +666,9 @@ shell keeps each branch's stack, and the rail keeps the shell's state when the
 window crosses the breakpoint.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
@@ -731,6 +750,7 @@ Moved to the [Selection dock](#selection-dock) recipe, which adds long-press sel
 - `example/lib/demos/adaptive_rail_demo.dart`
 - `example/lib/demos/switcher_demo.dart`
 - `example/lib/recipes/` (the seven recipes)
+- `example/lib/showcase/` (the ten showcase bars)
 
 The adaptive rail demo is live at `#/adaptive-rail`.
 

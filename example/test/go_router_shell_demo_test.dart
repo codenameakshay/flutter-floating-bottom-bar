@@ -62,8 +62,7 @@ void main() {
     final fixture = File('test/fixtures/go_router_recipe.dart')
         .readAsStringSync()
         .split('// Stub pages for the recipe compile test.')
-        .first
-        .replaceFirst('// ignore: deprecated_member_use\n', '');
+        .first;
     String normalize(String value) =>
         value.replaceAll(RegExp(r'\s+'), ' ').trim();
     expect(normalize(fixture), normalize(snippet));
