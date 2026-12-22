@@ -669,5 +669,119 @@ void main() {
       expect(_semanticsLabel(tester), 'Inbox, 3 new, Tab 1 of 1');
       semantics.dispose();
     });
+
+    for (final behavior in BottomBarLabelBehavior.values) {
+      testWidgets('a custom label is read before the badge, $behavior', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        Widget app(int selectedIndex, BottomBarBadge? badge) => MaterialApp(
+          home: Scaffold(
+            body: BottomBarItems(
+              labelBehavior: behavior,
+              selectedIndex: selectedIndex,
+              children: [
+                BottomBarItem(
+                  icon: const Icon(Icons.inbox),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: const [Icon(Icons.star, size: 8), Text('Inbox')],
+                  ),
+                  badge: badge,
+                ),
+                const BottomBarItem(icon: Icon(Icons.send)),
+              ],
+            ),
+          ),
+        );
+        String label() =>
+            tester.getSemantics(find.byType(BottomBarItem).first).label;
+        for (final selectedIndex in [0, 1]) {
+          await tester.pumpWidget(
+            app(selectedIndex, const BottomBarBadge.count(3)),
+          );
+          await tester.pumpAndSettle();
+          expect(label(), 'Inbox\n3 new\nTab 1 of 2');
+
+          await tester.pumpWidget(app(selectedIndex, null));
+          await tester.pumpAndSettle();
+          expect(label(), 'Inbox\nTab 1 of 2');
+        }
+        semantics.dispose();
+      });
+    }
+
+    testWidgets('a hidden custom label takes no space, focus or taps', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      var taps = 0;
+      Widget app(Widget? label, int selectedIndex) => MaterialApp(
+        home: Scaffold(
+          body: Align(
+            child: BottomBarItems(
+              labelBehavior: BottomBarLabelBehavior.onlySelected,
+              selectedIndex: selectedIndex,
+              children: [
+                BottomBarItem(icon: const Icon(Icons.inbox), label: label),
+                const BottomBarItem(icon: Icon(Icons.send)),
+              ],
+            ),
+          ),
+        ),
+      );
+      final label = TextButton(
+        key: key,
+        onPressed: () => taps++,
+        child: const Text('Inbox'),
+      );
+      await tester.pumpWidget(app(null, 1));
+      await tester.pumpAndSettle();
+      final size = tester.getSize(find.byType(BottomBarItem).first);
+      final icon = tester.getRect(find.byIcon(Icons.inbox));
+
+      await tester.pumpWidget(app(label, 1));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(BottomBarItem).first), size);
+      expect(tester.getRect(find.byIcon(Icons.inbox)), icon);
+      expect(Focus.of(key.currentContext!).canRequestFocus, isFalse);
+      await tester.tapAt(tester.getCenter(find.byKey(key)));
+      expect(taps, 0);
+
+      await tester.pumpWidget(app(label, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(key), findsOneWidget);
+    });
+
+    testWidgets('a badge that comes and goes keeps the icon state', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      Widget app(BottomBarBadge? badge) => MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: BottomBarItem(
+              icon: StatefulBuilder(
+                builder: (context, _) => Icon(Icons.inbox, key: key),
+              ),
+              label: const SizedBox.square(dimension: 9),
+              badge: badge,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(app(null));
+      final state = tester.state(find.byType(StatefulBuilder));
+      for (final badge in const [
+        BottomBarBadge.count(3),
+        BottomBarBadge.count(0),
+        null,
+      ]) {
+        await tester.pumpWidget(app(badge));
+        await tester.pumpAndSettle();
+        expect(tester.state(find.byType(StatefulBuilder)), same(state));
+      }
+    });
   });
 }
