@@ -443,7 +443,9 @@ class _BottomBarState extends State<BottomBar>
       _dispatcher.followScroll = _follows(newScroll);
       if (_tracking && !_follows(newScroll)) {
         // Not during build: _go notifies listeners outside this widget.
-        SchedulerBinding.instance.addPostFrameCallback((_) => _settleFollow(0));
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_follows(_scrollBehavior)) _settleFollow(0);
+        });
       }
     }
 
@@ -513,7 +515,7 @@ class _BottomBarState extends State<BottomBar>
   /// pixels per second toward hidden, when it is a fling, else to the nearer
   /// state.
   void _settleFollow(double velocity) {
-    if (!_tracking) return;
+    if (!mounted || !_tracking) return;
     final hide = velocity.abs() >= kMinFlingVelocity
         ? velocity > 0
         : _motionController.value < 0.5;
@@ -545,6 +547,15 @@ class _BottomBarState extends State<BottomBar>
     double? velocity,
   }) {
     if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      // A scroll that ends while the list lays out. Listeners cannot rebuild
+      // until the frame is done.
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => _go(next, focusSelected: focusSelected, velocity: velocity),
+      );
+      return;
+    }
     if (next == BottomBarVisibility.minimized && !_hasPill) {
       next = BottomBarVisibility.hidden;
     }
@@ -883,7 +894,15 @@ class _BottomBarState extends State<BottomBar>
               visibleHeight: _visibleHeight,
               bottomInset: bottomInset,
               // The moving bar repaints the stack around it, not the page.
-              child: RepaintBoundary(child: widget.body),
+              // The inner stack lets the body be a Positioned.
+              child: RepaintBoundary(
+                child: Stack(
+                  fit: l.fit,
+                  alignment: l.effectiveAlignment,
+                  clipBehavior: Clip.none,
+                  children: [widget.body],
+                ),
+              ),
             ),
           ),
         ),

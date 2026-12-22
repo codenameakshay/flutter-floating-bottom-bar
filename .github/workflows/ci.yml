@@ -61,6 +61,12 @@ jobs:
         working-directory: example
         run: flutter build web --release --wasm --base-href /flutter-floating-bottom-bar/
 
+      - name: Install package dependencies
+        run: flutter pub get
+
+      - name: Build golden gallery
+        run: dart run tool/gallery.dart --out example/build/web/gallery
+
   goldens:
     # Goldens render and are checked only here, on the pinned Linux image that
     # `make goldens` uses locally.

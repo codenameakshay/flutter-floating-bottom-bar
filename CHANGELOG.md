@@ -16,8 +16,8 @@
 - Repaint less while the bar moves. The page no longer repaints when the bar
   hides, shows, minimizes or changes tab, and a bar without a `surface` or
   an indicator no longer repaints its content on every frame of a hide and
-  show. With `followScroll` the bar and the back-to-top button no longer
-  rebuild on every frame of the drag. No API change.
+  show. With `followScroll`, the bar's visibility wrapper and the back-to-top
+  action no longer rebuild on every frame of the drag. No API change.
 
 ### Tooling
 

@@ -1,5 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:flutter_floating_bottom_bar/src/internal/bar_group.dart';
+import 'package:flutter_floating_bottom_bar/src/internal/bottom_bar_action.dart';
+import 'package:flutter_floating_bottom_bar/src/internal/visibility_animator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,14 +13,22 @@ class _PaintCounter extends SingleChildRenderObjectWidget {
   final VoidCallback onPaint;
 
   @override
-  RenderObject createRenderObject(BuildContext context) =>
+  _RenderPaintCounter createRenderObject(BuildContext context) =>
       _RenderPaintCounter(onPaint);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPaintCounter renderObject,
+  ) {
+    renderObject.onPaint = onPaint;
+  }
 }
 
 class _RenderPaintCounter extends RenderProxyBox {
   _RenderPaintCounter(this.onPaint);
 
-  final VoidCallback onPaint;
+  VoidCallback onPaint;
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -27,9 +38,11 @@ class _RenderPaintCounter extends RenderProxyBox {
 }
 
 Future<void> _pumpUntilIdle(WidgetTester tester) async {
-  do {
+  const maxFrames = 300;
+  for (var i = 0; i < maxFrames && tester.binding.hasScheduledFrame; i++) {
     await tester.pump(const Duration(milliseconds: 16));
-  } while (tester.binding.hasScheduledFrame);
+  }
+  expect(tester.binding.hasScheduledFrame, isFalse);
 }
 
 void main() {
@@ -50,6 +63,7 @@ void main() {
       BottomBarScrollBehavior? scroll,
       BottomBarMotion? motion,
     }) async {
+      pagePaints = barPaints = barBuilds = pageBuilds = 0;
       await tester.pumpWidget(
         MaterialApp(
           home: BottomBar(
@@ -83,6 +97,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      expect(pagePaints, greaterThan(0));
+      expect(barPaints, greaterThan(0));
       pagePaints = barPaints = barBuilds = pageBuilds = 0;
     }
 
@@ -97,8 +113,15 @@ void main() {
         await _pumpUntilIdle(tester);
 
         expect(pagePaints, 0);
-        // The fades drop the bar's layer at zero opacity and paint it again.
-        expect(barPaints, lessThanOrEqualTo(2));
+        switch (transition) {
+          case BottomBarTransition.slide:
+          case BottomBarTransition.scale:
+            expect(barPaints, 0);
+          case BottomBarTransition.fade:
+          case BottomBarTransition.slideAndFade:
+            // FadeTransition toggles its composited layer across zero opacity.
+            expect(barPaints, lessThanOrEqualTo(2));
+        }
         expect(pageBuilds, 0);
         expect(barBuilds, 0);
       });
@@ -115,14 +138,14 @@ void main() {
       await gesture.moveBy(const Offset(0, -30));
       await tester.pump();
 
-      final rebuilt = <String>[];
+      final rebuilt = <Type>[];
       debugOnRebuildDirtyWidget = (element, _) {
         var inPage = false;
         element.visitAncestorElements((ancestor) {
           inPage = inPage || ancestor.widget is ListView;
           return !inPage;
         });
-        if (!inPage) rebuilt.add('${element.widget.runtimeType}');
+        if (!inPage) rebuilt.add(element.widget.runtimeType);
       };
       addTearDown(() => debugOnRebuildDirtyWidget = null);
       final top = tester.getTopLeft(find.byType(_PaintCounter).last).dy;
@@ -137,14 +160,36 @@ void main() {
         closeTo(top + 20, 0.01),
         reason: 'the bar follows the finger',
       );
-      expect(rebuilt, isNot(contains('BottomBarAction')));
-      expect(rebuilt, isNot(contains('VisibilityAnimator')));
+      expect(rebuilt, isNot(contains(BottomBarAction)));
+      expect(rebuilt, isNot(contains(VisibilityAnimator)));
       expect(barBuilds, 0);
       expect(barPaints, 0);
 
       await gesture.up();
       await tester.pumpAndSettle();
     });
+  });
+
+  testWidgets('the body can still be a Positioned', (tester) async {
+    const positioned = Positioned(
+      top: 20,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Placeholder(),
+    );
+    for (final body in [positioned, Builder(builder: (_) => positioned)]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: BottomBar(body: body, child: const SizedBox(height: 56)),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byType(Placeholder)),
+        const Rect.fromLTRB(0, 20, 800, 600),
+      );
+    }
   });
 
   group('a bar whose height follows its width settles in one layout', () {
@@ -201,14 +246,28 @@ void main() {
     });
 
     testWidgets('when two sizes alternate', (tester) async {
-      expect(
-        await heights(tester, (width) => width > 150 ? 100 : 50),
-        hasLength(1),
-      );
+      final recorded = await heights(tester, (width) => width > 150 ? 100 : 50);
+      expect(recorded, hasLength(1));
       expect(tester.binding.hasScheduledFrame, isFalse);
       final leading = tester.getRect(find.byKey(const Key('first piece')));
       final trailing = tester.getRect(find.byKey(const Key('last piece')));
+      final barHeight = tester
+          .widget<BottomBarScope>(find.byType(BottomBarScope))
+          .barHeight;
+      final settledHeight = barHeight.value;
       expect(trailing.right - leading.left, lessThanOrEqualTo(300));
+      expect(settledHeight, recorded.single);
+
+      tester
+          .renderObject<RenderBarGroup>(find.byType(BarGroup))
+          .markNeedsLayout();
+      await tester.pump();
+
+      expect(tester.getRect(find.byKey(const Key('first piece'))), leading);
+      expect(tester.getRect(find.byKey(const Key('last piece'))), trailing);
+      expect(barHeight.value, settledHeight);
+      expect(recorded, hasLength(1));
+      expect(tester.binding.hasScheduledFrame, isFalse);
     });
   });
 }

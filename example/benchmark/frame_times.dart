@@ -62,6 +62,7 @@ Future<void> main() async {
     await _run();
   } catch (error, stack) {
     stderr.writeln('$error\n$stack');
+    await stderr.flush();
     exit(1);
   }
 }
@@ -84,28 +85,38 @@ Future<void> _run() async {
     final (theme, indicator) = _variants[variant]!;
     final (scroll, run) = _scenarios[scenario]!;
     final bench = _Bench();
-    runApp(
-      MaterialApp(
-        key: UniqueKey(),
-        home: _Page(
-          key: bench.page,
-          bar: bench.bar,
-          theme: theme,
-          indicator: indicator,
-          scroll: scroll,
+    try {
+      runApp(
+        MaterialApp(
+          key: UniqueKey(),
+          home: _Page(
+            key: bench.page,
+            bar: bench.bar,
+            theme: theme,
+            indicator: indicator,
+            scroll: scroll,
+          ),
         ),
-      ),
-    );
-    await bench.settle();
-    if (scenario == 'scroll, bar hidden') {
-      bench.bar.hide();
+      );
       await bench.settle();
+      if (scenario == 'scroll, bar hidden') {
+        bench.bar.hide();
+        await bench.settle();
+      }
+      await _flush();
+      timings.clear();
+      await run(bench);
+      await _flush();
+      final measured = [...timings];
+      return measured;
+    } finally {
+      try {
+        runApp(const SizedBox.shrink());
+        await bench.settle();
+      } finally {
+        bench.bar.dispose();
+      }
     }
-    await _flush();
-    timings.clear();
-    await run(bench);
-    await _flush();
-    return [...timings];
   }
 
   // The app's first frames are slow, so they do not count.
@@ -120,9 +131,17 @@ Future<void> _run() async {
     }
   }
 
+  for (final MapEntry(key: name, value: rounds) in results.entries) {
+    if (rounds.any((round) => round.isEmpty)) {
+      stderr.writeln('$name: a round drew no frames');
+      await stderr.flush();
+      exit(1);
+    }
+  }
+
   final view = PlatformDispatcher.instance.views.first;
   final size = view.physicalSize / view.devicePixelRatio;
-  stdout
+  final out = StringBuffer()
     ..writeln(
       '${Platform.operatingSystemVersion}, '
       '${size.width.round()}x${size.height.round()} at '
@@ -135,17 +154,14 @@ Future<void> _run() async {
     )
     ..writeln('| bar | scenario | frames | build | p90 | raster | p90 |')
     ..writeln('| --- | --- | --- | --- | --- | --- | --- |');
-  results.forEach((name, rounds) {
+  for (final MapEntry(key: name, value: rounds) in results.entries) {
     final frames = rounds.fold(0, (sum, round) => sum + round.length);
-    if (rounds.any((round) => round.isEmpty)) {
-      stderr.writeln('$name: a round drew no frames');
-      exit(1);
-    }
-    stdout.writeln(
+    out.writeln(
       '| $name | $frames | ${_stats(rounds, (t) => t.buildDuration)} '
       '| ${_stats(rounds, (t) => t.rasterDuration)} |',
     );
-  });
+  }
+  stdout.write(out);
   await stdout.flush();
   exit(0);
 }
@@ -157,6 +173,9 @@ Future<void> _flush() =>
 
 double _percentile(Iterable<double> values, double p) {
   final sorted = values.toList()..sort();
+  if (sorted.isEmpty) {
+    throw ArgumentError.value(values, 'values', 'must not be empty');
+  }
   return sorted[((sorted.length - 1) * p).round()];
 }
 
@@ -181,9 +200,12 @@ class _Bench {
   final _tester = LiveWidgetController(WidgetsBinding.instance);
 
   Future<void> settle() async {
-    do {
+    const maxFrames = 600;
+    for (var frames = 0; frames < maxFrames; frames++) {
       await _tester.pump();
-    } while (SchedulerBinding.instance.hasScheduledFrame);
+      if (!SchedulerBinding.instance.hasScheduledFrame) return;
+    }
+    throw StateError('did not settle within $maxFrames frames');
   }
 
   /// Drags the list by each (frames, pixels per frame) in turn.

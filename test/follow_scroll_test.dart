@@ -1,7 +1,10 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_floating_bottom_bar/src/internal/scroll_notification_dispatcher.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'helpers/tooltip_finder.dart';
 
 const _barKey = Key('bar');
 const _follow = BottomBarScrollBehavior(followScroll: true);
@@ -12,6 +15,8 @@ void main() {
     BottomBarScrollBehavior scrollBehavior = _follow,
     BottomBarLayout? layout,
     Widget? body,
+    Widget? child,
+    bool showIcon = true,
     ScrollController? scrollController,
     ScrollPhysics? physics,
     int itemCount = 200,
@@ -20,15 +25,16 @@ void main() {
     bool reducedMotion = false,
   }) {
     return MaterialApp(
-      builder: (context, child) => MediaQuery(
+      builder: (context, appChild) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: reducedMotion),
-        child: child!,
+        child: appChild!,
       ),
       home: Scaffold(
         body: BottomBar(
           controller: controller,
           layout: layout,
           scrollBehavior: scrollBehavior,
+          showIcon: showIcon,
           body:
               body ??
               ListView.builder(
@@ -39,7 +45,7 @@ void main() {
                 itemBuilder: (context, index) =>
                     SizedBox(height: 50, child: Text('Item $index')),
               ),
-          child: SizedBox(key: _barKey, height: barHeight),
+          child: child ?? SizedBox(key: _barKey, height: barHeight),
         ),
       ),
     );
@@ -52,6 +58,14 @@ void main() {
       .state<ScrollableState>(find.byType(Scrollable).first)
       .position
       .pixels;
+
+  List<bool> ignoringAncestors(WidgetTester tester, Finder target) => [
+    for (final element
+        in find
+            .ancestor(of: target, matching: find.byType(IgnorePointer))
+            .evaluate())
+      (element.widget as IgnorePointer).ignoring,
+  ];
 
   testWidgets('bounce handoff uses unclamped velocity on its first frame', (
     tester,
@@ -765,4 +779,425 @@ void main() {
     expect(barTop(tester), shownTop);
     expect(controller.isVisible, isTrue);
   });
+
+  testWidgets(
+    'layout-phase ScrollEndNotification with showOnScrollEnd settles shown without throwing',
+    (tester) async {
+      final controller = BottomBarController();
+      final contentHeight = ValueNotifier<double>(10000);
+      addTearDown(controller.dispose);
+      addTearDown(contentHeight.dispose);
+      var barTaps = 0;
+
+      await tester.pumpWidget(
+        harness(
+          controller: controller,
+          showIcon: true,
+          scrollBehavior: const BottomBarScrollBehavior(
+            followScroll: true,
+            showOnScrollEnd: true,
+          ),
+          body: ValueListenableBuilder<double>(
+            valueListenable: contentHeight,
+            builder: (_, height, _) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: SizedBox(height: height, width: double.infinity),
+            ),
+          ),
+          child: GestureDetector(
+            key: _barKey,
+            behavior: HitTestBehavior.opaque,
+            onTap: () => barTaps++,
+            child: const SizedBox(height: 56),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      await tester.fling(find.byType(Scrollable), const Offset(0, -150), 500);
+      await tester.pump();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final toleranceVelocity = position.physics
+          .toleranceFor(position)
+          .velocity;
+      expect(position.activity!.velocity.abs(), greaterThan(toleranceVelocity));
+      var hitTail = false;
+      for (var frame = 0; frame < 300; frame++) {
+        if (!position.isScrollingNotifier.value) break;
+        if (position.activity!.velocity.abs() < toleranceVelocity) {
+          hitTail = true;
+          break;
+        }
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(hitTail, isTrue);
+      expect(position.isScrollingNotifier.value, isTrue);
+      expect(barTop(tester), shownTop + 76);
+
+      final maxExtentBefore = position.maxScrollExtent;
+      contentHeight.value += 500;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(position.maxScrollExtent, greaterThan(maxExtentBefore));
+      expect(position.isScrollingNotifier.value, isFalse);
+
+      await tester.pumpAndSettle();
+      expect(controller.isVisible, isTrue);
+      expect(barTop(tester), shownTop);
+
+      await tester.tap(find.byKey(_barKey));
+      await tester.pump();
+      expect(barTaps, 1);
+
+      expect(
+        ignoringAncestors(tester, findByTooltip('Scroll to top')),
+        contains(true),
+      );
+      final pixelsBefore = pixelsOf(tester);
+      expect(pixelsBefore, greaterThan(0));
+      await tester.tap(findByTooltip('Scroll to top'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(pixelsOf(tester), pixelsBefore);
+    },
+  );
+
+  testWidgets(
+    'layout-phase ScrollEndNotification without showOnScrollEnd settles hidden without throwing',
+    (tester) async {
+      final controller = BottomBarController();
+      final contentHeight = ValueNotifier<double>(10000);
+      addTearDown(controller.dispose);
+      addTearDown(contentHeight.dispose);
+      var barTaps = 0;
+
+      await tester.pumpWidget(
+        harness(
+          controller: controller,
+          showIcon: true,
+          scrollBehavior: const BottomBarScrollBehavior(
+            followScroll: true,
+            showOnScrollEnd: false,
+          ),
+          body: ValueListenableBuilder<double>(
+            valueListenable: contentHeight,
+            builder: (_, height, _) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: SizedBox(height: height, width: double.infinity),
+            ),
+          ),
+          child: GestureDetector(
+            key: _barKey,
+            behavior: HitTestBehavior.opaque,
+            onTap: () => barTaps++,
+            child: const SizedBox(height: 56),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      await tester.fling(find.byType(Scrollable), const Offset(0, -150), 500);
+      await tester.pump();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final toleranceVelocity = position.physics
+          .toleranceFor(position)
+          .velocity;
+      expect(position.activity!.velocity.abs(), greaterThan(toleranceVelocity));
+      var hitTail = false;
+      for (var frame = 0; frame < 300; frame++) {
+        if (!position.isScrollingNotifier.value) break;
+        if (position.activity!.velocity.abs() < toleranceVelocity) {
+          hitTail = true;
+          break;
+        }
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(hitTail, isTrue);
+      expect(position.isScrollingNotifier.value, isTrue);
+      expect(controller.isVisible, isTrue);
+      expect(barTop(tester), shownTop + 76);
+
+      final maxExtentBefore = position.maxScrollExtent;
+      contentHeight.value += 500;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(position.maxScrollExtent, greaterThan(maxExtentBefore));
+      expect(position.isScrollingNotifier.value, isFalse);
+
+      await tester.pumpAndSettle();
+      expect(controller.isVisible, isFalse);
+      expect(barTop(tester), shownTop + 76);
+
+      expect(ignoringAncestors(tester, find.byKey(_barKey)), contains(true));
+      await tester.tap(find.byKey(_barKey), warnIfMissed: false);
+      await tester.pump();
+      expect(barTaps, 0);
+
+      expect(
+        ignoringAncestors(tester, findByTooltip('Scroll to top')),
+        isNot(contains(true)),
+      );
+      await tester.tap(findByTooltip('Scroll to top'));
+      await tester.pumpAndSettle();
+      expect(pixelsOf(tester), 0.0);
+      expect(controller.isVisible, isTrue);
+      expect(barTop(tester), shownTop);
+    },
+  );
+
+  testWidgets(
+    'same-frame followScroll true-false-true mid-drag keeps tracking the finger',
+    (tester) async {
+      final controller = BottomBarController();
+      final passes = ValueNotifier<List<double>>(const [800]);
+      addTearDown(controller.dispose);
+      addTearDown(passes.dispose);
+      final seenFollow = <bool>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<List<double>>(
+              valueListenable: passes,
+              builder: (_, widths, child) =>
+                  _DoubleLayout(passWidths: widths, child: child!),
+              child: LayoutBuilder(
+                builder: (_, constraints) {
+                  final followScroll = constraints.maxWidth >= 800;
+                  seenFollow.add(followScroll);
+                  return BottomBar(
+                    controller: controller,
+                    scrollBehavior: BottomBarScrollBehavior(
+                      followScroll: followScroll,
+                    ),
+                    body: ListView.builder(
+                      itemCount: 200,
+                      itemBuilder: (_, index) =>
+                          SizedBox(height: 50, child: Text('Item $index')),
+                    ),
+                    child: const SizedBox(key: _barKey, height: 56),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      final gesture = await tester.startGesture(const Offset(200, 300));
+      await gesture.moveBy(const Offset(0, -30));
+      await tester.pump();
+      final draggedPixels = pixelsOf(tester);
+      expect(draggedPixels, greaterThan(0));
+      expect(draggedPixels, lessThan(38));
+      expect(barTop(tester) - shownTop, moreOrLessEquals(draggedPixels));
+
+      seenFollow.clear();
+      passes.value = const [799, 800];
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(seenFollow, [false, true]);
+
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(barTop(tester) - shownTop, moreOrLessEquals(draggedPixels));
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(barTop(tester), shownTop);
+      expect(controller.isVisible, isTrue);
+    },
+  );
+
+  testWidgets(
+    'turning followScroll off mid-drag while hidden settles interactive off',
+    (tester) async {
+      final controller = BottomBarController();
+      final scroll = ScrollController(initialScrollOffset: 200);
+      final follow = ValueNotifier<bool>(true);
+      addTearDown(controller.dispose);
+      addTearDown(scroll.dispose);
+      addTearDown(follow.dispose);
+      var barTaps = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<bool>(
+              valueListenable: follow,
+              builder: (_, followScroll, _) => BottomBar(
+                controller: controller,
+                showIcon: true,
+                scrollBehavior: BottomBarScrollBehavior(
+                  followScroll: followScroll,
+                ),
+                body: ListView.builder(
+                  controller: scroll,
+                  itemCount: 200,
+                  itemBuilder: (_, index) =>
+                      SizedBox(height: 50, child: Text('Item $index')),
+                ),
+                child: GestureDetector(
+                  key: _barKey,
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => barTaps++,
+                  child: const SizedBox(height: 56),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      controller.hide();
+      await tester.pumpAndSettle();
+      final hiddenTop = barTop(tester);
+      expect(hiddenTop, shownTop + 76);
+      expect(controller.isVisible, isFalse);
+
+      final gesture = await tester.startGesture(const Offset(200, 300));
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      expect(barTop(tester), lessThan(hiddenTop));
+      expect(barTop(tester), greaterThan(shownTop + 38));
+      expect(
+        ignoringAncestors(tester, find.byKey(_barKey)),
+        isNot(contains(true)),
+      );
+
+      follow.value = false;
+      await tester.pumpAndSettle();
+      expect(controller.isVisible, isFalse);
+      expect(barTop(tester), greaterThanOrEqualTo(hiddenTop));
+      expect(ignoringAncestors(tester, find.byKey(_barKey)), contains(true));
+      expect(
+        ignoringAncestors(tester, findByTooltip('Scroll to top')),
+        isNot(contains(true)),
+      );
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(_barKey), warnIfMissed: false);
+      await tester.pump();
+      expect(barTaps, 0);
+
+      await tester.tap(findByTooltip('Scroll to top'));
+      await tester.pumpAndSettle();
+      expect(pixelsOf(tester), 0.0);
+      expect(controller.isVisible, isTrue);
+      expect(barTop(tester), shownTop);
+    },
+  );
+
+  testWidgets(
+    'unmounting in the same frame after turning followScroll off mid-drag does not throw',
+    (tester) async {
+      final passes = ValueNotifier<List<double>>(const [800]);
+      addTearDown(passes.dispose);
+      final events = <String>[];
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ValueListenableBuilder<List<double>>(
+              valueListenable: passes,
+              builder: (_, widths, child) =>
+                  _DoubleLayout(passWidths: widths, child: child!),
+              child: LayoutBuilder(
+                builder: (_, constraints) {
+                  if (constraints.maxWidth < 600) {
+                    events.add('unmount');
+                    return const SizedBox.shrink();
+                  }
+                  final followScroll = constraints.maxWidth >= 800;
+                  events.add('$followScroll');
+                  return BottomBar(
+                    scrollBehavior: BottomBarScrollBehavior(
+                      followScroll: followScroll,
+                    ),
+                    body: ListView.builder(
+                      itemCount: 200,
+                      itemBuilder: (_, index) =>
+                          SizedBox(height: 50, child: Text('Item $index')),
+                    ),
+                    child: const SizedBox(key: _barKey, height: 56),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      final gesture = await tester.startGesture(const Offset(200, 300));
+      await gesture.moveBy(const Offset(0, -30));
+      await tester.pump();
+      expect(barTop(tester) - shownTop, moreOrLessEquals(pixelsOf(tester)));
+      expect(barTop(tester), greaterThan(shownTop));
+
+      events.clear();
+      passes.value = const [700, 400];
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(events, ['false', 'unmount']);
+      expect(find.byType(BottomBar), findsNothing);
+
+      await gesture.up();
+    },
+  );
+}
+
+class _DoubleLayout extends SingleChildRenderObjectWidget {
+  const _DoubleLayout({required this.passWidths, required Widget super.child});
+
+  final List<double> passWidths;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDoubleLayout(passWidths);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderDoubleLayout renderObject,
+  ) {
+    renderObject.passWidths = passWidths;
+  }
+}
+
+class _RenderDoubleLayout extends RenderProxyBox {
+  _RenderDoubleLayout(this._passWidths);
+
+  List<double> _passWidths;
+  bool _pendingPasses = false;
+
+  set passWidths(List<double> value) {
+    if (identical(_passWidths, value)) return;
+    _passWidths = value;
+    _pendingPasses = true;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final widths = _pendingPasses ? _passWidths : [_passWidths.last];
+    _pendingPasses = false;
+    for (final width in widths) {
+      child!.layout(
+        BoxConstraints.tightFor(width: width, height: constraints.maxHeight),
+      );
+    }
+  }
 }
