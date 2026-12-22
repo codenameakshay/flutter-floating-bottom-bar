@@ -172,6 +172,10 @@ translate the strings.
 
 ## Migrating from another bar
 
+Still choosing? The
+[comparison page](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/compare/) covers six
+other packages, and says when to pick one of them.
+
 Each guide has code before and after, a table of properties and the
 differences in behaviour:
 [`BottomNavigationBar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/bottom-navigation-bar/),

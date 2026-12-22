@@ -28,6 +28,7 @@ const _snippets = 'example/lib/docs/snippets.dart';
 const _menu = <String, List<(String, String)>>{
   'Start': [
     ('', 'All docs'),
+    ('compare', 'Compare packages'),
     ('basic-usage', 'Install and first bar'),
     ('presets', 'Presets'),
     ('hide-on-scroll', 'Hide on scroll'),

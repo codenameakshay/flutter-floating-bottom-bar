@@ -135,6 +135,9 @@
   tests. `make docs` builds it, and `make docs-check` fails CI on a drifted
   quote or a dead link.
 
+- Add a page that compares this package with six other bottom bars and says
+  when to pick each one. It names the versions and the date of the check.
+
 - Shorten the README. The detail of each feature moved to the docs site, and
   the feature table links to it. The API tables stay.
 
