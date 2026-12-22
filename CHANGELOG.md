@@ -18,6 +18,10 @@
 - Keep the underline and dot indicators inside a docked bar. Without a bottom
   inset they were cut off at the screen's edge. Other bars look the same.
 
+- `showBottomBarPanel` gives its content the theme around the bar. A bar
+  under its own `Theme`, such as a dark bar in a light app, had a dark panel
+  with the app's dark text on it.
+
 ### Tooling
 
 - Add a golden gallery page at `/gallery/`, next to the playground. It shows
@@ -41,6 +45,16 @@
   and a test keeps the quotes in sync with the code. Open them on the
   playground at `#/recipes`, or one at a time at `#/recipe-<name>`. No
   package changes.
+
+- Add a bar showcase in `example/lib/showcase/`: ten finished bars, for
+  music, chat, shop, maps, social, video, banking, fitness, reading and
+  travel apps, each under 40 lines of bar code. Swipe through them on the
+  playground at `#/showcase`, or open one at `#/showcase-<name>`.
+  "Show code" shows and copies the exact source, and a test keeps it in
+  sync. `EXAMPLES.md` lists what each bar uses.
+
+- The snippets in `EXAMPLES.md` import `package:material_ui/material_ui.dart`,
+  because Flutter 3.50 deprecates `package:flutter/material.dart`.
 
 ## 3.2.0
 

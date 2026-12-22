@@ -25,6 +25,7 @@ import 'demos/presets_demo.dart';
 import 'demos/switcher_demo.dart';
 import 'demos/tabs_demo.dart';
 import 'recipes/recipes_page.dart';
+import 'showcase/showcase_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -135,6 +136,18 @@ final demos = <({String slug, String title, WidgetBuilder builder})>[
     slug: 'accessibility',
     title: 'Accessibility',
     builder: (_) => const AccessibilityDemoPage(),
+  ),
+  (
+    slug: 'showcase',
+    title: 'Bar showcase',
+    builder: (_) => const ShowcasePage(),
+  ),
+  ...showcaseBars.map(
+    (b) => (
+      slug: 'showcase-${b.name}',
+      title: b.title,
+      builder: (_) => ShowcasePage(initial: b.name),
+    ),
   ),
   (slug: 'recipes', title: 'Recipes', builder: (_) => const RecipesPage()),
   ...recipes.map((r) => (slug: r.slug, title: r.title, builder: r.builder)),
@@ -323,7 +336,8 @@ class _DemoPicker extends StatelessWidget {
           ),
           const Divider(height: 1),
           for (final demo in demos)
-            if (!demo.slug.startsWith('recipe-'))
+            if (!demo.slug.startsWith('recipe-') &&
+                !demo.slug.startsWith('showcase-'))
               ListTile(
                 title: Text(demo.title),
                 trailing: const Icon(Icons.chevron_right),
