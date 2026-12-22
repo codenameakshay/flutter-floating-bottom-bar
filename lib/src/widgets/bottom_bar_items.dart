@@ -250,7 +250,9 @@ class BottomBarItems extends StatelessWidget {
     }
     Widget row(List<Widget> rowChildren, {bool reveal = false}) {
       final row = Row(
-        mainAxisAlignment: mainAxisAlignment,
+        // A subclass may still override the old getter.
+        // ignore: deprecated_member_use_from_same_package
+        mainAxisAlignment: spacing,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: rowChildren,
       );

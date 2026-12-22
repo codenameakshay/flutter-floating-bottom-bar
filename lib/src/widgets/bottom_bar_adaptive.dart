@@ -250,7 +250,8 @@ class _BottomBarAdaptiveState extends State<BottomBarAdaptive> {
     final items = widget.items;
     final railItems = BottomBarItems(
       key: items.key,
-      mainAxisAlignment: items.mainAxisAlignment,
+      // ignore: deprecated_member_use_from_same_package
+      mainAxisAlignment: items.spacing,
       labelBehavior: widget.railLabelBehavior ?? rowLabelBehavior(items),
       selectedIndex: items.selectedIndex,
       onSelected: items.onSelected,

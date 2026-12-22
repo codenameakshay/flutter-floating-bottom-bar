@@ -38,6 +38,13 @@ BottomBarItems _items({Widget? label, Widget? badge, String? tooltip}) =>
       ],
     );
 
+class _OldItems extends BottomBarItems {
+  const _OldItems({required super.children, super.centerAction});
+
+  @override
+  MainAxisAlignment get spacing => MainAxisAlignment.end;
+}
+
 void main() {
   group('high contrast', () {
     Future<BarSurface> pump(
@@ -456,9 +463,13 @@ void main() {
         children: const [],
       ),
     );
+    final overridden = await actionX(
+      (action) => _OldItems(centerAction: action, children: const []),
+    );
     expect(middle, 400);
     expect(end, greaterThan(middle));
     expect(oldEnd, end);
+    expect(overridden, end);
 
     const both = BottomBarItems(
       spacing: MainAxisAlignment.start,
