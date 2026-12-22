@@ -9,6 +9,7 @@ import '../internal/item_theme_scope.dart';
 import '../internal/label_text_scale.dart';
 import '../internal/reduce_motion.dart';
 import 'bottom_bar_item_theme.dart';
+import 'bottom_bar_items.dart' show SideLabelScope;
 
 /// An animated badge for [BottomBarItem.badge]: a dot, a count or a short
 /// label on the icon's top-end corner.
@@ -576,18 +577,18 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
 
     // Scales about the icon's top-end corner.
     final scale = math.max(presence, 0.0);
+    final sideLabel = SideLabelScope.of(context);
+    final corner = sideLabel ? width - 2 : look.minHeight - 4;
     final anchor = dot
         ? Offset(rtl ? 0 : size.width, 0)
-        : Offset(
-            rtl ? width - (look.minHeight - 4) : look.minHeight - 4,
-            height / 2 - 4,
-          );
+        : Offset(rtl ? width - corner : corner, height / 2 - 4);
     return CustomSingleChildLayout(
       delegate: _BadgePlacement(
         dot: dot,
         minHeight: look.minHeight,
         offset: look.offset,
         direction: look.direction,
+        sideLabel: sideLabel,
       ),
       child: Opacity(
         opacity: presence.clamp(0, 1),
@@ -603,16 +604,19 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
 
 /// Puts the badge on the icon's top-end corner, as Material 3 does: a dot
 /// inside the corner, a large badge 4 past it on both axes and growing
-/// toward the end.
+/// toward the end. With a label beside the icon, it grows toward the start
+/// instead and stays 2 clear of the label.
 class _BadgePlacement extends SingleChildLayoutDelegate {
   const _BadgePlacement({
     required this.dot,
     required this.minHeight,
     required this.offset,
     required this.direction,
+    required this.sideLabel,
   });
 
   final bool dot;
+  final bool sideLabel;
   final double minHeight;
   final Offset offset;
   final TextDirection direction;
@@ -628,6 +632,8 @@ class _BadgePlacement extends SingleChildLayoutDelegate {
   Offset getPositionForChild(Size size, Size childSize) {
     final start = dot
         ? size.width - childSize.width
+        : sideLabel
+        ? size.width - childSize.width + 2
         : size.width - minHeight + 4;
     final top = dot ? 0.0 : 4 - childSize.height / 2;
     final x = start + offset.dx;
@@ -640,6 +646,7 @@ class _BadgePlacement extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_BadgePlacement oldDelegate) =>
       dot != oldDelegate.dot ||
+      sideLabel != oldDelegate.sideLabel ||
       minHeight != oldDelegate.minHeight ||
       offset != oldDelegate.offset ||
       direction != oldDelegate.direction;

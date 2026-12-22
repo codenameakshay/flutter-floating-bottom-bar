@@ -421,7 +421,6 @@ class _SelectableItemsState extends State<_SelectableItems>
 
   late final IndicatorMotion _motion;
   bool _reduceMotion = false;
-  bool? _hasSideLabelBreakpoint;
   BottomBarIndicator? _indicator;
   BottomBarHaptics _haptics = BottomBarHaptics.none;
 
@@ -449,14 +448,9 @@ class _SelectableItemsState extends State<_SelectableItems>
 
   void _syncTheme() {
     final theme = itemThemeOf(context);
-    final hasSideLabelBreakpoint = theme.sideLabelBreakpoint != null;
-    final breakpointToggled =
-        _hasSideLabelBreakpoint != null &&
-        _hasSideLabelBreakpoint != hasSideLabelBreakpoint;
-    _hasSideLabelBreakpoint = hasSideLabelBreakpoint;
     _indicator = effectiveIndicator(widget.items.indicator, theme.indicator);
     _haptics = theme.haptics ?? BottomBarHaptics.none;
-    if ((_indicator == null || breakpointToggled) && _dragIndex != null) {
+    if (_indicator == null && _dragIndex != null) {
       _dragIndex = null;
       _settle();
     }

@@ -7,6 +7,7 @@ import 'package:motor/motor.dart';
 
 import '../internal/bar_surface.dart';
 import '../internal/item_theme_scope.dart';
+import 'bottom_bar_items.dart' show SideLabelScope;
 import 'bottom_bar_switcher.dart';
 
 /// Builds a custom selection indicator at [rect].
@@ -315,7 +316,7 @@ final class _DotIndicator extends BottomBarIndicator {
     Axis axis,
   ) => Rect.fromCenter(
     center: Offset(
-      geometry.icon.center.dx,
+      (geometry.sideLabel ? geometry.content : geometry.icon).center.dx,
       math.min(geometry.content.bottom + 4, geometry.floor - size) + size / 2,
     ),
     width: size,
@@ -444,7 +445,7 @@ final class _BuilderIndicator extends BottomBarIndicator {
 ///
 /// `floor` is the lowest edge an indicator below the content can use: a
 /// docked bar's bottom, which may be the screen's. Infinite otherwise.
-/// `sideLabel` is whether a label sits beside the icon, not below it.
+/// `sideLabel` is whether the row puts labels beside the icons, not below.
 typedef IndicatorGeometry = ({
   Rect slot,
   Rect content,
@@ -929,6 +930,7 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
         indicator: indicator,
         reveal: reveal,
         docked: inDockedBar(context),
+        sideLabels: SideLabelScope.of(context),
         colors: Theme.of(context).colorScheme,
         textDirection: Directionality.of(context),
       );
@@ -943,6 +945,7 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
       ..indicator = indicator
       ..reveal = reveal
       ..docked = inDockedBar(context)
+      ..sideLabels = SideLabelScope.of(context)
       ..colors = Theme.of(context).colorScheme
       ..textDirection = Directionality.of(context);
   }
@@ -1030,6 +1033,7 @@ class RenderIndicatorTrack extends RenderBox
     required this._indicator,
     required this._reveal,
     required this._docked,
+    required this._sideLabels,
     required this._colors,
     required this._textDirection,
   });
@@ -1064,6 +1068,14 @@ class RenderIndicatorTrack extends RenderBox
     _needsInitialReveal = true;
     _revealGeneration++;
     markNeedsLayout();
+  }
+
+  bool _sideLabels;
+  set sideLabels(bool value) {
+    if (value == _sideLabels) return;
+    _sideLabels = value;
+    _invalidateInk();
+    markNeedsPaint();
   }
 
   bool _docked;
@@ -1240,11 +1252,7 @@ class RenderIndicatorTrack extends RenderBox
       content: labelRect == null
           ? iconRect
           : iconRect.expandToInclude(labelRect),
-      sideLabel:
-          labelRect != null &&
-          (labelRect.top < iconRect.center.dy ||
-              labelRect.left > iconRect.right ||
-              labelRect.right < iconRect.left),
+      sideLabel: _sideLabels,
       floor: floor,
     );
   }

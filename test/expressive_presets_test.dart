@@ -726,86 +726,81 @@ void main() {
       expect(BottomBarItemThemeData.lerp(a, b, 1)!.sideLabelPadding, isNull);
     });
 
-    testWidgets('updating sideLabelBreakpoint mid-drag cancels the drag', (
+    testWidgets('a badge stays clear of the label beside its icon', (
       tester,
     ) async {
-      tester.view
-        ..physicalSize = const Size(700, 800)
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-
-      double? breakpoint;
-      final selections = <int>[];
-      late StateSetter update;
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(colorSchemeSeed: Colors.indigo),
-          home: Scaffold(
-            body: StatefulBuilder(
-              builder: (context, setState) {
-                update = setState;
-                return BottomBar(
-                  theme: BottomBarThemeData(
-                    layout: const BottomBarLayout.docked(),
-                    items: BottomBarItemThemeData(
-                      sideLabelBreakpoint: breakpoint,
+      for (final direction in TextDirection.values) {
+        for (final count in [3, 42, 120]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              builder: (_, child) =>
+                  Directionality(textDirection: direction, child: child!),
+              home: BottomBar(
+                theme: const BottomBarThemeData(
+                  items: BottomBarItemThemeData(sideLabelBreakpoint: 0),
+                ),
+                body: const SizedBox.expand(),
+                child: BottomBarItems(
+                  children: [
+                    BottomBarItem(
+                      icon: const Icon(Icons.bookmark),
+                      label: const Text('Saved'),
+                      badge: BottomBarBadge.count(count),
                     ),
-                  ),
-                  showIcon: false,
-                  body: const SizedBox.expand(),
-                  child: BottomBarItems(
-                    selectedIndex: 0,
-                    dragToSelect: true,
-                    indicator: const BottomBarIndicator.container(),
-                    onSelected: selections.add,
-                    children: [
-                      for (final (icon, label) in _tabs.take(4))
-                        BottomBarItem(icon: Icon(icon), label: Text(label)),
-                    ],
-                  ),
-                );
-              },
+                  ],
+                ),
+              ),
             ),
+          );
+          await tester.pumpAndSettle();
+          final badge = tester.getRect(
+            find
+                .descendant(
+                  of: find.byType(BottomBarBadge),
+                  matching: find.byType(DecoratedBox),
+                )
+                .first,
+          );
+          final label = tester.getRect(find.text('Saved'));
+          final gap = direction == TextDirection.ltr
+              ? label.left - badge.right
+              : badge.left - label.right;
+          expect(gap, closeTo(2, 0.1), reason: '$direction $count');
+        }
+      }
+    });
+
+    testWidgets('onlySelected keeps the container height while it moves', (
+      tester,
+    ) async {
+      Widget app(int selected) => MaterialApp(
+        home: BottomBar(
+          theme: const BottomBarThemeData(
+            layout: BottomBarLayout.docked(),
+            items: BottomBarItemThemeData(
+              sideLabelBreakpoint: 0,
+              labelBehavior: BottomBarLabelBehavior.onlySelected,
+            ),
+          ),
+          body: const SizedBox.expand(),
+          child: BottomBarItems(
+            selectedIndex: selected,
+            onSelected: (_) {},
+            indicator: const BottomBarIndicator.container(),
+            children: [
+              for (final (icon, label) in _tabs.take(4))
+                BottomBarItem(icon: Icon(icon), label: Text(label)),
+            ],
           ),
         ),
       );
+      await tester.pumpWidget(app(0));
       await tester.pumpAndSettle();
-
-      final c0 = tester.getCenter(find.byType(BottomBarItem).at(0));
-      final c1 = tester.getCenter(find.byType(BottomBarItem).at(1));
-      final gesture = await tester.startGesture(c0);
-      await gesture.moveBy(const Offset(30, 0));
-      await tester.pump();
-      await gesture.moveTo(c1);
-      await tester.pump();
-
-      List<int> selectedIndices() => tester
-          .widgetList<BottomBarItemSelectionScope>(
-            find.byType(BottomBarItemSelectionScope),
-          )
-          .where((scope) => scope.selected)
-          .map((scope) => scope.index)
-          .toList();
-
-      expect(selectedIndices(), [1]);
-
-      update(() => breakpoint = 600);
-      await tester.pumpAndSettle();
-
-      expect(selectedIndices(), [0]);
-      expect(
-        tester
-            .widget<IndicatorTrack>(find.byType(IndicatorTrack))
-            .motion
-            .dragging,
-        isFalse,
-      );
-
-      await gesture.up();
-      await tester.pumpAndSettle();
-      expect(selections, isEmpty);
-      expect(selectedIndices(), [0]);
-      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(app(2));
+      for (var i = 0; i < 40; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(_indicatorRect(tester).height, closeTo(40, 0.01));
+      }
     });
 
     testWidgets('container indicator stays within its slot on a long label', (
