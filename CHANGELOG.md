@@ -10,6 +10,10 @@
   builder and no-indicator styles, and for badges and the pill indicator at
   text scale 2. No API change.
 
+- Test on Flutter 3.50.4 as well as the 3.44.4 minimum. `motor` stays on
+  `^1.1.0`: motor 2 adds members to `Motion`, which this package re-exports,
+  so some custom motions would stop compiling. No API change.
+
 ### Docs and playground
 
 - Add seven recipes in `example/lib/recipes/`: a composer, a selection
