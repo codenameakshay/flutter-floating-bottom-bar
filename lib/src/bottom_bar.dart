@@ -1233,73 +1233,74 @@ class _BottomBarState extends State<BottomBar>
               );
         final bar = Semantics(
           textDirection: Directionality.of(context),
-          child: Focus(
-            focusNode: _barFocusNode,
-            child: ItemThemeScope(
-              items: theme.items,
-              scrollToStart: _scrollToStartOnReselect,
-              child: SizedBox(
-                width: _effectiveBarWidth(constraints, l),
-                child: orderGroup(
-                  BarGroup(
-                    key: _barRenderKey,
-                    pillIndex: leading == null ? 0 : 1,
-                    spacing: l.groupSpacing,
-                    hasAccessory: accessory != null,
-                    accessoryInset: l.docked
-                        ? EdgeInsets.only(
-                            left: l.groupSpacing + sides.left,
-                            right: l.groupSpacing + sides.right,
-                          )
-                        : EdgeInsets.zero,
-                    minimize: accessory == null ? null : _minimizeController,
-                    children: [
-                      if (leading != null)
-                        piece('leading', _GroupPiece(child: leading)),
-                      piece(
-                        'pill',
-                        minimize: _minimizeController,
-                        MediaQuery.maybeOf(context) != null
-                            ? SafeArea(
-                                top: false,
-                                bottom: l.docked && l.respectSafeArea,
-                                left: l.docked && l.respectSafeArea,
-                                right: l.docked && l.respectSafeArea,
-                                child: content,
-                              )
-                            : content,
-                      ),
-                      if (trailing != null)
-                        piece('trailing', _GroupPiece(child: trailing)),
-                      if (accessory != null)
+          child: RepaintBoundary(
+            child: Focus(
+              focusNode: _barFocusNode,
+              child: ItemThemeScope(
+                items: theme.items,
+                scrollToStart: _scrollToStartOnReselect,
+                child: SizedBox(
+                  width: _effectiveBarWidth(constraints, l),
+                  child: orderGroup(
+                    BarGroup(
+                      key: _barRenderKey,
+                      pillIndex: leading == null ? 0 : 1,
+                      spacing: l.groupSpacing,
+                      hasAccessory: accessory != null,
+                      accessoryInset: l.docked
+                          ? EdgeInsets.only(
+                              left: l.groupSpacing + sides.left,
+                              right: l.groupSpacing + sides.right,
+                            )
+                          : EdgeInsets.zero,
+                      minimize: accessory == null ? null : _minimizeController,
+                      children: [
+                        if (leading != null)
+                          piece('leading', _GroupPiece(child: leading)),
                         piece(
-                          'accessory',
-                          capsule: _minimizeController,
-                          ValueListenableBuilder(
-                            valueListenable: _accessoryPlacement,
-                            builder: (context, placement, child) =>
-                                AccessoryPlacementScope(
-                                  placement: placement,
-                                  child: child!,
-                                ),
-                            child: Semantics(
-                              container: true,
-                              child: _GroupPiece(child: accessory),
+                          'pill',
+                          minimize: _minimizeController,
+                          MediaQuery.maybeOf(context) != null
+                              ? SafeArea(
+                                  top: false,
+                                  bottom: l.docked && l.respectSafeArea,
+                                  left: l.docked && l.respectSafeArea,
+                                  right: l.docked && l.respectSafeArea,
+                                  child: content,
+                                )
+                              : content,
+                        ),
+                        if (trailing != null)
+                          piece('trailing', _GroupPiece(child: trailing)),
+                        if (accessory != null)
+                          piece(
+                            'accessory',
+                            capsule: _minimizeController,
+                            ValueListenableBuilder(
+                              valueListenable: _accessoryPlacement,
+                              builder: (context, placement, child) =>
+                                  AccessoryPlacementScope(
+                                    placement: placement,
+                                    child: child!,
+                                  ),
+                              child: Semantics(
+                                container: true,
+                                child: _GroupPiece(child: accessory),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         );
-        final paintedBar = RepaintBoundary(child: bar);
-        if (!animate) return paintedBar;
+        if (!animate) return bar;
         return ValueListenableBuilder(
           valueListenable: _interactive,
-          child: paintedBar,
+          child: bar,
           builder: (context, interactive, child) => VisibilityAnimator(
             animation: _motionController,
             isVisible: interactive,
