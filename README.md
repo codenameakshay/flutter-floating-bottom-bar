@@ -27,7 +27,7 @@ surface, or any custom child.
   </a>
 </p>
 
-![A list with a floating bar that hides on scroll](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/0c1275b/screenshots/1-issues-dock.gif)
+![A floating bar that hides on scroll, comes back and changes tab](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/805c1a6/screenshots/15-hero.gif)
 
 - **[Read the docs](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/)**. One page per feature, with code and common mistakes.
 - **[Try it live](https://codenameakshay.github.io/flutter-floating-bottom-bar/)**. Every demo runs in your browser. Link one demo with `#/<demo>`, for example `#/issues-dock`.
