@@ -1,8 +1,9 @@
 # Migration guides
 
-Each guide moves one bottom bar to `flutter_floating_bottom_bar`. It shows the
-code before and after, maps every property, and lists what behaves
-differently.
+The seven guides for other bars move one bottom bar to
+`flutter_floating_bottom_bar`, with before and after code, a property map and
+a list of behaviour differences. [from-v1.md](from-v1.md) is a v1.x-to-v2.x
+parameter mapping table.
 
 | From | Guide | Live demo |
 | --- | --- | --- |
@@ -13,6 +14,7 @@ differently.
 | `salomon_bottom_bar` | [salomon-bottom-bar.md](salomon-bottom-bar.md) | [item-theme](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/item-theme) |
 | `persistent_bottom_nav_bar_v2` | [persistent-bottom-nav-bar-v2.md](persistent-bottom-nav-bar-v2.md) | [go-router-shell](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/go-router-shell) |
 | `animated_bottom_navigation_bar` | [animated-bottom-navigation-bar.md](animated-bottom-navigation-bar.md) | [center-action](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/center-action) |
+| `flutter_floating_bottom_bar` 1.x | [from-v1.md](from-v1.md) | [minimal-api](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimal-api) |
 
 ## Before you start
 
@@ -21,11 +23,11 @@ differently.
   Material. The after snippets import it in place of
   `package:flutter/material.dart`. See the
   [3.0.0 notes](../../CHANGELOG.md#300).
-- Every after snippet is a file in
+- For the seven guides for other bars, every after snippet is a file in
   [`example/lib/migrate`](../../example/lib/migrate) that compiles and runs in
   the example app's tests.
-- APIs marked "since 3.1.0" need version 3.1.0 or later. Each guide says what
-  to use on 3.0.1.
+- APIs marked "since 3.1.0", "since 3.2.0" or "since 3.3.0" need that version
+  or later. Each of those seven guides says what to use on 3.0.1.
 
 ## The common steps
 

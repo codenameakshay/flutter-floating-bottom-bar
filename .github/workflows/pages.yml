@@ -43,6 +43,9 @@ jobs:
       - name: Build golden gallery
         run: dart run tool/gallery.dart --out example/build/web/gallery
 
+      - name: Build docs site
+        run: dart run tool/docs.dart --out example/build/web/docs
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
         with:

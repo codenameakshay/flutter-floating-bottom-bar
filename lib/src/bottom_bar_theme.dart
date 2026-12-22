@@ -34,6 +34,8 @@ import 'widgets/bottom_bar_surface.dart';
 /// arguments, then [BottomBarItem] arguments. See [BottomBarItemThemeData].
 @immutable
 class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
+  /// Creates a theme. Every field is optional, and a null field falls back to
+  /// the next level of the resolution order above.
   const BottomBarThemeData({
     this.barDecoration,
     this.iconDecoration,
@@ -197,6 +199,10 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// A flat floating bar with no shadow, a dot under the selected item,
   /// no ink and short, quiet motion. The bar fades instead of sliding.
   ///
+  /// With [BottomBarScrollBehavior.followScroll] it fades under the finger
+  /// too. Pass a `motion:` with [BottomBarTransition.slide] to make it move
+  /// instead.
+  ///
   /// Only the selected item shows its label. Set
   /// [BottomBarItemThemeData.labelBehavior] or [BottomBarItems.labelBehavior]
   /// to change that, for example to [BottomBarLabelBehavior.alwaysHide].
@@ -222,7 +228,13 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// Decoration applied to the floating bar's outer container.
   ///
   /// Defaults to `BoxDecoration(color: colorScheme.surfaceContainer,
-  /// borderRadius: BorderRadius.circular(28))` when unset.
+  /// borderRadius: BorderRadius.circular(28))` when unset. [surface], when
+  /// set, paints instead of it.
+  ///
+  /// **Its `borderRadius` counts only while no layout is set**, neither here
+  /// in [layout] nor on [BottomBar.layout]. Any layout brings its own
+  /// [BottomBarLayout.borderRadius], 28 by default and square when docked,
+  /// and that one wins. Every preset sets a layout.
   final BoxDecoration? barDecoration;
 
   /// Decoration applied to the back-to-top icon's container.
@@ -238,15 +250,21 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   final double? iconHeight;
 
   /// Theme-level layout defaults. Overridden by the `layout:` argument on
-  /// the individual [BottomBar] widget.
+  /// the individual [BottomBar] widget. Defaults to [BottomBarLayout.new]'s
+  /// values.
+  ///
+  /// Its [BottomBarLayout.borderRadius] replaces the radius of
+  /// [barDecoration].
   final BottomBarLayout? layout;
 
   /// Theme-level motion defaults. Overridden by the `motion:` argument on
-  /// the individual [BottomBar] widget.
+  /// the individual [BottomBar] widget. Defaults to [BottomBarMotion.new]'s
+  /// spring.
   final BottomBarMotion? motion;
 
   /// Theme-level scroll behaviour defaults. Overridden by the
-  /// `scrollBehavior:` argument on the individual [BottomBar] widget.
+  /// `scrollBehavior:` argument on the individual [BottomBar] widget. Defaults
+  /// to [BottomBarScrollBehavior.new]'s values, which hide on scroll.
   final BottomBarScrollBehavior? scrollBehavior;
 
   /// Defaults for [BottomBarItem]s and [BottomBarItems] rows.
@@ -279,13 +297,14 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// and shadows of [barDecoration] instead, and drops its image. Null always
   /// paints [surface].
   ///
-  /// [copyWith] and [merge] keep this field when the new value is null. To
-  /// change [surface] and keep the edge the same, set both.
+  /// The presets set it, so changing only [surface] on one still blends to the
+  /// preset's edge. Remove it with `copyWith(clearScrollEdgeSurface: true)`.
   final BottomBarSurface? scrollEdgeSurface;
 
   /// Returns a new theme where non-null fields of [other] override fields of
   /// `this`. Null fields of [other] preserve `this`. [items] merges field by
-  /// field.
+  /// field, so this is the way to change one item field of a preset. To
+  /// remove a surface, use [copyWith].
   BottomBarThemeData merge(BottomBarThemeData? other) {
     if (other == null) return this;
     return BottomBarThemeData(
@@ -304,6 +323,14 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
 
   /// Returns a copy of this theme with the given fields replaced by
   /// non-null values. Null arguments leave the corresponding field unchanged.
+  ///
+  /// [items] replaces the whole item theme. To change one field of it, use
+  /// [merge].
+  ///
+  /// Set [clearSurface] to true to paint [barDecoration] again, and
+  /// [clearScrollEdgeSurface] to paint [surface] at the scroll edge too. Both
+  /// default to false. For the other fields, pass the value you want instead,
+  /// such as `const BottomBarLayout()` for the default layout.
   @override
   BottomBarThemeData copyWith({
     BoxDecoration? barDecoration,
@@ -315,8 +342,18 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
     BottomBarScrollBehavior? scrollBehavior,
     BottomBarItemThemeData? items,
     BottomBarSurface? surface,
+    bool clearSurface = false,
     BottomBarSurface? scrollEdgeSurface,
+    bool clearScrollEdgeSurface = false,
   }) {
+    assert(
+      !clearSurface || surface == null,
+      'surface and clearSurface cannot both be provided.',
+    );
+    assert(
+      !clearScrollEdgeSurface || scrollEdgeSurface == null,
+      'scrollEdgeSurface and clearScrollEdgeSurface cannot both be provided.',
+    );
     return BottomBarThemeData(
       barDecoration: barDecoration ?? this.barDecoration,
       iconDecoration: iconDecoration ?? this.iconDecoration,
@@ -326,8 +363,10 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
       motion: motion ?? this.motion,
       scrollBehavior: scrollBehavior ?? this.scrollBehavior,
       items: items ?? this.items,
-      surface: surface ?? this.surface,
-      scrollEdgeSurface: scrollEdgeSurface ?? this.scrollEdgeSurface,
+      surface: clearSurface ? null : surface ?? this.surface,
+      scrollEdgeSurface: clearScrollEdgeSurface
+          ? null
+          : scrollEdgeSurface ?? this.scrollEdgeSurface,
     );
   }
 

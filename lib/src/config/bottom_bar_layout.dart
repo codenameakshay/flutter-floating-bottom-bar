@@ -17,8 +17,16 @@ import 'package:flutter/widgets.dart';
 /// [directionalBorderRadius] or [directionalIconOffset] for values that
 /// follow the reading direction. A directional value, when set, is used
 /// instead of its physical counterpart.
+///
+/// **Every layout sets the bar's corners.** [borderRadius] replaces the radius
+/// of `BottomBarThemeData.barDecoration`, also when you only wanted to set
+/// another field.
 @immutable
 class BottomBarLayout {
+  /// Creates a layout with a fixed [width], 300 by default.
+  ///
+  /// [maxWidth] must be finite and non-negative, and [groupSpacing]
+  /// non-negative.
   const BottomBarLayout({
     this.width = 300,
     this.maxWidth,
@@ -97,6 +105,8 @@ class BottomBarLayout {
        docked = true;
 
   /// Requested width of the bar before viewport and [maxWidth] clamping.
+  /// Defaults to 300. [BottomBarLayout.adaptive] and [BottomBarLayout.docked]
+  /// make it infinite.
   final double width;
 
   /// Maximum width of the bar after host constraints are applied.
@@ -105,52 +115,65 @@ class BottomBarLayout {
   /// non-negative when provided.
   final double? maxWidth;
 
-  /// Padding/offset from all sides of the host stack.
+  /// Padding/offset from all sides of the host stack. Defaults to 10, and 0
+  /// when docked.
   ///
   /// This contributes to the layout footprint reported through
   /// [BottomBarScope.barHeight] and reserved by [BottomBarBodyPadding].
   final double offset;
 
-  /// Border radius applied to the bar's default decoration.
+  /// The bar's corner radius, for its decoration, surface, side pieces and
+  /// accessory.
   ///
-  /// Defaults to a 28px Material 3 radius, matching the built-in theme.
-  /// Pass [BorderRadius.zero] for a square bar. [directionalBorderRadius]
-  /// takes precedence when set.
+  /// **It replaces `BottomBarThemeData.barDecoration.borderRadius`**, even
+  /// when you leave it out: `BottomBarLayout(width: 340)` over a decoration
+  /// with a radius of 8 gives corners of 28. Repeat the radius here to keep
+  /// it. The decoration's radius counts only when neither the bar nor the
+  /// theme sets a layout.
+  ///
+  /// Defaults to a 28px Material 3 radius, matching the built-in theme, and to
+  /// square corners when docked. Pass [BorderRadius.zero] for a square bar.
+  /// [directionalBorderRadius] takes precedence when set.
   final BorderRadius borderRadius;
 
   /// A border radius that follows the reading direction, such as a
   /// [BorderRadiusDirectional] with only `topStart` rounded.
   ///
-  /// When non-null, it is used instead of [borderRadius].
+  /// When non-null, it is used instead of [borderRadius], and like it
+  /// replaces the decoration's radius. Defaults to null.
   final BorderRadiusGeometry? directionalBorderRadius;
 
   /// Additional translation applied only to the built-in hidden action.
   ///
   /// For example, `Offset(0, 10)` moves the icon 10 logical pixels lower
-  /// without changing the bar position. [directionalIconOffset] takes
-  /// precedence when set.
+  /// without changing the bar position. Defaults to [Offset.zero].
+  /// [directionalIconOffset] takes precedence when set.
   final Offset iconOffset;
 
   /// Like [iconOffset], but `dx` points toward the end side: right in
   /// [TextDirection.ltr] and left in [TextDirection.rtl].
   ///
-  /// When non-null, it is used instead of [iconOffset].
+  /// When non-null, it is used instead of [iconOffset]. Defaults to null.
   final Offset? directionalIconOffset;
 
   /// Alignment of the bar (and the built-in hidden action) within the host
-  /// stack. [directionalAlignment] takes precedence when set.
+  /// stack. Defaults to [Alignment.bottomCenter]. [directionalAlignment] takes
+  /// precedence when set.
   final Alignment alignment;
 
   /// An alignment that follows the reading direction, such as
   /// [AlignmentDirectional.bottomStart].
   ///
-  /// When non-null, it is used instead of [alignment].
+  /// When non-null, it is used instead of [alignment]. Defaults to null.
   final AlignmentGeometry? directionalAlignment;
 
-  /// `Stack.fit` applied to the host stack.
+  /// `Stack.fit` applied to the host stack. Defaults to [StackFit.loose]. Use
+  /// [StackFit.expand] to stretch a body that does not fill the screen.
   final StackFit fit;
 
-  /// `Stack.clipBehavior` applied to the host stack.
+  /// `Stack.clipBehavior` applied to the host stack, which is as large as the
+  /// `BottomBar`. Defaults to [Clip.hardEdge]. It does not clip the bar's child
+  /// to the bar's corners.
   final Clip clip;
 
   /// When true, the bar stays inside the safe area: the bottom inset (home
@@ -158,7 +181,7 @@ class BottomBarLayout {
   /// landscape navigation buttons). A bottom-aligned bar ignores the top
   /// inset, and a top-aligned bar ignores the bottom one.
   ///
-  /// When false, the bar may extend into system UI areas.
+  /// When false, the bar may extend into system UI areas. Defaults to true.
   final bool respectSafeArea;
 
   /// When true, the bar and the built-in hidden action are padded by
@@ -167,14 +190,20 @@ class BottomBarLayout {
   /// Has no effect when `viewInsets.bottom` is already zero, which is the
   /// typical case for a `Scaffold` body since the `Scaffold` already shrinks
   /// its body to avoid the keyboard. Does not change [BottomBarScope.barHeight].
+  /// Defaults to true. Turn it off when the keyboard should cover the bar.
   final bool avoidKeyboard;
 
   /// The clear gap between the pill and each of `BottomBar.leading` and
-  /// `BottomBar.trailing`. Defaults to 8. Unused when the bar has neither.
+  /// `BottomBar.trailing`, and between the bar and a `BottomBar.accessory`.
+  /// Defaults to 8. Unused when the bar has none of them.
   final double groupSpacing;
 
   /// Whether the bar is docked: its surface reaches the bottom edge under the
-  /// safe-area inset. Set by [BottomBarLayout.docked].
+  /// safe-area inset. Set by [BottomBarLayout.docked], false otherwise.
+  ///
+  /// `BottomBarLayout.docked().copyWith(alignment: Alignment.topCenter)` docks
+  /// it to the top edge, clear of the top inset instead. A top docked bar does
+  /// not keep a `BottomBar.accessory` clear of that inset.
   final bool docked;
 
   /// [directionalAlignment], or [alignment] when it is null.
@@ -200,7 +229,8 @@ class BottomBarLayout {
   /// Null arguments leave the corresponding field unchanged. Set
   /// [clearMaxWidth] to true to remove an existing [maxWidth] cap. A
   /// directional field keeps its precedence: passing [alignment] does not
-  /// clear [directionalAlignment].
+  /// clear [directionalAlignment]. Pass a physical value as the directional
+  /// one instead, such as `directionalAlignment: Alignment.topCenter`.
   BottomBarLayout copyWith({
     double? width,
     double? maxWidth,

@@ -67,7 +67,7 @@ class GoldenCase {
       shot.name.isEmpty ? '$id.png' : '${id}_${shot.name}.png';
 }
 
-/// A gallery section: a feature with its README section and playground demo.
+/// A gallery section: a feature with its docs page and playground demo.
 class GoldenFeature {
   const GoldenFeature(
     this.title, {
@@ -78,7 +78,7 @@ class GoldenFeature {
 
   final String title;
 
-  /// The README heading anchor, without the `#`.
+  /// The name of the feature's docs page: `docs/<readme>/` on the site.
   final String readme;
 
   /// The playground demo slug, or null when the playground has no demo.

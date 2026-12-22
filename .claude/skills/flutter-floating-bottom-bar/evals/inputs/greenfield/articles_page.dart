@@ -1,6 +1,6 @@
 // Greenfield: this page has no bottom bar yet. Add a hide-on-scroll floating
 // bottom bar. The app uses Material 3.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ArticlesPage extends StatelessWidget {
   const ArticlesPage({super.key});
@@ -12,7 +12,7 @@ class ArticlesPage extends StatelessWidget {
       body: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: 100,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (_, i) => Card(
           child: ListTile(
             title: Text('Article ${i + 1}'),

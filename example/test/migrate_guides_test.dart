@@ -107,10 +107,11 @@ void main() {
           reason: '${doc.path} -> $target',
         );
         if (rest.isEmpty || !file.path.endsWith('.md')) continue;
-        final anchors = RegExp(r'^#+ (.+)$', multiLine: true)
-            .allMatches(file.readAsStringSync())
-            .map((heading) => _anchor(heading[1]!))
-            .toSet();
+        final anchors =
+            RegExp(r'^#+ (.+)$|<a (?:id|name)="([^"]+)">', multiLine: true)
+                .allMatches(file.readAsStringSync())
+                .map((m) => m[2] ?? _anchor(m[1]!))
+                .toSet();
         expect(anchors, contains(rest.first), reason: '${doc.path} -> $target');
       }
     }

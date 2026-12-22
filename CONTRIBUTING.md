@@ -57,7 +57,7 @@ pixels.
   `tool/goldens/pubspec.lock`.
 - `make check` skips pixel comparisons but checks that `gallery.json` matches
   the case table. It also runs `make gallery-check` to compare the PNG filenames
-  with the manifest.
+  with the manifest, and `make docs-check` to verify the docs quotes and links.
 
 Running a golden test outside the pinned setup fails with a message that points
 to `make goldens`. Failure diffs go to `test/goldens/failures/`, which is
@@ -95,10 +95,21 @@ Gallery:
 - `make gallery` builds a static page into `build/gallery` from
   `test/goldens/gallery.json` and the PNGs.
 - The page groups the cases by feature. It shows the shots of each case side by
-  side, with links to the README section and the playground demo.
+  side, with links to the docs page and the playground demo.
 - `make gallery-check` fails when a PNG has no case, or a case has no PNG.
 - Pages publishes the gallery at
   https://codenameakshay.github.io/flutter-floating-bottom-bar/gallery/.
+
+Docs site:
+
+- `make docs` builds the docs and the gallery into `build/site`. Pages publishes
+  the docs at https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/.
+- A page is a Markdown file in `docs/site/`, plus a line in the menu in
+  `tool/docs.dart`. The migration guides are in `docs/migrate/`.
+- Code samples come from `example/lib/docs/snippets.dart`. A page names one with
+  `{{code name}}`. Edit the code there, and every page follows.
+- `make docs-check` fails on a drifted README or skill quote, a missing sample,
+  golden or demo, and a dead link.
 
 ## Pull requests
 

@@ -2,7 +2,7 @@
 
 Switch if you want the bar to float above your content, hide while people
 scroll, and move a highlight between tabs. Keep `google_nav_bar` if you want
-its tab style, where the text opens beside the icon in the active tab.
+its tab style, where the active tab widens to open its text beside the icon.
 
 ## Before
 
@@ -144,17 +144,17 @@ Remove the old package with `flutter pub remove google_nav_bar`.
 | `tabBorderRadius` | `BottomBarIndicator.tint(borderRadius: ...)`. The tint defaults to a radius of 16. Pass `BorderRadius.circular(100)` to match the `GNav` default. |
 | `iconSize` | `BottomBarItemThemeData.iconSize` and `selectedIconSize` (since 3.1.0) |
 | `textStyle` | `BottomBarItemThemeData.labelStyle` and `selectedLabelStyle` (since 3.1.0) |
-| `curve` | No equivalent. The motion is a spring, not a curve. Use `BottomBarItemThemeData.motion` (since 3.1.0) instead. |
+| `curve` | `BottomBarItemThemeData.motion` and `indicatorMotion` (since 3.1.0) default to springs and accept `CurvedMotion(duration, curve)`. |
 | `tabMargin` | No equivalent. The closest is `inset` on `BottomBarIndicator.tint(inset: ...)`, which shrinks the highlight inside its slot. |
 | `debug` | No equivalent. Set `debugPaintSizeEnabled` from `package:flutter/rendering.dart` to outline the boxes. |
-| `duration` | `BottomBarItemThemeData.motion` and `indicatorMotion` (since 3.1.0). Both take a spring `Motion`, not a duration. |
+| `duration` | `BottomBarItemThemeData.motion` and `indicatorMotion` (since 3.1.0). Both take any `Motion`, such as a spring or `CurvedMotion(duration, curve)`. |
 | `tabBorder` | No equivalent. The closest is `BottomBarIndicator.builder` (since 3.1.0), which draws your own border. |
 | `tabActiveBorder` | No equivalent. The closest is `BottomBarIndicator.builder`, which draws your own border on the selected tab. |
 | `tabShadow` | No equivalent. The closest is `BottomBarIndicator.builder`, which draws your own `BoxShadow`. |
 | `haptic` | `BottomBarItemThemeData.haptics` (since 3.1.0), set to `BottomBarHaptics.selectionClick` or `BottomBarHaptics.none`. It is bar-wide, not per tab. |
 | `tabBackgroundGradient` | No equivalent. The closest is `BottomBarIndicator.builder`, which can paint a `Gradient`. |
-| `mainAxisAlignment` | `BottomBarItems.spacing`. The default is `spaceAround`, not `spaceBetween`. Items in a bounded row already share the width equally, so `spacing` changes little there. |
-| `style` | No equivalent. The label always sits under the icon, as with `GnavStyle.oldSchool`. |
+| `mainAxisAlignment` | `BottomBarItems.mainAxisAlignment` (since 3.3.0; `spacing` is deprecated until 4.0). The default is `spaceAround`, not `spaceBetween`. Items in a bounded row already share the width equally, so it changes little there. |
+| `style` | `BottomBarItemThemeData.sideLabelBreakpoint` (since 3.3.0). Null (the default) keeps labels under icons, as with `GnavStyle.oldSchool`. Set `0` to put labels beside icons at every width, though every tab keeps the same width. |
 | `textSize` | `fontSize` in `BottomBarItemThemeData.labelStyle` (since 3.1.0) |
 | `GButton.icon` | `BottomBarItem.icon`, which takes a widget such as `Icon(Icons.home)` |
 | `GButton.text` | `BottomBarItem.label`, which takes a widget such as `Text('Home')` |
@@ -171,7 +171,7 @@ Remove the old package with `flutter pub remove google_nav_bar`.
 | `GButton.duration` | `BottomBarItemThemeData.motion`. It is bar-wide. |
 | `GButton.debug` | No equivalent. See `GNav.debug`. |
 | `GButton.gap` | `BottomBarItemThemeData.iconLabelGap`. It is bar-wide. |
-| `GButton.curve` | No equivalent. See `GNav.curve`. |
+| `GButton.curve` | `BottomBarItemThemeData.motion`. It is bar-wide. See `GNav.curve`. |
 | `GButton.textStyle` | `BottomBarItemThemeData.labelStyle` and `selectedLabelStyle` |
 | `GButton.iconSize` | `BottomBarItemThemeData.iconSize` and `selectedIconSize` |
 | `GButton.leading` | `BottomBarItem.icon`, which takes any widget in place of the icon. `BottomBarItem.badge` is for a dot or count on the icon, not a replacement. |
@@ -182,7 +182,7 @@ Remove the old package with `flutter pub remove google_nav_bar`.
 | `GButton.activeBorder` | No equivalent. The closest is `BottomBarIndicator.builder`. |
 | `GButton.shadow` | No equivalent. The closest is `BottomBarIndicator.builder`. |
 | `GButton.semanticLabel` | `BottomBarItem.semanticLabel` |
-| `GButton.style` | No equivalent. See `GNav.style`. |
+| `GButton.style` | `BottomBarItemThemeData.sideLabelBreakpoint` (since 3.3.0). It is bar-wide. See `GNav.style`. |
 | `GButton.textSize` | `fontSize` in `BottomBarItemThemeData.labelStyle`. It is bar-wide. |
 
 ## Behaviour differences
@@ -201,11 +201,12 @@ Remove the old package with `flutter pub remove google_nav_bar`.
   `Scaffold` lays out `body` above it. `BottomBar` stacks the bar on top of its
   body. Wrap the body in `BottomBarBodyPadding` so the last row stays clear of
   the bar.
-- **Icon and label layout.** In the active tab, `GNav` puts the icon and the
-  text side by side. The text opens beside the icon as the tab is selected.
-  Our items put the label under the icon. With
-  `BottomBarLabelBehavior.onlySelected`, only the active tab shows its label,
-  but the label still sits below the icon.
+- **Icon and label layout.** In the active tab, `GNav` widens the tab to open
+  the text beside the icon. By default our items put the label under the icon.
+  With `BottomBarLabelBehavior.onlySelected` and
+  `BottomBarItemThemeData(sideLabelBreakpoint: 0)` (since 3.3.0), only the
+  active tab shows its label and it sits beside the icon, though every tab
+  keeps the same width.
 - **Back button.** No change. Neither widget handles the Android back button.
 - **State per tab.** `_pages[_index]` builds a new page on every switch. To keep
   each tab's state, put the pages in an `IndexedStack` inside

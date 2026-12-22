@@ -1,4 +1,6 @@
-# Migrating from v1.x → v2.0
+# Migrating from v1.x
+
+The API below is from v2.0 and is the same in 3.x. Go straight to `^3.3.0`. 3.x also needs Flutter 3.44, Dart 3.12, and `material_ui` (`flutter pub add material_ui`), importing Material from `package:material_ui/material_ui.dart` in place of `package:flutter/material.dart`.
 
 v2.0 is a major release. **No compatibility shim ships with v2** — every v1 call site needs an explicit migration. This file is the precise mapping.
 
@@ -100,7 +102,7 @@ BottomBar(
 
 - **`body:` builder → plain widget.** The user's `controller` arg from v1 was used to wire scroll events; v2 doesn't need it. If they were *using* that controller for something else (e.g. their own `scrollToTop` button), keep that controller — but instantiate it directly and pass it to the scrollable, not to `BottomBar`.
 - **`start: 2, end: 0` → `slideStart: Offset(0, 2), slideEnd: Offset.zero`.** v1 was 1-axis; v2 is 2-axis. The vertical component goes in `dy` (the second `Offset` argument). Most v1 users only animated vertically, so `dx` should be `0`.
-- **`barColor: Colors.white` becomes `BottomBarThemeData.barDecoration.color`.** Don't drop `borderRadius` from the decoration — keep both `layout.borderRadius` and `theme.barDecoration.borderRadius` matching. Precedence: if an explicit `layout` is passed to `BottomBar` **or** the resolved theme has a non-null `layout`, `layout.borderRadius` wins outright — even `BorderRadius.zero` overrides the decoration. Otherwise the theme's `barDecoration.borderRadius` is used. Keeping both in sync avoids a zero radius silently clobbering a rounded decoration.
+- **`barColor: Colors.white` becomes `BottomBarThemeData.barDecoration.color`.** Don't drop `borderRadius` from the decoration — keep both `layout.borderRadius` and `theme.barDecoration.borderRadius` matching. Precedence: if an explicit `layout` is passed to `BottomBar` **or** the resolved theme has a non-null `layout`, `layout.borderRadius` wins outright — even `BorderRadius.zero` overrides the decoration. Otherwise the theme's `barDecoration.borderRadius` is used. Keeping both in sync avoids the layout's default radius (28, or 0 when docked) silently overriding a custom decoration radius.
 - **`duration` + `curve` keeps you on `BottomBarMotion.curved`.** The default `BottomBarMotion()` (no args) uses Cupertino spring motion. Recommend the user **try the default** — it usually feels better than fixed-duration curves and redirects mid-flight on scroll reversal.
 
 ## Migrating `BottomBarScrollControllerProvider`
@@ -144,6 +146,6 @@ ValueListenableBuilder<double>(
 Run `flutter analyze` and fix:
 - Stale parameter errors ("The named parameter 'barColor' isn't defined").
 - Type errors on `start:` / `end:` (was `double`, now `Offset`).
-- Imports — should still be `package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart`. No path changes.
+- Dependencies and imports — run `flutter pub add material_ui` if not already in `pubspec.yaml`. The package import path is the same; change `package:flutter/material.dart` to `package:material_ui/material_ui.dart`.
 
 Run the user's tests if they have any. Visual diff is best done on-device — the v2 default motion is springy where v1 was curved, so the bar will feel different even when no other code changed.

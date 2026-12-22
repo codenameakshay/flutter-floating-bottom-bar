@@ -4,12 +4,12 @@
 //   dart run tool/gallery.dart --out build/gallery
 //
 // gallery.json is written by `make goldens-update` from the case table in
-// test/goldens/cases/. The page links each feature to its README section and
+// test/goldens/cases/. The page links each feature to its docs page and
 // playground demo, and lays the shots of a case side by side.
 import 'dart:convert';
 import 'dart:io';
 
-const _repo = 'https://github.com/codenameakshay/flutter-floating-bottom-bar';
+const repoUrl = 'https://github.com/codenameakshay/flutter-floating-bottom-bar';
 
 void main(List<String> args) {
   final goldens = Directory('test/goldens');
@@ -46,10 +46,17 @@ void main(List<String> args) {
     r'"flutter":\s*"([^"]+)"',
   ).firstMatch(File('.fvmrc').readAsStringSync())!.group(1);
   File('${out.path}/index.html').writeAsStringSync(
-    _page(features, flutter!, (f) => _size(File('${goldens.path}/$f'))),
+    galleryPage(features, flutter!, (f) => pngSize(File('${goldens.path}/$f'))),
   );
   stdout.writeln('Gallery: ${listed.length} goldens -> ${out.path}/index.html');
 }
+
+/// Colours and the reset shared by the gallery and the docs site.
+const siteTokens = '''
+:root { color-scheme: light dark; --bg: #f7f7fa; --fg: #17171c; --muted: #5d5d6b; --card: #ffffff; --line: #e2e2ea; --accent: #3f51b5; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111116; --fg: #ececf2; --muted: #a3a3b2; --card: #1b1b22; --line: #2c2c36; --accent: #9fa8ff; } }
+* { box-sizing: border-box; }
+''';
 
 /// Reports invalid gallery entries and drift between the manifest and PNGs.
 List<String> galleryProblems({
@@ -92,7 +99,7 @@ List<String> _listedFiles(List<Map<String, dynamic>> features) => [
 ];
 
 /// Width and height from the PNG header, so the page does not reflow.
-(int, int) _size(File png) {
+(int, int) pngSize(File png) {
   final b = png.openSync()..setPositionSync(16);
   final h = b.readSync(8);
   b.closeSync();
@@ -103,9 +110,7 @@ List<String> _listedFiles(List<Map<String, dynamic>> features) => [
 String _slug(String s) =>
     s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
 
-const _esc = HtmlEscape();
-
-String _page(
+String galleryPage(
   List<Map<String, dynamic>> features,
   String flutter,
   (int, int) Function(String file) size,
@@ -127,10 +132,7 @@ String _page(
 <title>Golden gallery</title>
 <meta name="description" content="Every golden of flutter_floating_bottom_bar, rendered on the pinned Linux setup.">
 <style>
-:root { color-scheme: light dark; --bg: #f7f7fa; --fg: #17171c; --muted: #5d5d6b; --card: #ffffff; --line: #e2e2ea; --accent: #3f51b5; }
-@media (prefers-color-scheme: dark) { :root { --bg: #111116; --fg: #ececf2; --muted: #a3a3b2; --card: #1b1b22; --line: #2c2c36; --accent: #9fa8ff; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+${siteTokens}body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 header, main { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
 header { padding-top: 40px; padding-bottom: 8px; }
 h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.01em; }
@@ -155,37 +157,44 @@ footer { max-width: 1200px; margin: 40px auto; padding: 0 16px; color: var(--mut
 <body>
 <header>
 <h1>Golden gallery</h1>
-<p>Every golden test of <a href="$_repo">flutter_floating_bottom_bar</a>: $total images, rendered by <code>flutter test</code> on Linux x86_64 with Flutter $flutter and the Roboto and Material Icons fonts. CI checks each one for an exact pixel match on every pull request. <a href="../">Open the playground</a>.</p>
+<p>Every golden test of <a href="$repoUrl">flutter_floating_bottom_bar</a>: $total images, rendered by <code>flutter test</code> on Linux x86_64 with Flutter ${htmlEscape.convert(flutter)} and the Roboto and Material Icons fonts. CI checks each one for an exact pixel match on every pull request. <a href="../">Open the playground</a> or <a href="../docs/">read the docs</a>.</p>
 <nav>
 ''');
   for (final f in features) {
     html.writeln(
-      '<a href="#${_slug(f['title'])}">${_esc.convert(f['title'])}</a>',
+      '<a href="#${_slug(f['title'] as String)}">${htmlEscape.convert(f['title'] as String)}</a>',
     );
   }
   html.writeln('</nav>\n</header>\n<main>');
   for (final f in features) {
-    final title = _esc.convert(f['title'] as String);
+    final title = htmlEscape.convert(f['title'] as String);
+    final readme = htmlEscape.convert(f['readme'] as String);
     html
-      ..writeln('<section id="${_slug(f['title'])}">')
+      ..writeln('<section id="${_slug(f['title'] as String)}">')
       ..writeln('<div class="feature-head"><h2>$title</h2><span class="links">')
-      ..writeln('<a href="$_repo#${f['readme']}">README</a>');
+      ..writeln('<a href="../docs/$readme/">Docs</a>');
     if (f['demo'] case final String demo) {
-      html.writeln('<a href="../#/$demo">Playground demo</a>');
+      html.writeln(
+        '<a href="../#/${htmlEscape.convert(demo)}">Playground demo</a>',
+      );
     }
     html.writeln('</span></div>');
     for (final c in (f['cases'] as List).cast<Map<String, dynamic>>()) {
-      final caption = _esc.convert(c['caption'] as String);
+      final id = htmlEscape.convert(c['id'] as String);
+      final caption = htmlEscape.convert(c['caption'] as String);
       html.writeln(
-        '<div class="case" id="${c['id']}"><h3>$caption</h3><div class="shots">',
+        '<div class="case" id="$id"><h3>$caption</h3><div class="shots">',
       );
       for (final MapEntry(key: shot, value: file as String)
           in (c['shots'] as Map).entries) {
         final (w, h) = size(file);
-        final label = shot == '' ? 'default' : shot;
+        final label = htmlEscape.convert(
+          shot == '' ? 'default' : shot as String,
+        );
+        final escapedFile = htmlEscape.convert(file);
         html.writeln(
-          '<figure><img src="images/$file" width="$w" height="$h" loading="lazy" '
-          'alt="$caption, $label"><figcaption><span>$label</span><code>$file</code></figcaption></figure>',
+          '<figure><img src="images/$escapedFile" width="$w" height="$h" loading="lazy" '
+          'alt="$caption, $label"><figcaption><span>$label</span><code>$escapedFile</code></figcaption></figure>',
         );
       }
       html.writeln('</div></div>');

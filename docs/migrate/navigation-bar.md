@@ -41,8 +41,11 @@ class _HomeShellState extends State<HomeShell> {
 ## After
 
 The `BottomBar` goes in `Scaffold.body`, with your pages in `BottomBar.body`
-and the items in `BottomBar.child`. Remove `bottomNavigationBar`, and use the
-pill `indicator` as the closest match to the Material 3 indicator.
+and the items in `BottomBar.child`. Remove `bottomNavigationBar`. The snippet
+below uses `BottomBarIndicator.pill()`. To match Material 3 `NavigationBar` in
+one line, pass `theme: BottomBarThemeData.material3()` (since 3.2.0) or
+`BottomBarThemeData.material3Flexible()` (since 3.3.0), which use
+`BottomBarIndicator.container()` (since 3.2.0).
 
 <!-- example/lib/migrate/navigation_bar.dart -->
 ```dart
@@ -117,7 +120,7 @@ class _Page extends StatelessWidget {
 
 | `NavigationBar` | `flutter_floating_bottom_bar` |
 | --- | --- |
-| `animationDuration` | `BottomBarItems.indicatorMotion` (since 3.1.0) for the indicator, or `BottomBarItemThemeData.motion` (since 3.1.0) for the item. Both take a `Motion` spring, not a `Duration`, so tune a spring instead. |
+| `animationDuration` | `BottomBarItems.indicatorMotion` (since 3.1.0) for the indicator, or `BottomBarItemThemeData.motion` (since 3.1.0) for the item. Both take any `Motion`, such as a spring or `CurvedMotion(duration, curve)`. |
 | `selectedIndex` | `BottomBarItems.selectedIndex` (since 3.1.0) |
 | `destinations` | `BottomBarItems.children` |
 | `onDestinationSelected` | `BottomBarItems.onSelected` (since 3.1.0) |
@@ -125,8 +128,8 @@ class _Page extends StatelessWidget {
 | `elevation` | `boxShadow` in `BottomBarThemeData.barDecoration` |
 | `shadowColor` | `boxShadow` in `BottomBarThemeData.barDecoration`, set on each `BoxShadow` |
 | `surfaceTintColor` | No equivalent. Set the final colour in `barDecoration`. |
-| `indicatorColor` | `BottomBarIndicator.pill(color: ...)` (since 3.1.0) |
-| `indicatorShape` | `BottomBarIndicator.pill(borderRadius: ...)` (since 3.1.0). It takes a border radius, not a `ShapeBorder`. |
+| `indicatorColor` | `BottomBarIndicator.container(color: ...)` (since 3.2.0) for the Material 3 capsule behind the icon, or `BottomBarIndicator.pill(color: ...)` (since 3.1.0). `BottomBarThemeData.material3(indicatorColor: ...)` (since 3.2.0) and `material3Flexible(indicatorColor: ...)` (since 3.3.0) set it in one line. |
+| `indicatorShape` | `BottomBarIndicator.pill(borderRadius: ...)` (since 3.1.0). It takes a border radius, not a `ShapeBorder`. `BottomBarIndicator.container()` (since 3.2.0) is always a stadium. |
 | `height` | No equivalent. The bar sizes to its child, so wrap `BottomBarItems` in a `SizedBox`. |
 | `labelBehavior` | `BottomBarItems.labelBehavior`. `alwaysShow` maps to `alwaysShow`, `onlyShowSelected` to `onlySelected`, and `alwaysHide` to `alwaysHide`. |
 | `overlayColor` | `BottomBarItemThemeData.overlayColor` (since 3.1.0) |

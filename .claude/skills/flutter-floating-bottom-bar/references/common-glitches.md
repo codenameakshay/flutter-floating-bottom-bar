@@ -2,6 +2,32 @@
 
 A debugging guide for the package's known footguns. Read this when the user says "the bar is glitchy", "doesn't hide", "jumps", or pastes broken-looking code.
 
+## The bar ignores the app's colours or theme
+
+**Symptoms:** the bar is lavender or grey in a green app, `showBottomBarPanel` throws for missing `MaterialLocalizations`, or passing `BottomBarThemeData` to `ThemeData(extensions: ...)` / `ColorScheme` to `material3Toolbar(vibrant:)` fails to compile.
+
+**Cause:** the app builds its `MaterialApp` or theme from `package:flutter/material.dart`. Since 3.0.0 the package reads the theme from `package:material_ui/material_ui.dart`. They are different classes with the same names: `MaterialApp.theme` and `ColorScheme` from `flutter/material.dart` are silently ignored (the bar falls back to default colours, and `showBottomBarPanel` throws for missing `MaterialLocalizations`), whereas passing `BottomBarThemeData` to `flutter/material.dart`'s `ThemeData(extensions: ...)` or passing `flutter/material.dart`'s `ColorScheme` to `material3Toolbar(vibrant:)` fails to compile.
+
+**Fix:** run `flutter pub add material_ui`, migrate the app's Material imports (`dart fix --apply --code=migrate_design_widgets`), and wrap `MaterialApp.builder` in `MaterialUiCompatibilityBridge` if remaining files or third-party packages still import `package:flutter/material.dart`.
+
+## The bar hides instead of minimizing
+
+**Cause:** the bar has no pill. `child` is not itself a `BottomBarItems` with a `selectedIndex` (often a `Padding` is around it), or the icon, `selectedIcon` or `badge` of an item has a `GlobalKey`.
+
+**Fix:** remove the wrapper, or set `BottomBar.compactChild`.
+
+## A clear bar at the end of the list
+
+**Cause:** `glass()` clears its surface when no content is under the bar. A short list, or a list in `BottomBarBodyPadding` that is scrolled to its end, has nothing under it.
+
+**Fix:** if the user does not want this, pass `clearScrollEdgeSurface: true` to `copyWith` (3.3.0+), or set `scrollEdgeSurface` to the same surface as `surface`.
+
+## `selectedColor` has no effect
+
+**Cause:** the foreground colour of a `pill`, `tint`, `container` or `underline` indicator wins over `BottomBarItemThemeData.selectedColor`.
+
+**Fix:** set `foregroundColor:` on `pill`, `tint` or `container`, `color:` on `underline`, or `selectedColor:` on the `BottomBarItem` (`BottomBarItem.selectedColor` also wins for the label).
+
 ## Bar doesn't hide on scroll
 
 **Symptoms:** scrolling does nothing, bar stays visible.
@@ -72,54 +98,40 @@ predicate: (n) => n.depth == 0,
 
 **Cause:** scrollable's content padding doesn't account for the bar's height.
 
-**Fix 1 — static padding (simplest):** add bottom padding to the scrollable equal to roughly bar-height + offset (e.g. `96` for default sizing):
+**Fix:** wrap the body in `BottomBarBodyPadding`. It reserves the measured height, the offset and the safe area.
 
 ```dart
-ListView.builder(
-  padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-  ...
-)
+body: BottomBarBodyPadding(child: ListView.builder(...)),
 ```
 
-**Fix 2 — dynamic spacer using `BottomBarScope`:** picks up the actual rendered height.
+To let the list scroll under a glass bar, pad the end of the list instead. Never use both.
 
-```dart
-ListView(
-  padding: const EdgeInsets.symmetric(horizontal: 16),
-  children: [
-    ...children,
-    ValueListenableBuilder<double>(
-      valueListenable: BottomBarScope.of(context).barHeight,
-      builder: (context, height, _) => SizedBox(height: height + 24),
-    ),
-  ],
-)
-```
-
-This is more accurate but slightly more code. Use it when the bar's height varies (e.g. dynamic content inside the bar's child).
-
-## FAB is clipped at the top
-
-**Symptoms:** a FAB positioned with `Positioned(top: -24)` to overhang the bar gets cut off.
-
-**Cause:** `Stack` clips by default.
-
-**Fix:** set `BottomBarLayout.clip: Clip.none`.
-
+<!-- example/lib/docs/snippets.dart#bar-height -->
 ```dart
 BottomBar(
-  layout: BottomBarLayout(
-    fit: StackFit.expand,
-    clip: Clip.none, // critical
-    ...
+  body: Builder(
+    builder: (context) => ValueListenableBuilder<double>(
+      valueListenable: BottomBarScope.of(context).barHeight,
+      builder: (context, barHeight, _) => ListView.builder(
+        padding: EdgeInsets.only(bottom: barHeight),
+        itemCount: 50,
+        itemBuilder: (_, i) => ListTile(title: Text('Item $i')),
+      ),
+    ),
   ),
-  ...
+  child: const SizedBox(height: 56, child: Center(child: Text('Compose'))),
 )
 ```
+
+Read `BottomBarScope.of(context)` below the `BottomBar`, so use a `Builder`.
+
+## A FAB that overhangs the bar is clipped
+
+**Fix:** since 3.1.0, use `BottomBarItems.centerAction` with the `raised` or `notched` style and remove the `Scaffold` FAB. See [features.md](features.md#centre-action). Only for a custom `Stack` child, set `clipBehavior: Clip.none` on that inner `Stack` (`BottomBarLayout.clip` applies to the outer host `Stack`, not `BottomBar.child`).
 
 ## Custom transition flickers / inverts / scales weirdly
 
-**Symptoms:** with `BottomBarMotion(...).cupertino(...)` + `transitionBuilder`, the bar briefly inverts, flickers, or scales beyond `1`.
+**Symptoms:** with `BottomBarMotion.cupertino(...)` + `transitionBuilder`, the bar briefly inverts, flickers, or scales beyond `1`.
 
 **Cause:** Cupertino springs overshoot. `anim.value` can briefly be `1.05` or `-0.02`. Unclamped values into `Opacity` (out of `0..1`), `Transform.scale` (negative scale flips the widget), or `SizedBox` (negative sizes throw) cause artifacts.
 
@@ -136,9 +148,9 @@ This clamp is mentioned multiple times across the docs because it's the #1 sourc
 
 ## "Controller is already attached to a BottomBar"
 
-**Symptoms:** debug-mode assertion when navigating between two pages that both use the same `BottomBarController`.
+**Symptoms:** an error when navigating between two pages that both use the same `BottomBarController`.
 
-**Cause:** a `BottomBarController` cannot be attached to two `BottomBar`s simultaneously. The package asserts this in debug.
+**Cause:** a `BottomBarController` cannot be attached to two `BottomBar`s at once. It throws a `FlutterError` in debug and release.
 
 **Fix 1 — use one controller per `BottomBar`.** Don't share a global controller across pages.
 
@@ -174,15 +186,13 @@ ValueListenableBuilder<double>(
 
 Don't read `.value` directly in `build` and expect a real number on first frame.
 
-## "scrollToStart/scrollToEnd found no attached, visible scrollable"
+## `scrollToStart()` does nothing
 
-**Symptoms:** `controller.scrollToStart()` (or `.scrollToEnd()`) prints a `FlutterError` and does nothing.
+**Cause:** no vertical list is mounted, laid out and on screen, or the page only uses `reportScroll` (a WebView).
 
-**Cause:** no scrollable that is still mounted and on screen has sent a `ScrollNotification`. Usually the user hasn't scrolled yet, the scrolled list was disposed (body swapped), it sits in an inactive `IndexedStack` child, or the body only uses `reportScroll`. The bar can't scroll a scrollable it doesn't know about. The built-in hidden action still shows the bar in this case.
+**Fix:** check that the list is inside `BottomBar.body`. Call it after the first frame, not in `initState`. For a WebView, scroll the page through its own controller.
 
-**Fix:** if you legitimately need to scroll programmatically before any user interaction, pass a `ScrollController` directly to the scrollable and call `.animateTo` on it yourself. Don't rely on `BottomBarController.scrollToStart` as the *only* way to scroll.
-
-## v1 leftovers in v2 code
+## v1 leftovers
 
 **Symptoms:** "The named parameter 'barColor' isn't defined", "The argument type '(BuildContext, ScrollController) => Widget' can't be assigned to 'Widget'", etc.
 
@@ -218,36 +228,14 @@ onVisibilityChanged: (visible) {
 
 ## Spring feels wrong after duration change
 
-**Symptoms:** user sets a long `duration:` on a Cupertino motion expecting a slower bar — gets the same speed.
+**Symptoms:** user sets `duration:` on a Cupertino motion expecting an exact, fixed animation time — the spring finishes earlier or settles longer than the given duration.
 
-**Cause:** for Cupertino springs, `duration` is an *estimate*, not a hard timing. The actual settle time depends on the physics. Big `duration` doesn't slow the spring — it just changes the "estimated" frame budget for the motor.
+**Cause:** in `motor ^1.1.0`, `CupertinoMotion` passes `duration` into `SpringDescription.withDurationAndBounce(duration: duration, bounce: bounce)`. Changing `duration` does lower stiffness and slow the spring, but it is still an approximate perceptual spring duration rather than a fixed curve timing — actual settle time depends on the spring physics and bounce.
 
-**Fix:** if the user wants slower motion deterministically, switch to `BottomBarMotion.curved(duration: ..., curve: ...)`. If they want a "softer" spring, use `BottomBarCupertinoMotion.smooth` (less stiff).
+**Fix:** if the user wants an exact deterministic duration, switch to `BottomBarMotion.curved(duration: ..., curve: ...)`. If they want a softer spring without overshoot, use `BottomBarCupertinoMotion.smooth`.
 
 ## Two bars on screen, only one reacts
 
-**Symptoms:** layouts with two `BottomBar`s — only one hides on scroll.
+**Cause:** a bar reacts only to the lists inside its own `body`.
 
-**Cause:** notifications bubble up. Both bars *do* see notifications from scrollables in their own subtrees, but if both subtrees share the same scrollable, the inner bar wins (because `NotificationListener` consumes notifications by default — though `BottomBar` itself returns `false` from its listener, so this *shouldn't* happen).
-
-**Fix:** generally don't nest `BottomBar`s. If you genuinely need two, give each its own scrollable. If you need one bar to react to a parent's scroll, that bar must wrap the parent.
-
-## Last item not tappable on iOS even with bottom padding
-
-**Symptoms:** the very last list item or button is tappable in the visible area but not when scrolled near the bottom — it's behind the iOS home indicator.
-
-**Cause:** the bar's `respectSafeArea: true` (default) means the bar floats above the safe-area inset, but the *scrollable* doesn't necessarily account for it.
-
-**Fix:** add the safe-area inset to the scrollable's bottom padding, or wrap content in `SafeArea(top: false)`:
-
-```dart
-ListView(
-  padding: EdgeInsets.fromLTRB(
-    16,
-    16,
-    16,
-    96 + MediaQuery.of(context).viewPadding.bottom,
-  ),
-  ...
-)
-```
+**Fix:** don't nest `BottomBar`s. If the user needs two, give each one its own list and its own controller.

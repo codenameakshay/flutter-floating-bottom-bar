@@ -1,6 +1,6 @@
 name: flutter_floating_bottom_bar
-description: An adaptable Flutter floating bottom bar for navigation, search, and custom widgets, with scroll-aware visibility and accessible interactions.
-version: 3.2.0
+description: A floating bottom navigation bar that hides, shrinks or follows the finger on scroll. Glass and Material 3 presets, badges, a navigation rail, or any widget you like.
+version: 3.3.0
 homepage: https://hashstudios.in
 repository: https://github.com/codenameakshay/flutter-floating-bottom-bar
 issue_tracker: https://github.com/codenameakshay/flutter-floating-bottom-bar/issues
@@ -10,15 +10,21 @@ topics:
   - bottom-navigation
   - navigation-bar
   - tab-bar
-  - floating
+  - glassmorphism
   - animation
 screenshots:
-  - description: An issues list with a floating dock that hides on scroll.
-    path: screenshots/pub/1-issues-dock.webp
-  - description: An AI prompt dock that hides on scroll and leaves a scroll-to-top action.
-    path: screenshots/pub/2-ai-prompt-dock.webp
-  - description: A floating TabBar that switches pages and hides on scroll.
-    path: screenshots/pub/3-basic-tab-bar.webp
+  - description: A frosted glass tab bar with a mini player above it. Both shrink into one row on scroll.
+    path: screenshots/pub/1-music-glass.webp
+  - description: A floating bar that hides as the list scrolls down, comes back on the way up, then changes tab.
+    path: screenshots/pub/2-travel-scroll.webp
+  - description: A chat app with a sliding pill, a count badge and a button beside the bar.
+    path: screenshots/pub/3-chat-pill.webp
+  - description: A travel app with a button on each side of the bar.
+    path: screenshots/pub/4-travel-groups.webp
+  - description: A banking app with a docked bar and a centre button in a notch.
+    path: screenshots/pub/5-banking-notch.webp
+  - description: The Material 3 Expressive floating toolbar preset in its vibrant colours.
+    path: screenshots/pub/6-material-toolbar.webp
 
 environment:
   sdk: ">=3.12.0 <4.0.0"

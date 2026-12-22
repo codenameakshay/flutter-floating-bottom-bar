@@ -456,9 +456,11 @@ typedef IndicatorGeometry = ({
 });
 
 /// What an [IndicatorAnchor] marks inside a [BottomBarItems] row.
+@internal
 enum IndicatorAnchorRole { slot, icon, label }
 
 /// Marks a box whose geometry the selection indicator follows.
+@internal
 class IndicatorAnchor extends SingleChildRenderObjectWidget {
   const IndicatorAnchor({super.key, required this.role, super.child});
 
@@ -477,6 +479,7 @@ class IndicatorAnchor extends SingleChildRenderObjectWidget {
   }
 }
 
+@internal
 class RenderIndicatorAnchor extends RenderProxyBox {
   RenderIndicatorAnchor(this.role);
 
@@ -525,6 +528,7 @@ double _edge(Rect rect, int edge) => switch (edge) {
 /// resize or a label change mid-flight never leaves the indicator behind.
 /// Retargeting folds the current position into a new blend and carries the
 /// edges' velocity over.
+@internal
 class IndicatorMotion extends ChangeNotifier {
   IndicatorMotion({
     required TickerProvider vsync,
@@ -885,6 +889,7 @@ class _FrameConstraints extends BoxConstraints {
 }
 
 /// Paints [indicator] behind [row] at the item geometry read after layout.
+@internal
 class IndicatorTrack extends MultiChildRenderObjectWidget {
   IndicatorTrack({
     super.key,
@@ -1013,6 +1018,7 @@ final class _LayoutObserver extends PipelineOwner {
 ///
 /// [BottomBarItem] stacks its selected look under this over its plain look,
 /// so the selected colour follows the indicator mid-flight.
+@internal
 class IndicatorInk extends SingleChildRenderObjectWidget {
   const IndicatorInk({super.key, super.child});
 
@@ -1082,6 +1088,7 @@ class _RenderInk extends RenderProxyBox {
 
 class _TrackParentData extends ContainerBoxParentData<RenderBox> {}
 
+@internal
 class RenderIndicatorTrack extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TrackParentData>,

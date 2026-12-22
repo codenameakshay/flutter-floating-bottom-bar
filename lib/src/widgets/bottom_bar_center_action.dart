@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
@@ -71,7 +72,7 @@ class BottomBarCenterAction extends StatefulWidget {
   /// The accessible name. Defaults to [tooltip].
   final String? semanticLabel;
 
-  /// Tooltip shown on long-press or hover.
+  /// Tooltip shown on long-press or hover. Null, the default, shows none.
   final String? tooltip;
 
   /// Where the button sits. Defaults to [BottomBarCenterActionStyle.inline].
@@ -103,6 +104,7 @@ class BottomBarCenterAction extends StatefulWidget {
 
 /// Tells a [BottomBarCenterAction] below it whether its row scrolls, which
 /// forces it inline.
+@internal
 class CenterActionInline extends InheritedWidget {
   const CenterActionInline({
     super.key,

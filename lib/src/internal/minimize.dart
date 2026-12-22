@@ -40,21 +40,55 @@ BottomBarItem? selectedItemOf(Widget child) {
   return parts.any((part) => part?.key is GlobalKey) ? null : item;
 }
 
-/// What a screen reader says for [item], badge included.
+/// The text of a [Text] [label], or null for any other widget.
+String? labelText(Widget? label) => label is Text
+    ? label.semanticsLabel ??
+          label.data ??
+          label.textSpan?.toPlainText(includePlaceholders: false)
+    : null;
+
+/// The text a custom [label] shows, one line for each piece, found without
+/// building it: the full bar has it mounted, and it may hold a [GlobalKey].
+/// Empty for a widget that builds its text itself.
+String customLabelText(Widget? label) => switch (label) {
+  Text() => labelText(label) ?? '',
+  RichText(:final text) => text.toPlainText(includePlaceholders: false),
+  Icon(:final semanticLabel) => semanticLabel ?? '',
+  ExcludeSemantics(excluding: true) => '',
+  Offstage(offstage: true) => '',
+  Opacity(opacity: 0, alwaysIncludeSemantics: false) => '',
+  Semantics(:final properties, :final excludeSemantics, :final child) => [
+    if (properties.label ?? properties.attributedLabel?.string
+        case final String text when text.isNotEmpty)
+      text,
+    if (!excludeSemantics) customLabelText(child),
+  ].where((text) => text.isNotEmpty).join('\n'),
+  SingleChildRenderObjectWidget(:final child) => customLabelText(child),
+  ProxyWidget(:final child) => customLabelText(child),
+  MultiChildRenderObjectWidget(:final children) =>
+    children.map(customLabelText).where((text) => text.isNotEmpty).join('\n'),
+  _ => '',
+};
+
+/// [item]'s accessible name, or null when only the semantics of its icon and
+/// a custom label name it.
+String? itemName(BottomBarItem item) =>
+    item.semanticLabel ??
+    [
+      item.tooltip,
+      labelText(item.label),
+    ].nonNulls.where((name) => name.isNotEmpty).firstOrNull;
+
+/// What a screen reader says for [item], badge included, or null when it has
+/// no [itemName].
 String? itemSemanticsLabel(BottomBarItem item, BottomBarLocalizations strings) {
-  final label = item.label;
-  final base =
-      item.semanticLabel ??
-      item.tooltip ??
-      (label is Text
-          ? label.semanticsLabel ?? label.data ?? label.textSpan?.toPlainText()
-          : null);
+  final name = itemName(item);
+  if (name == null) return null;
   final badge = item.badge;
   final badgeLabel = badge is BottomBarBadge
       ? badgeSemanticsLabel(badge, strings)
       : null;
-  if (base == null || badgeLabel == null) return base ?? badgeLabel;
-  return '$base, $badgeLabel';
+  return [if (name.isNotEmpty) name, ?badgeLabel].join(', ');
 }
 
 /// The selected item's icon and badge, as the default compact pill shows it.
@@ -83,6 +117,10 @@ class DefaultCompactPill extends StatelessWidget {
               ),
               child: item.selectedIcon ?? item.icon,
             ),
+            if (itemName(item) == null)
+              if (customLabelText(item.label) case final text
+                  when text.isNotEmpty)
+                Semantics(label: text),
             if (badge is BottomBarBadge)
               Positioned.fill(child: badge)
             else if (badge != null)

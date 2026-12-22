@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 3.3.0
+
 ### Presets
 
 - Add two Material 3 Expressive presets. `BottomBarThemeData.material3Flexible()`
@@ -14,7 +16,41 @@
   keeps labels below as before. `BottomBarIndicator.container` covers the icon
   and the label when they sit side by side.
 
+### API
+
+- Deprecate `BottomBarItems.spacing`. It is a `MainAxisAlignment`, not a gap
+  in pixels. Use `mainAxisAlignment`, which takes the same values. `spacing`
+  keeps working until 4.0.
+
+- `copyWith` can remove three more fields. `clearSurface` and
+  `clearScrollEdgeSurface` on `BottomBarThemeData` drop a preset's surfaces,
+  and `clearTransitionBuilder` on `BottomBarMotion` goes back to `transition`.
+  Null still keeps the current value.
+
+- Document every public member and check it with the
+  `public_member_api_docs` lint. The docs now say that a layout's
+  `borderRadius` replaces the one in `barDecoration`, even when you leave it
+  out.
+
 ### Fixes
+
+- Keep an opaque bar colour in high contrast. Without a `fallbackColor`, a
+  dark solid bar turned to the light `surfaceContainer` under its white
+  icons. See-through surfaces still turn to `surfaceContainer`. A see-through
+  `scrollEdgeSurface` now turns to the same fill as the rest of the bar.
+
+- Focus an `autofocus` text field in a `BottomBarSwitcher` when a focused
+  button in the same bar opens it. Focus stayed on the button.
+
+- Read the name of a minimized pill whose item has a custom (non-`Text`)
+  label. It read only the badge, such as "3 new". An empty tooltip no longer
+  adds a stray comma.
+
+- Keep a docked bar at the top of the screen clear of the status bar. It kept
+  clear of the bottom inset instead.
+
+- Size a `BottomBarItem` used as `BottomBar.compactChild` to its content. It
+  made the pill as wide as the bar.
 
 - Read an item with a custom (non-`Text`) label before its `BottomBarBadge`,
   also while the label is hidden.
@@ -47,9 +83,9 @@
   drew 18 to 36 extra frames, and at some widths it never stopped. It now
   settles in its first frame.
 
-- Repaint less while the bar moves. The page no longer repaints when the bar
-  hides, shows, minimizes or changes tab, and a bar without a `surface` no
-  longer repaints its content on every frame of a hide and show. With
+- Repaint less while the bar moves. A bar that hides, shows, minimizes or
+  moves its indicator no longer makes the page repaint, and a bar without a
+  `surface` no longer repaints its content on every frame of a hide and show. With
   `followScroll`, the bar's visibility wrapper and the back-to-top action no
   longer rebuild on every frame of the drag. No API change.
 
@@ -74,7 +110,7 @@
   builder and no-indicator styles, and for badges and the pill indicator at
   text scale 2. No API change.
 
-- Test on Flutter 3.50.4 as well as the 3.44.4 minimum. `motor` stays on
+- Test on Flutter 3.50.4 as well as Flutter 3.44.4. `motor` stays on
   `^1.1.0`: motor 2 adds members to `Motion`, which this package re-exports,
   so some custom motions would stop compiling. No API change.
 
@@ -95,8 +131,24 @@
   "Show code" shows and copies the exact source, and a test keeps it in
   sync. `EXAMPLES.md` lists what each bar uses.
 
-- The snippets in `EXAMPLES.md` import `package:material_ui/material_ui.dart`,
-  because Flutter 3.50 deprecates `package:flutter/material.dart`.
+- Add a docs site at `/docs/`, next to the playground, with one page for
+  each feature, the recipes, the showcase and the migration guides. Its code
+  comes from `example/lib/docs/`, which compiles and runs in the example app's
+  tests. `make docs` builds it, and `make docs-check` fails CI on a drifted
+  quote or a dead link.
+
+- Add a page that compares this package with six other bottom bars and says
+  when to pick each one. It names the versions and the date of the check.
+
+- Shorten the README. The detail of each feature moved to the docs site, and
+  the feature table links to it. The API tables stay.
+
+- Bring the Claude Code skill up to 3.3, with compile-checked feature
+  snippets in `references/features.md`.
+
+- Example snippets in `EXAMPLES.md` and the docs site import
+  `package:material_ui/material_ui.dart`, because Flutter 3.50 deprecates
+  `package:flutter/material.dart`.
 
 ## 3.2.0
 

@@ -1,5 +1,7 @@
 # Motion recipes
 
+A preset such as `BottomBarThemeData.glass()` already sets a motion that fits it. A `motion:` argument on the `BottomBar` replaces it.
+
 Dialing in motion that feels right is the package's most opinion-laden surface. This file is a decision tree + a small catalogue of presets for common app feels.
 
 ## How to think about motion choice
@@ -31,7 +33,7 @@ const BottomBarMotion.cupertino(preset: BottomBarCupertinoMotion.snappy)
 | `smooth` | Critically damped, no bounce. Soft, gentle. | App's design language is calm/professional (banking, productivity). |
 | `snappy` | Default. Mild bounce, fast settle. Apple-system feel. | Default. Use unless you have a reason not to. |
 | `bouncy` | Visible overshoot + oscillation. Playful. | Consumer/social apps, kids' apps, anything that wants personality. Pair with `extraBounce: 0.04` for *more* bounce. |
-| `interactive` | Tuned for gesture-driven interactions. Quick to start, slow to settle. | Bars that respond directly to drag (rare for this package). |
+| `interactive` | Tuned for gesture-driven interactions. Quick to start, slow to settle. | Bars that respond directly to drag (for example with `BottomBarScrollBehavior(followScroll: true)`). |
 
 If the user says **"playful"**, **"fun"**, **"social app"**, **"more personality"** → `bouncy`. If they say **"calm"**, **"professional"**, **"banking"**, **"corporate"** → `smooth`. Otherwise → `snappy`.
 
@@ -80,7 +82,7 @@ Reach for this only when the user wants a Motor motion the four Cupertino preset
 
 ```dart
 BottomBarMotion.motor(Motion.smoothSpring())
-BottomBarMotion.motor(Motion.materialSpring())
+BottomBarMotion.motor(const MaterialSpringMotion.standardSpatialDefault())
 BottomBarMotion.motor(Motion.snappySpring())
 ```
 
@@ -106,13 +108,13 @@ BottomBarMotion(transition: BottomBarTransition.slideAndFade)
 
 ### `slideStart` / `slideEnd`
 
-Offsets in `SlideTransition` units (multiples of child size).
+Offsets in multiples of bar size. For `slide`, `slideStart` is measured from flush against the host edge it slides toward (`Offset(0, 1)` clears the bottom edge); for `slideAndFade`, from the resting position as in `SlideTransition`.
 
 | Use case | `slideStart` | `slideEnd` |
 |---|---|---|
-| Standard slide-down (default) | `Offset(0, 2)` | `Offset.zero` |
+| Standard slide-down to bottom edge (default) | `Offset(0, 2)` | `Offset.zero` |
 | Slide further (feels more "fully gone") | `Offset(0, 3)` | `Offset.zero` |
-| Slide-up from bottom | `Offset(0, -2)` | `Offset.zero` |
+| Top-aligned bar sliding from top edge | `Offset(0, -2)` | `Offset.zero` |
 | Slide-from-left | `Offset(-2, 0)` | `Offset.zero` |
 | Slide-from-right | `Offset(2, 0)` | `Offset.zero` |
 
@@ -120,14 +122,14 @@ Most layouts only need vertical slide. Don't change `slideStart`/`slideEnd` unle
 
 ## Custom transitions (`transitionBuilder`)
 
-When the four enum values aren't enough, supply `transitionBuilder`. **It overrides `transition`.**
+When the four enum values aren't enough, supply `transitionBuilder`. **It overrides `transition`.** Pass `clearTransitionBuilder: true` to `copyWith` (3.3.0+) to go back to `transition`.
 
 ```dart
 BottomBarMotion.curved(
   duration: const Duration(milliseconds: 320),
   curve: Curves.easeOutBack,
   transitionBuilder: (context, anim, child) {
-    final v = anim.value.clamp(0.0, 1.0); // critical: spring progress can overshoot
+    final v = anim.value.clamp(0.0, 1.0); // critical: springs and overshoot curves can exceed 0..1
     return Opacity(
       opacity: v,
       child: Transform.scale(
@@ -139,7 +141,7 @@ BottomBarMotion.curved(
 )
 ```
 
-**The `clamp(0.0, 1.0)` is not optional.** Springs can overshoot — `anim.value` may briefly be `1.05` or `-0.02`. `Opacity` at `1.05` works fine, but a `Transform.scale(scale: -0.02 * ...)` flips your widget. Always clamp values that go into `Opacity`, `scale`, or anything else that breaks at extreme values.
+**The `clamp(0.0, 1.0)` is not optional.** Springs can overshoot — `anim.value` may briefly be `1.05` or `-0.02`. `Opacity` asserts `0.0 <= opacity <= 1.0` in debug mode, and a `Transform.scale(scale: -0.02 * ...)` flips your widget. Always clamp values that go into `Opacity`, `scale`, or anything else that breaks at extreme values.
 
 ## Recipes by app feel
 
