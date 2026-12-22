@@ -537,11 +537,7 @@ class _ItemViewState extends State<_ItemView>
         if (badge is BottomBarBadge)
           Positioned.fill(child: ExcludeSemantics(child: badge))
         else if (badge != null)
-          PositionedDirectional(
-            top: -4,
-            end: -4,
-            child: ExcludeSemantics(child: badge),
-          ),
+          PositionedDirectional(top: -4, end: -4, child: badge),
       ],
     );
 

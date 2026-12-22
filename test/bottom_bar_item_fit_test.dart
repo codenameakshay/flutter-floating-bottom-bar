@@ -628,5 +628,96 @@ void main() {
         expect(_localIndicatorRect(tester).top, closeTo(itemRect.bottom, 0.01));
       },
     );
+
+    testWidgets(
+      'underline and dot stay below the item in a vertical scroll view or '
+      'FittedBox inside a docked bar',
+      (tester) async {
+        for (final indicator in toggleIndicators.values) {
+          final controller = ScrollController(initialScrollOffset: 200);
+          addTearDown(controller.dispose);
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: SizedBox(
+              height: 60,
+              child: SingleChildScrollView(
+                controller: controller,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 200),
+                    _row(indicator: indicator),
+                  ],
+                ),
+              ),
+            ),
+          );
+          var track = _indicatorTrack(tester);
+          var item = tester.renderObject<RenderBox>(
+            find.byType(BottomBarItem).first,
+          );
+          var itemRect = MatrixUtils.transformRect(
+            item.getTransformTo(track),
+            Offset.zero & item.size,
+          );
+          expect(
+            _localIndicatorRect(tester).top,
+            closeTo(itemRect.bottom, 0.01),
+          );
+
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: SizedBox(
+              height: 40,
+              child: FittedBox(
+                child: SizedBox(width: 390, child: _row(indicator: indicator)),
+              ),
+            ),
+          );
+          track = _indicatorTrack(tester);
+          item = tester.renderObject<RenderBox>(
+            find.byType(BottomBarItem).first,
+          );
+          itemRect = MatrixUtils.transformRect(
+            item.getTransformTo(track),
+            Offset.zero & item.size,
+          );
+          expect(
+            _localIndicatorRect(tester).top,
+            closeTo(itemRect.bottom, 0.01),
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'underline and dot stay on screen in a scrolling horizontal row inside '
+      'a docked bar',
+      (tester) async {
+        for (final indicator in toggleIndicators.values) {
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: BottomBarItems(
+              selectedIndex: 0,
+              onSelected: (_) {},
+              indicator: indicator,
+              children: [
+                for (var i = 0; i < 12; i++)
+                  BottomBarItem(
+                    icon: const Icon(Icons.circle),
+                    label: Text('Tab $i'),
+                  ),
+              ],
+            ),
+          );
+          expect(
+            _indicatorRect(tester).bottom,
+            lessThanOrEqualTo(_screen.height),
+          );
+        }
+      },
+    );
   });
 }

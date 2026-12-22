@@ -1201,8 +1201,12 @@ class RenderIndicatorTrack extends RenderBox
       if (parent is! RenderBox) return double.infinity;
       if (parent is! RenderBottomBarSwitcher) {
         final data = box.parentData;
-        final top = data is BoxParentData ? data.offset.dy : 0.0;
-        floor += parent.size.height - top - box.size.height;
+        if (data is BoxParentData) {
+          floor += parent.size.height - data.offset.dy - box.size.height;
+        } else if (parent.size.height != box.size.height) {
+          // A vertical scroll view or a FittedBox: no edge to stay above.
+          return double.infinity;
+        }
       }
       box = parent;
     }

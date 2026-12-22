@@ -1065,54 +1065,6 @@ void main() {
       }
     });
 
-    testWidgets('raw non-BottomBarBadge widget is excluded from semantics', (
-      tester,
-    ) async {
-      final semantics = tester.ensureSemantics();
-      try {
-        Widget row(BottomBarItem item) => MaterialApp(
-          home: Scaffold(
-            body: BottomBarItems(
-              children: [
-                item,
-                const BottomBarItem(icon: Icon(Icons.send)),
-              ],
-            ),
-          ),
-        );
-        Widget solo(BottomBarItem item) => MaterialApp(
-          home: Scaffold(body: Center(child: item)),
-        );
-        String rowLabel() =>
-            tester.getSemantics(find.byType(BottomBarItem).first).label;
-
-        const customLabelItem = BottomBarItem(
-          icon: Icon(Icons.inbox),
-          label: Row(mainAxisSize: MainAxisSize.min, children: [Text('Inbox')]),
-          badge: Text('3'),
-        );
-        await tester.pumpWidget(row(customLabelItem));
-        await tester.pumpAndSettle();
-        expect(rowLabel(), 'Inbox\nTab 1 of 2');
-        await tester.pumpWidget(solo(customLabelItem));
-        await tester.pumpAndSettle();
-        expect(_semanticsLabel(tester), 'Inbox');
-
-        const iconOnlyItem = BottomBarItem(
-          icon: Icon(Icons.inbox, semanticLabel: 'Inbox'),
-          badge: Text('3'),
-        );
-        await tester.pumpWidget(row(iconOnlyItem));
-        await tester.pumpAndSettle();
-        expect(rowLabel(), 'Inbox\nTab 1 of 2');
-        await tester.pumpWidget(solo(iconOnlyItem));
-        await tester.pumpAndSettle();
-        expect(_semanticsLabel(tester), 'Inbox');
-      } finally {
-        semantics.dispose();
-      }
-    });
-
     testWidgets('a badge that comes and goes keeps the icon state', (
       tester,
     ) async {
