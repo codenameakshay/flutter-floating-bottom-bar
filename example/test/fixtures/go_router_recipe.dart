@@ -132,6 +132,8 @@ class _ScaffoldWithBottomBarState extends State<ScaffoldWithBottomBar> {
 }
 
 // Stub pages for the recipe compile test.
+// The recipe above matches EXAMPLES.md word for word, import included.
+// ignore_for_file: deprecated_member_use
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
   @override
