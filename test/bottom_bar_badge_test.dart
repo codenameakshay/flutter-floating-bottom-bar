@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -668,6 +670,559 @@ void main() {
       await tester.pumpAndSettle();
       expect(_semanticsLabel(tester), 'Inbox, 3 new, Tab 1 of 1');
       semantics.dispose();
+    });
+
+    for (final behavior in BottomBarLabelBehavior.values) {
+      testWidgets('a custom label is read before the badge, $behavior', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          Widget app(int selectedIndex, BottomBarBadge? badge) => MaterialApp(
+            home: Scaffold(
+              body: BottomBarItems(
+                labelBehavior: behavior,
+                selectedIndex: selectedIndex,
+                children: [
+                  BottomBarItem(
+                    icon: const Icon(Icons.inbox),
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: const [
+                        Icon(Icons.star, size: 8),
+                        Text('Inbox'),
+                      ],
+                    ),
+                    badge: badge,
+                  ),
+                  const BottomBarItem(icon: Icon(Icons.send)),
+                ],
+              ),
+            ),
+          );
+          String label() =>
+              tester.getSemantics(find.byType(BottomBarItem).first).label;
+          for (final selectedIndex in [0, 1]) {
+            await tester.pumpWidget(
+              app(selectedIndex, const BottomBarBadge.count(3)),
+            );
+            await tester.pumpAndSettle();
+            expect(label(), 'Inbox\n3 new\nTab 1 of 2');
+
+            await tester.pumpWidget(app(selectedIndex, null));
+            await tester.pumpAndSettle();
+            expect(label(), 'Inbox\nTab 1 of 2');
+          }
+        } finally {
+          semantics.dispose();
+        }
+      });
+    }
+
+    testWidgets('a hidden custom label takes no space, focus or taps', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      var taps = 0;
+      Widget app(Widget? label, int selectedIndex) => MaterialApp(
+        home: Scaffold(
+          body: Align(
+            child: BottomBarItems(
+              labelBehavior: BottomBarLabelBehavior.onlySelected,
+              selectedIndex: selectedIndex,
+              children: [
+                BottomBarItem(icon: const Icon(Icons.inbox), label: label),
+                const BottomBarItem(icon: Icon(Icons.send)),
+              ],
+            ),
+          ),
+        ),
+      );
+      final label = TextButton(
+        key: key,
+        onPressed: () => taps++,
+        child: const Text('Inbox'),
+      );
+      await tester.pumpWidget(app(null, 1));
+      await tester.pumpAndSettle();
+      final size = tester.getSize(find.byType(BottomBarItem).first);
+      final icon = tester.getRect(find.byIcon(Icons.inbox));
+
+      await tester.pumpWidget(app(label, 1));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(BottomBarItem).first), size);
+      expect(tester.getRect(find.byIcon(Icons.inbox)), icon);
+      expect(Focus.of(key.currentContext!).canRequestFocus, isFalse);
+      await tester.tapAt(tester.getCenter(find.byKey(key)));
+      expect(taps, 0);
+
+      await tester.pumpWidget(app(label, 0));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(key), findsOneWidget);
+    });
+
+    for (final behavior in const [
+      BottomBarLabelBehavior.alwaysHide,
+      BottomBarLabelBehavior.onlySelected,
+    ]) {
+      testWidgets(
+        'hidden wide custom labels do not overflow narrow slots, $behavior',
+        (tester) async {
+          final semantics = tester.ensureSemantics();
+          try {
+            await tester.pumpWidget(
+              MaterialApp(
+                home: Scaffold(
+                  body: Center(
+                    child: SizedBox(
+                      width: 240,
+                      child: BottomBarItems(
+                        labelBehavior: behavior,
+                        selectedIndex: 4,
+                        children: const [
+                          BottomBarItem(
+                            icon: Icon(Icons.inbox),
+                            label: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.star, size: 12),
+                                Text('Very Long Label'),
+                              ],
+                            ),
+                            badge: BottomBarBadge.count(3),
+                          ),
+                          BottomBarItem(
+                            icon: Icon(Icons.mail),
+                            label: Row(
+                              children: [Expanded(child: Text('Inbox'))],
+                            ),
+                          ),
+                          BottomBarItem(icon: Icon(Icons.search)),
+                          BottomBarItem(icon: Icon(Icons.favorite)),
+                          BottomBarItem(icon: Icon(Icons.person)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+            expect(
+              tester.getSemantics(find.byType(BottomBarItem).at(0)).label,
+              'Very Long Label\n3 new\nTab 1 of 5',
+            );
+            expect(
+              tester.getSemantics(find.byType(BottomBarItem).at(1)).label,
+              'Inbox\nTab 2 of 5',
+            );
+          } finally {
+            semantics.dispose();
+          }
+        },
+      );
+    }
+
+    testWidgets(
+      'onlySelected custom label keeps semantics at near-zero opacity',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          Widget app(int selectedIndex) => MaterialApp(
+            theme: ThemeData(
+              useMaterial3: true,
+              extensions: const [
+                BottomBarThemeData(
+                  items: BottomBarItemThemeData(
+                    motion: CurvedMotion(
+                      Duration(seconds: 1),
+                      Curves.easeInExpo,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            home: Scaffold(
+              body: BottomBarItems(
+                labelBehavior: BottomBarLabelBehavior.onlySelected,
+                selectedIndex: selectedIndex,
+                children: const [
+                  BottomBarItem(
+                    icon: Icon(Icons.inbox),
+                    label: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [Text('Inbox')],
+                    ),
+                    badge: BottomBarBadge.count(3),
+                  ),
+                  BottomBarItem(icon: Icon(Icons.send)),
+                ],
+              ),
+            ),
+          );
+          await tester.pumpWidget(app(1));
+          await tester.pumpAndSettle();
+
+          await tester.pumpWidget(app(0));
+          await tester.pump(const Duration(milliseconds: 5));
+          expect(
+            tester.getSemantics(find.byType(BottomBarItem).first).label,
+            'Inbox\n3 new\nTab 1 of 2',
+          );
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+
+    testWidgets('icon crossfade keeps semantics near t == 0 and t == 1', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        Widget app(bool selected) => MaterialApp(
+          theme: ThemeData(
+            useMaterial3: true,
+            extensions: const [
+              BottomBarThemeData(
+                items: BottomBarItemThemeData(
+                  motion: CurvedMotion(Duration(seconds: 1), Curves.easeInExpo),
+                ),
+              ),
+            ],
+          ),
+          home: Scaffold(
+            body: Center(
+              child: BottomBarItem(
+                icon: const Icon(Icons.inbox_outlined, semanticLabel: 'Inbox'),
+                selectedIcon: const Icon(
+                  Icons.inbox,
+                  semanticLabel: 'Inbox selected',
+                ),
+                selected: selected,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpWidget(app(false));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), 'Inbox');
+
+        await tester.pumpWidget(app(true));
+        await tester.pump(const Duration(milliseconds: 5));
+        expect(_semanticsLabel(tester), 'Inbox selected');
+
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), 'Inbox selected');
+
+        await tester.pumpWidget(app(false));
+        await tester.pump(const Duration(milliseconds: 5));
+        expect(_semanticsLabel(tester), 'Inbox');
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('empty tooltip, text label and semanticLabel join cleanly', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        Widget row(BottomBarItem item) => MaterialApp(
+          home: Scaffold(
+            body: BottomBarItems(
+              children: [
+                item,
+                const BottomBarItem(icon: Icon(Icons.send)),
+              ],
+            ),
+          ),
+        );
+        Widget solo(BottomBarItem item) => MaterialApp(
+          home: Scaffold(body: Center(child: item)),
+        );
+        String rowLabel() =>
+            tester.getSemantics(find.byType(BottomBarItem).first).label;
+
+        const emptyTooltip = BottomBarItem(
+          icon: Icon(Icons.inbox),
+          tooltip: '',
+          label: Text('Inbox'),
+        );
+        await tester.pumpWidget(row(emptyTooltip));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), 'Inbox, Tab 1 of 2');
+        await tester.pumpWidget(solo(emptyTooltip));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), 'Inbox');
+
+        const emptyText = BottomBarItem(
+          icon: Icon(Icons.inbox),
+          label: Text(''),
+          badge: BottomBarBadge.count(3),
+        );
+        await tester.pumpWidget(row(emptyText));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), '3 new\nTab 1 of 2');
+        await tester.pumpWidget(solo(emptyText));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), '3 new');
+
+        const emptyTextWithIcon = BottomBarItem(
+          icon: Icon(Icons.inbox, semanticLabel: 'Inbox'),
+          label: Text(''),
+          badge: BottomBarBadge.count(3),
+        );
+        await tester.pumpWidget(row(emptyTextWithIcon));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), 'Inbox\n3 new\nTab 1 of 2');
+        await tester.pumpWidget(solo(emptyTextWithIcon));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), 'Inbox\n3 new');
+
+        const emptySemanticWithBadge = BottomBarItem(
+          icon: Icon(Icons.inbox),
+          semanticLabel: '',
+          label: Text('Inbox'),
+          badge: BottomBarBadge.count(3),
+        );
+        await tester.pumpWidget(row(emptySemanticWithBadge));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), '3 new, Tab 1 of 2');
+        await tester.pumpWidget(solo(emptySemanticWithBadge));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), '3 new');
+
+        const emptySemanticBare = BottomBarItem(
+          icon: Icon(Icons.inbox),
+          semanticLabel: '',
+          label: Text('Inbox'),
+        );
+        await tester.pumpWidget(row(emptySemanticBare));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), 'Tab 1 of 2');
+        await tester.pumpWidget(solo(emptySemanticBare));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), '');
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('Text.rich WidgetSpan omits object replacement character', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        Widget row(Widget label) => MaterialApp(
+          home: Scaffold(
+            body: BottomBarItems(
+              children: [
+                BottomBarItem(icon: const Icon(Icons.inbox), label: label),
+                const BottomBarItem(icon: Icon(Icons.send)),
+              ],
+            ),
+          ),
+        );
+        Widget solo(Widget label) => MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: BottomBarItem(icon: const Icon(Icons.inbox), label: label),
+            ),
+          ),
+        );
+        String rowLabel() =>
+            tester.getSemantics(find.byType(BottomBarItem).first).label;
+
+        const iconAndText = Text.rich(
+          TextSpan(
+            children: [
+              WidgetSpan(child: Icon(Icons.star, size: 8)),
+              TextSpan(text: 'Inbox'),
+            ],
+          ),
+        );
+        await tester.pumpWidget(row(iconAndText));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), 'Inbox, Tab 1 of 2');
+        await tester.pumpWidget(solo(iconAndText));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), 'Inbox');
+
+        const widgetOnly = Text.rich(
+          TextSpan(children: [WidgetSpan(child: Text('Inbox'))]),
+        );
+        await tester.pumpWidget(row(widgetOnly));
+        await tester.pumpAndSettle();
+        expect(rowLabel(), 'Inbox\nTab 1 of 2');
+        await tester.pumpWidget(solo(widgetOnly));
+        await tester.pumpAndSettle();
+        expect(_semanticsLabel(tester), 'Inbox');
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('a badge that comes and goes keeps the icon state', (
+      tester,
+    ) async {
+      final key = GlobalKey();
+      Widget app(BottomBarBadge? badge) => MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: BottomBarItem(
+              icon: StatefulBuilder(
+                builder: (context, _) => Icon(Icons.inbox, key: key),
+              ),
+              label: const SizedBox.square(dimension: 9),
+              badge: badge,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(app(null));
+      final state = tester.state(find.byType(StatefulBuilder));
+      for (final badge in const [
+        BottomBarBadge.count(3),
+        BottomBarBadge.count(0),
+        null,
+      ]) {
+        await tester.pumpWidget(app(badge));
+        await tester.pumpAndSettle();
+        expect(tester.state(find.byType(StatefulBuilder)), same(state));
+      }
+    });
+
+    testWidgets(
+      'silent badges add no text or empty nodes with a custom label',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          Widget item(BottomBarBadge badge) => BottomBarItem(
+            icon: const Icon(Icons.inbox),
+            label: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [Text('Inbox')],
+            ),
+            badge: badge,
+          );
+          List<String> traversalLabels() => tester.semantics
+              .simulatedAccessibilityTraversal()
+              .map((node) => node.label)
+              .toList();
+
+          for (final badge in const [
+            BottomBarBadge.count(3, semanticLabel: ''),
+            BottomBarBadge.count(0),
+          ]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                home: Scaffold(
+                  body: BottomBarItems(
+                    children: [
+                      item(badge),
+                      const BottomBarItem(icon: Icon(Icons.send)),
+                    ],
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(
+              tester.getSemantics(find.byType(BottomBarItem).first).label,
+              'Inbox\nTab 1 of 2',
+            );
+            expect(traversalLabels(), ['Inbox\nTab 1 of 2', 'Tab 2 of 2']);
+
+            await tester.pumpWidget(
+              MaterialApp(
+                home: Scaffold(body: Center(child: item(badge))),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(_semanticsLabel(tester), 'Inbox');
+            expect(traversalLabels(), ['Inbox']);
+          }
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+
+    testWidgets(
+      'standalone icon-only item reads icon before badge and invokes onTap',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          var taps = 0;
+          await tester.pumpWidget(
+            MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: BottomBarItem(
+                    icon: const Icon(Icons.inbox, semanticLabel: 'Inbox'),
+                    badge: const BottomBarBadge.count(3),
+                    onTap: () => taps++,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final node = tester.getSemantics(find.byType(BottomBarItem));
+          final data = node.getSemanticsData();
+          expect(data.label, 'Inbox\n3 new');
+          expect(data.flagsCollection.isEnabled, ui.Tristate.isTrue);
+          expect(data.hasAction(SemanticsAction.tap), isTrue);
+          node.owner!.performAction(node.id, SemanticsAction.tap);
+          await tester.pump();
+          expect(taps, 1);
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+
+    testWidgets('focusable custom-label item preserves focus semantics', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: BottomBarItem(
+                  icon: const Icon(Icons.inbox),
+                  label: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [Text('Inbox')],
+                  ),
+                  badge: const BottomBarBadge.count(3),
+                  onTap: () {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        SemanticsData data() =>
+            tester.getSemantics(find.byType(BottomBarItem)).getSemanticsData();
+        expect(data().label, 'Inbox\n3 new');
+        expect(data().flagsCollection.isFocused, ui.Tristate.isFalse);
+
+        Focus.of(
+          tester.element(find.byIcon(Icons.inbox)),
+          createDependency: false,
+        ).requestFocus();
+        await tester.pumpAndSettle();
+        expect(FocusManager.instance.primaryFocus, isNotNull);
+        expect(data().flagsCollection.isFocused, ui.Tristate.isTrue);
+      } finally {
+        semantics.dispose();
+      }
     });
   });
 }

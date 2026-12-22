@@ -2,9 +2,29 @@
 
 ### Fixes
 
+- Read an item with a custom (non-`Text`) label before its `BottomBarBadge`,
+  also while the label is hidden.
+
+- Keep item content centred in a bar shorter than it, such as 24, instead
+  of overflowing.
+
+- Size a `BottomBarItem` used as `BottomBar.leading` or `trailing` to its
+  content. It took the whole row and left the bar no width. A `SizedBox` or a
+  `ConstrainedBox` with a max width around it works as before.
+
+- Line up both copies of a selected label that shrinks to fit at large text.
+  They sat a few pixels apart under a pill, tint or underline indicator.
+
+- Keep the underline and dot indicators inside a docked bar. Without a bottom
+  inset they were cut off at the screen's edge. Other bars look the same.
+
 - `showBottomBarPanel` gives its content the theme around the bar. A bar
   under its own `Theme`, such as a dark bar in a light app, had a dark panel
   with the app's dark text on it.
+
+- Fix an error when a scrolling list became shorter with `followScroll` or
+  `showOnScrollEnd` on. The scroll ended during layout, and the bar tried to
+  rebuild there.
 
 ### Performance
 

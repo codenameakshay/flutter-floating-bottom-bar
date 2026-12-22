@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
 import '../bottom_bar_localizations.dart';
+import '../internal/bar_surface.dart';
 import '../internal/bottom_bar_item_height.dart';
 import '../internal/focus_ring.dart';
 import '../internal/item_theme_scope.dart';
@@ -263,6 +264,7 @@ class _ItemViewState extends State<_ItemView>
   Widget build(BuildContext context) {
     final theme = itemThemeOf(context);
     final selection = BottomBarItemSelectionScope.maybeOf(context);
+    final sidePiece = _isSidePiece(context);
     final pressedScale = theme.pressedScale ?? 1;
     return ListenableBuilder(
       listenable: Listenable.merge([_selection, _press]),
@@ -271,6 +273,7 @@ class _ItemViewState extends State<_ItemView>
         theme: theme,
         selection: selection,
         selected: _selected,
+        sidePiece: sidePiece,
         t: _settledValue(_selection!, _selectionTarget!).clamp(0, 1),
         scale: pressedScale == 1 ? null : _settledValue(_press!, _pressTarget!),
       ),
@@ -284,6 +287,7 @@ class _ItemViewState extends State<_ItemView>
     required BottomBarItemThemeData theme,
     required BottomBarItemSelectionScope? selection,
     required bool selected,
+    required bool sidePiece,
     required double t,
     required double? scale,
   }) {
@@ -379,9 +383,14 @@ class _ItemViewState extends State<_ItemView>
     final textLabel = currentLabel is Text
         ? currentLabel.semanticsLabel ??
               currentLabel.data ??
-              currentLabel.textSpan?.toPlainText()
+              currentLabel.textSpan?.toPlainText(includePlaceholders: false)
         : null;
-    final name = item.semanticLabel ?? item.tooltip ?? textLabel;
+    final name =
+        item.semanticLabel ??
+        [
+          item.tooltip,
+          textLabel,
+        ].nonNulls.where((n) => n.isNotEmpty).firstOrNull;
     final badgeLabel = badge is BottomBarBadge
         ? badgeSemanticsLabel(badge, BottomBarLocalizations.of(context))
         : null;
@@ -396,7 +405,7 @@ class _ItemViewState extends State<_ItemView>
               .tabLabel(tabIndex: position.index + 1, tabCount: position.count);
     final accessibleLabel = name == null
         ? null
-        : [name, ?badgeLabel, ?tabLabel].join(', ');
+        : [if (name.isNotEmpty) name, ?badgeLabel, ?tabLabel].join(', ');
     final tooltip =
         item.tooltip ??
         (showLabel &&
@@ -445,6 +454,7 @@ class _ItemViewState extends State<_ItemView>
             heightFactor: labelShown,
             child: Opacity(
               opacity: labelShown,
+              alwaysIncludeSemantics: true,
               child: Transform.scale(scale: labelShown, child: child),
             ),
           );
@@ -483,11 +493,19 @@ class _ItemViewState extends State<_ItemView>
         children: [
           ExcludeSemantics(
             excluding: selected,
-            child: Opacity(opacity: 1 - t, child: icon),
+            child: Opacity(
+              opacity: 1 - t,
+              alwaysIncludeSemantics: true,
+              child: icon,
+            ),
           ),
           ExcludeSemantics(
             excluding: !selected,
-            child: Opacity(opacity: t, child: selectedIcon),
+            child: Opacity(
+              opacity: t,
+              alwaysIncludeSemantics: true,
+              child: selectedIcon,
+            ),
           ),
         ],
       );
@@ -511,7 +529,7 @@ class _ItemViewState extends State<_ItemView>
         else
           tinted(color, plainIcon()),
         if (badge is BottomBarBadge)
-          Positioned.fill(child: badge)
+          Positioned.fill(child: ExcludeSemantics(child: badge))
         else if (badge != null)
           PositionedDirectional(top: -4, end: -4, child: badge),
       ],
@@ -546,14 +564,33 @@ class _ItemViewState extends State<_ItemView>
           : labelChild,
     );
 
+    Widget labelSlot(Widget child) =>
+        sidePiece ? child : _FillBoundedWidth(child: child);
     final column = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         stack,
+        // Names the item when neither it nor a Text label does.
+        if (currentLabel != null && labelShown <= 0 && name == null)
+          Align(
+            widthFactor: 0,
+            heightFactor: 0,
+            child: TickerMode(
+              enabled: false,
+              child: Visibility(
+                visible: false,
+                maintainState: true,
+                maintainAnimation: true,
+                maintainSize: true,
+                maintainSemantics: true,
+                child: labelChild,
+              ),
+            ),
+          ),
         if (currentLabel != null && labelShown > 0) ...[
           SizedBox(height: (theme.iconLabelGap ?? 2) * labelShown),
-          _FillBoundedWidth(
-            child: MediaQuery.withClampedTextScaling(
+          labelSlot(
+            MediaQuery.withClampedTextScaling(
               maxScaleFactor: maxLabelTextScale,
               child: DefaultTextStyle(
                 style: lerpLabelStyle(
@@ -594,7 +631,17 @@ class _ItemViewState extends State<_ItemView>
               const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           // heightFactor keeps the item content-tall when the bar hands it
           // loose height up to the full screen.
-          child: Center(heightFactor: 1, child: column),
+          child: Center(
+            widthFactor: sidePiece ? 1 : null,
+            heightFactor: 1,
+            // Content taller than a short bar stays centred on it.
+            child: OverflowBox(
+              minHeight: 0,
+              maxHeight: double.infinity,
+              fit: OverflowBoxFit.deferToChild,
+              child: column,
+            ),
+          ),
         ),
       ),
     );
@@ -617,12 +664,13 @@ class _ItemViewState extends State<_ItemView>
 
     // Always present so a badge or label toggling the name keeps the subtree.
     child = ExcludeSemantics(excluding: accessibleLabel != null, child: child);
-    if (accessibleLabel == null && tabLabel != null) {
+    if (accessibleLabel == null) {
       child = Stack(
         fit: StackFit.passthrough,
         clipBehavior: Clip.none,
         children: [
           child,
+          Semantics(label: badgeLabel),
           Semantics(label: tabLabel),
         ],
       );
@@ -642,6 +690,26 @@ class _ItemViewState extends State<_ItemView>
       ),
     );
   }
+}
+
+/// Whether the item at [context] is a [BottomBar.leading] or
+/// [BottomBar.trailing] piece that may take the whole row's width. Such an
+/// item is as wide as its content, or the pill would get no room.
+bool _isSidePiece(BuildContext context) {
+  if (BottomBarItemsScope.maybeOf(context) != null) return false;
+  var sidePiece = false;
+  context.visitAncestorElements((ancestor) {
+    final widget = ancestor.widget;
+    if (widget is BarSurface) {
+      sidePiece =
+          widget.key == const ValueKey('leading') ||
+          widget.key == const ValueKey('trailing');
+      return false;
+    }
+    return !(widget is SizedBox && widget.width != null ||
+        widget is ConstrainedBox && widget.constraints.hasBoundedWidth);
+  });
+  return sidePiece;
 }
 
 /// Fills a bounded width and keeps its child's width when unbounded.
@@ -676,6 +744,9 @@ class _RenderFillBoundedWidth extends RenderProxyBox {
 /// Lays a label out with up to [scale] times its slot's width, then shrinks
 /// it to fit the slot. A label that fits at the normal text size never
 /// truncates at a larger one; one too long even then keeps its ellipsis.
+///
+/// The slot's height is not passed on: the revealed copy is as tall as the
+/// shrunk label, and a label laid out in that would shrink twice.
 class _FitLabel extends SingleChildRenderObjectWidget {
   const _FitLabel({required this.scale, super.child});
 
@@ -707,7 +778,6 @@ class _RenderFitLabel extends RenderProxyBox {
     maxWidth: constraints.hasBoundedWidth
         ? constraints.maxWidth * _scale
         : double.infinity,
-    maxHeight: constraints.maxHeight,
   );
 
   double _factor(BoxConstraints constraints, Size child) =>

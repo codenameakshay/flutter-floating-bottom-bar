@@ -1266,6 +1266,7 @@ class _BottomBarState extends State<BottomBar>
               focusNode: _barFocusNode,
               child: ItemThemeScope(
                 items: theme.items,
+                docked: l.docked,
                 scrollToStart: _scrollToStartOnReselect,
                 child: SizedBox(
                   width: _effectiveBarWidth(constraints, l),
