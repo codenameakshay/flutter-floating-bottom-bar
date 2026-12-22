@@ -102,17 +102,25 @@ class ShowcasePage extends StatefulWidget {
 }
 
 class _ShowcasePageState extends State<ShowcasePage> {
-  late int _index = showcaseBars.indexWhere((b) => b.name == widget.initial);
+  late int _index = showcaseBars
+      .indexWhere((b) => b.name == widget.initial)
+      .clamp(0, showcaseBars.length - 1);
   late final _pages = PageController(initialPage: _index);
+  Brightness? _appBrightness;
   late Brightness _brightness;
 
   /// Where a running arrow animation will land, so a second tap counts on.
   int? _target;
+  int _stepId = 0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _brightness = Theme.of(context).brightness;
+    final app = Theme.of(context).brightness;
+    if (_appBrightness != app) {
+      _appBrightness = app;
+      _brightness = app;
+    }
   }
 
   @override
@@ -124,18 +132,21 @@ class _ShowcasePageState extends State<ShowcasePage> {
   Future<void> _step(int delta) async {
     final target = (_target ?? _index) + delta;
     if (target < 0 || target >= showcaseBars.length) return;
-    _target = target;
+    final id = ++_stepId;
+    setState(() => _target = target);
     await _pages.animateToPage(
       target,
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeOutCubic,
     );
-    if (_target == target) _target = null;
+    if (mounted && _stepId == id) {
+      setState(() => _target = null);
+    }
   }
 
   void _pageChanged(int index) {
     setState(() => _index = index);
-    if (kIsWeb) {
+    if (kIsWeb && (ModalRoute.of(context)?.isCurrent ?? true)) {
       SystemNavigator.routeInformationUpdated(
         uri: Uri.parse('/showcase-${showcaseBars[index].name}'),
         replace: true,
@@ -151,6 +162,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
   @override
   Widget build(BuildContext context) {
     final current = showcaseBars[_index];
+    final active = _target ?? _index;
     final dark = _brightness == Brightness.dark;
     return Theme(
       data: _themeOf(_index),
@@ -169,14 +181,23 @@ class _ShowcasePageState extends State<ShowcasePage> {
             ),
             IconButton(
               tooltip: 'Show code',
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => Theme(
-                    data: _themeOf(_index),
-                    child: ShowcaseCodePage(name: current.name),
+              onPressed: () {
+                final seed = current.seed;
+                final override = _brightness == _appBrightness
+                    ? null
+                    : _brightness;
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (context) => Theme(
+                      data: ThemeData(
+                        colorSchemeSeed: seed,
+                        brightness: override ?? Theme.of(context).brightness,
+                      ),
+                      child: ShowcaseCodePage(name: current.name),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
               icon: const Icon(Icons.code),
             ),
           ],
@@ -187,7 +208,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
               children: [
                 IconButton(
                   tooltip: 'Previous bar',
-                  onPressed: _index == 0 ? null : () => _step(-1),
+                  onPressed: active == 0 ? null : () => _step(-1),
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Expanded(
@@ -202,7 +223,7 @@ class _ShowcasePageState extends State<ShowcasePage> {
                 ),
                 IconButton(
                   tooltip: 'Next bar',
-                  onPressed: _index == showcaseBars.length - 1
+                  onPressed: active == showcaseBars.length - 1
                       ? null
                       : () => _step(1),
                   icon: const Icon(Icons.chevron_right),

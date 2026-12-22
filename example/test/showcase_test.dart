@@ -877,6 +877,14 @@ void main() {
     },
   );
 
+  testWidgets('unknown initial bar falls back to the first bar', (
+    tester,
+  ) async {
+    await _pump(tester, 'unknown');
+    expect(tester.takeException(), isNull);
+    expect(_title(tester), 'Music');
+  });
+
   testWidgets('rapid double tap on Next bar advances two bars', (tester) async {
     await _pump(tester, 'music');
     await tester.tap(find.byTooltip('Next bar'));
@@ -884,6 +892,227 @@ void main() {
     await tester.tap(find.byTooltip('Next bar'));
     await tester.pumpAndSettle();
     expect(_title(tester), 'Shop');
+  });
+
+  testWidgets(
+    'arrows at both ends update immediately and reverse mid-animation',
+    (tester) async {
+      final previous = find.byWidgetPredicate(
+        (w) => w is IconButton && w.tooltip == 'Previous bar',
+      );
+      final next = find.byWidgetPredicate(
+        (w) => w is IconButton && w.tooltip == 'Next bar',
+      );
+
+      await _pump(tester, 'music');
+      expect(tester.widget<IconButton>(previous).onPressed, isNull);
+      await tester.tap(next);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.widget<IconButton>(previous).onPressed, isNotNull);
+      await tester.tap(previous);
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Music');
+      expect(tester.widget<IconButton>(previous).onPressed, isNull);
+
+      await tester.tap(next);
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.tap(previous);
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.tap(next);
+      await tester.pump(const Duration(milliseconds: 10));
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Shop');
+
+      await tester.pumpWidget(const SizedBox());
+      await _pump(tester, 'reading');
+      await tester.tap(next);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.widget<IconButton>(next).onPressed, isNull);
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Travel');
+
+      await tester.tap(previous);
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(tester.widget<IconButton>(next).onPressed, isNotNull);
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Travel');
+      expect(tester.widget<IconButton>(next).onPressed, isNull);
+
+      await tester.tap(previous);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(previous);
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Fitness');
+    },
+  );
+
+  testWidgets(
+    'a finger drag interrupts an arrow animation and resets the next tap',
+    (tester) async {
+      final previous = find.widgetWithIcon(IconButton, Icons.chevron_left);
+      final next = find.widgetWithIcon(IconButton, Icons.chevron_right);
+
+      await _pump(tester, 'music');
+      await tester.tap(next);
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(next);
+      await tester.pump(const Duration(milliseconds: 50));
+
+      await tester.dragFrom(const Offset(195, 400), const Offset(200, 0));
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Music');
+      expect(tester.widget<IconButton>(previous).onPressed, isNull);
+
+      await tester.tap(next);
+      await tester.pumpAndSettle();
+      expect(_title(tester), 'Chat');
+    },
+  );
+
+  testWidgets('going back during an arrow animation leaves cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = _phone * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const ExampleApp());
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .pushNamed('/showcase-music');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Next bar'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Demos'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await _pump(tester, 'music');
+    await tester.tap(find.byTooltip('Next bar'));
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dark mode toggle survives device-frame resize', (tester) async {
+    tester.view.physicalSize = const Size(1200, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const ExampleApp());
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .pushNamed('/showcase-maps');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Dark mode'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Light mode'), findsOneWidget);
+
+    tester.view.physicalSize = _phone;
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Light mode'), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.byType(BottomBar))).brightness,
+      Brightness.dark,
+    );
+
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Fuel'))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.text('Fuel'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('open panel and show code follow app theme changes', (
+    tester,
+  ) async {
+    tester.view.physicalSize = _phone * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final brightness = ValueNotifier(Brightness.light);
+    addTearDown(brightness.dispose);
+    await tester.pumpWidget(
+      ValueListenableBuilder<Brightness>(
+        valueListenable: brightness,
+        builder: (_, b, _) => MaterialApp(
+          theme: ThemeData(brightness: b),
+          home: const ShowcasePage(initial: 'maps'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Search here'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Fuel'))).brightness,
+      Brightness.light,
+    );
+    brightness.value = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.text('Fuel'))).brightness,
+      Brightness.dark,
+    );
+    await tester.tap(find.text('Fuel'));
+    await tester.pumpAndSettle();
+
+    brightness.value = Brightness.light;
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Show code'));
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(SelectableText))).brightness,
+      Brightness.light,
+    );
+    brightness.value = Brightness.dark;
+    await tester.pumpAndSettle();
+    expect(
+      Theme.of(tester.element(find.byType(SelectableText))).brightness,
+      Brightness.dark,
+    );
+  });
+
+  testWidgets('bar state survives swiping away and toggling dark mode', (
+    tester,
+  ) async {
+    await _pump(tester, 'shop');
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.text(r'Add for $48'));
+      await tester.pumpAndSettle();
+    }
+    for (final (dx, title) in const [(-300.0, 'Maps'), (-300.0, 'Social')]) {
+      await tester.flingFrom(const Offset(195, 400), Offset(dx, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(_title(tester), title);
+    }
+    await tester.tap(find.byTooltip('Dark mode'));
+    await tester.pumpAndSettle();
+    for (final (dx, title) in const [(300.0, 'Maps'), (300.0, 'Shop')]) {
+      await tester.flingFrom(const Offset(195, 400), Offset(dx, 0), 1200);
+      await tester.pumpAndSettle();
+      expect(_title(tester), title);
+    }
+    expect(
+      find.descendant(of: find.byType(BottomBarItem), matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      Theme.of(tester.element(find.byType(BottomBar))).brightness,
+      Brightness.dark,
+    );
   });
 
   testWidgets(
