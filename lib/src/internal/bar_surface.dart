@@ -340,7 +340,6 @@ class RenderBarSurface extends RenderShiftedBox {
   double get layoutRaise => _raise;
 
   /// The bar's own height, without the raise of a raised centre action.
-  /// Read by the parent after layout.
   double get barHeight {
     final child = this.child;
     if (child == null) return size.height;

@@ -143,9 +143,17 @@ class RenderBarGroup extends RenderBox
   /// group's height holds still.
   double? _accessoryHeight;
 
-  /// The side pieces' total width at the last layout. The pill is laid out
-  /// against it first, so a stable row lays the pill out once.
+  /// The side pieces' total width at the last layout. [_solveRow] starts from
+  /// it, so a stable row lays the pill out once.
   double _piecesWidth = 0;
+
+  /// How closely the pieces' width has to match the width the pill was sized
+  /// against, in logical pixels. Too small to see.
+  static const _tolerance = 0.001;
+
+  /// Each pass closes most of the remaining gap, so a row that settles needs
+  /// about 10.
+  static const _maxPasses = 20;
 
   RenderBox? get _accessory =>
       _hasAccessory && childCount > 1 ? lastChild : null;
@@ -276,61 +284,83 @@ class RenderBarGroup extends RenderBox
       pill.layout(constraints, parentUsesSize: true);
       return pill.size;
     }
+    final solved = _solveRow(row, constraints, (child, constraints) {
+      child.layout(constraints, parentUsesSize: true);
+      return child.size;
+    });
+    _piecesWidth = solved.piecesWidth;
+    return solved.size;
+  }
+
+  /// Sizes the pill and the side pieces with [layout] until they agree.
+  ///
+  /// The pieces are as tall as the bar and at least as wide as they are tall,
+  /// the pill gets the width they leave, and its height can follow its width.
+  /// The row settles here, in one layout: a height that still moved on the
+  /// next layout would notify the host and draw another frame, without end.
+  ///
+  /// `piecesWidth` is the width the pill was sized against.
+  ({Size size, double pillWidth, double piecesWidth}) _solveRow(
+    List<RenderBox> row,
+    BoxConstraints constraints,
+    Size Function(RenderBox child, BoxConstraints constraints) layout,
+  ) {
+    final pill = row[_pillIndex];
     final pieces = [...row]..removeAt(_pillIndex);
     final width = constraints.hasBoundedWidth
         ? constraints.maxWidth
         : getMaxIntrinsicWidth(constraints.maxHeight);
     final gaps = _spacing * pieces.length;
 
-    void layoutPill() {
-      final pillWidth = math.max(0.0, width - gaps - _piecesWidth);
-      pill.layout(
+    Size layoutPill(double piecesWidth) {
+      final pillWidth = math.max(0.0, width - gaps - piecesWidth);
+      return layout(
+        pill,
         BoxConstraints(
           minWidth: pillWidth,
           maxWidth: pillWidth,
           maxHeight: constraints.maxHeight,
         ),
-        parentUsesSize: true,
       );
     }
 
-    double barHeightOf(RenderBox pill) =>
-        pill is RenderBarSurface ? pill.barHeight : pill.size.height;
-    double layoutPieces(double barHeight) {
-      var piecesWidth = 0.0;
-      for (final piece in pieces) {
-        piece.layout(
-          BoxConstraints(
-            minWidth: barHeight,
-            maxWidth: math.max(barHeight, width),
-            minHeight: barHeight,
-            maxHeight: barHeight,
-          ),
-          parentUsesSize: true,
-        );
-        piecesWidth += piece.size.width;
-      }
-      return piecesWidth;
-    }
-
-    layoutPill();
-    var barHeight = barHeightOf(pill);
-    var piecesWidth = layoutPieces(barHeight);
-    if (piecesWidth != _piecesWidth) {
-      _piecesWidth = piecesWidth;
-      layoutPill();
-      // ponytail: a pill whose height follows its width resizes the pieces
-      // once more; pieces that then change width overflow or leave a gap.
-      if (barHeightOf(pill) != barHeight) {
-        barHeight = barHeightOf(pill);
-        piecesWidth = layoutPieces(barHeight);
-      }
-    }
-
-    return Size(
-      piecesWidth + gaps + pill.size.width,
-      math.max(pill.size.height, barHeight),
+    double layoutPieces(double barHeight) => pieces.fold(
+      0,
+      (sum, piece) =>
+          sum +
+          layout(
+            piece,
+            BoxConstraints(
+              minWidth: barHeight,
+              maxWidth: math.max(barHeight, width),
+              minHeight: barHeight,
+              maxHeight: barHeight,
+            ),
+          ).width,
     );
+
+    var assumed = _piecesWidth;
+    for (var pass = 1; ; pass++) {
+      final pillSize = layoutPill(assumed);
+      final raise = pill is RenderBarSurface ? pill.layoutRaise : 0.0;
+      final barHeight = math.max(0.0, pillSize.height - raise);
+      final piecesWidth = layoutPieces(barHeight);
+      if ((piecesWidth - assumed).abs() <= _tolerance || pass > _maxPasses) {
+        return (
+          size: Size(
+            piecesWidth + gaps + pillSize.width,
+            math.max(pillSize.height, barHeight),
+          ),
+          pillWidth: pillSize.width,
+          piecesWidth: assumed,
+        );
+      }
+      // Sizes that alternate never agree. The wider pieces leave a gap where
+      // the narrower ones would overflow, and give the same row every time.
+      assumed = pass == _maxPasses
+          ? math.max(assumed, piecesWidth)
+          : piecesWidth;
+    }
   }
 
   /// Puts the row's children on its bottom edge, [top] below the group's
@@ -376,47 +406,16 @@ class RenderBarGroup extends RenderBox
 
   /// The row's dry size and the pill's width in it.
   (Size, double) _dryRow(List<RenderBox> children, BoxConstraints constraints) {
-    final pill = children[_pillIndex];
     if (children.length == 1) {
-      final size = pill.getDryLayout(constraints);
+      final size = children.single.getDryLayout(constraints);
       return (size, size.width);
     }
-    final pieces = [...children]..removeAt(_pillIndex);
-    final width = constraints.hasBoundedWidth
-        ? constraints.maxWidth
-        : getMaxIntrinsicWidth(constraints.maxHeight);
-    final gaps = _spacing * pieces.length;
-    BoxConstraints pillConstraints(double piecesWidth) => BoxConstraints(
-      minWidth: math.max(0, width - gaps - piecesWidth),
-      maxWidth: math.max(0, width - gaps - piecesWidth),
-      maxHeight: constraints.maxHeight,
+    final solved = _solveRow(
+      children,
+      constraints,
+      (child, constraints) => child.getDryLayout(constraints),
     );
-    var pillSize = pill.getDryLayout(pillConstraints(0));
-    final barHeight = math.max(
-      0.0,
-      pillSize.height - (pill is RenderBarSurface ? pill.layoutRaise : 0),
-    );
-    var piecesWidth = 0.0;
-    for (final piece in pieces) {
-      piecesWidth += piece
-          .getDryLayout(
-            BoxConstraints(
-              minWidth: barHeight,
-              maxWidth: math.max(barHeight, width),
-              minHeight: barHeight,
-              maxHeight: barHeight,
-            ),
-          )
-          .width;
-    }
-    pillSize = pill.getDryLayout(pillConstraints(piecesWidth));
-    final size = constraints.constrain(
-      Size(
-        piecesWidth + gaps + pillSize.width,
-        math.max(pillSize.height, barHeight),
-      ),
-    );
-    return (size, pillSize.width);
+    return (constraints.constrain(solved.size), solved.pillWidth);
   }
 
   double _intrinsicWidth(double height, {required bool minimum}) {
