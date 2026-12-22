@@ -1,5 +1,11 @@
 ## Unreleased
 
+### Fixes
+
+- `showBottomBarPanel` gives its content the theme around the bar. A bar
+  under its own `Theme`, such as a dark bar in a light app, had a dark panel
+  with the app's dark text on it.
+
 ### Performance
 
 - Stop a bar with side pieces from redrawing after it has settled. When the
@@ -8,10 +14,10 @@
   settles in its first frame.
 
 - Repaint less while the bar moves. The page no longer repaints when the bar
-  hides, shows, minimizes or changes tab, and a bar without a `surface` no
-  longer repaints its content on every frame of a hide and show. With
-  `followScroll` the bar and the back-to-top button no longer rebuild on
-  every frame of the drag. No API change.
+  hides, shows, minimizes or changes tab, and a bar without a `surface` or
+  an indicator no longer repaints its content on every frame of a hide and
+  show. With `followScroll` the bar and the back-to-top button no longer
+  rebuild on every frame of the drag. No API change.
 
 ### Tooling
 
@@ -40,6 +46,16 @@
   and a test keeps the quotes in sync with the code. Open them on the
   playground at `#/recipes`, or one at a time at `#/recipe-<name>`. No
   package changes.
+
+- Add a bar showcase in `example/lib/showcase/`: ten finished bars, for
+  music, chat, shop, maps, social, video, banking, fitness, reading and
+  travel apps, each under 40 lines of bar code. Swipe through them on the
+  playground at `#/showcase`, or open one at `#/showcase-<name>`.
+  "Show code" shows and copies the exact source, and a test keeps it in
+  sync. `EXAMPLES.md` lists what each bar uses.
+
+- The snippets in `EXAMPLES.md` import `package:material_ui/material_ui.dart`,
+  because Flutter 3.50 deprecates `package:flutter/material.dart`.
 
 ## 3.2.0
 
