@@ -14,4 +14,4 @@ still require a real `ScrollPosition`, which a WebView cannot provide.
 ## Common mistakes
 
 - You pass the position and not the change. `delta` is the new position minus the old one.
-- The back-to-top button does not scroll the page in a WebView. It only shows the bar. Set `showIcon: false`, or pass an `icon` that fits.
+- The back-to-top button does not scroll the page in a WebView. It only shows the bar. Set `showIcon: false`, or pass an `icon` with a matching `iconTooltip` and `iconSemanticLabel`.

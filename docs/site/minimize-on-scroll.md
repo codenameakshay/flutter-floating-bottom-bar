@@ -44,7 +44,7 @@ Scrolling can shrink the bar into a small pill, instead of hiding it. iOS 26 cal
   semantics. When the bar minimizes with focus on one of its items, focus
   moves to the pill. When the pill expands by Enter, Space or a mouse
   click, or while it has focus, focus moves to the selected item. A touch
-  moves no focus, so `keepVisibleOnFocus` doesn't stop the next scroll
+  moves no focus, so `keepVisibleOnFocus` does not stop the next scroll
   from minimizing the bar.
 - `BottomBarController` has `minimize()`, `expand()` and a `visibility`
   listenable (`shown`, `minimized`, `hidden`). `isVisible` stays true while

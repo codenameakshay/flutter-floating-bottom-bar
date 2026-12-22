@@ -19,9 +19,9 @@ direction. When it is set, it wins over its physical field:
 - `directionalIconOffset` replaces `iconOffset`. Its `dx` points to the end
   side.
 
-`BottomBarMotion.directionalSlide` does the same for `slideStart` and
-`slideEnd`. Items, the indicator, badges, the centre action and groups already
-mirror, so they need no setup.
+Set `BottomBarMotion.directionalSlide` to `true` so `slideStart` and
+`slideEnd` mirror their `dx` under RTL too. Items, the indicator, badges, the
+centre action and groups already mirror, so they need no setup.
 
 The bar sits on the left in `TextDirection.ltr` and on the right in
 `TextDirection.rtl`. The [docked demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked)

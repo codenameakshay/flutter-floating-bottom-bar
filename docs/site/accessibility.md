@@ -29,7 +29,9 @@ passes Flutter's `androidTapTargetGuideline`, `iOSTapTargetGuideline`,
   between items. A 2 px ring in `colorScheme.primary` shows on the focused
   item, centre action, pill or hidden action when focus comes from a keyboard.
 - **Contrast.** Every preset keeps 4.5:1 for labels and badge text and 3:1 for
-  icons, with every indicator style, in light, dark and high contrast. High
+  icons, with every indicator style, in light, dark and high contrast (on
+  `material3Toolbar(vibrant: ...)` with `BottomBarIndicator.tint()` and visible
+  labels, pass `foregroundColor: colorScheme.onPrimaryContainer`). High
   contrast swaps the glass for an opaque fill.
 - **Hidden bar.** While the bar is hidden, it takes no focus, taps or
   semantics.
@@ -46,8 +48,7 @@ from there. To translate, extend the class and add a
 {{code translate-app}}
 
 A per-widget argument wins over these strings: `BottomBar.iconSemanticLabel`,
-`BottomBar.iconTooltip`, `BottomBarItem.semanticLabel` and
-`BottomBarBadge.semanticLabel`.
+`BottomBar.iconTooltip` and `BottomBarBadge.semanticLabel`.
 
 ## Common mistakes
 

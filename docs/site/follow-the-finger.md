@@ -24,8 +24,7 @@ Set `followScroll` and the bar moves with the list, one pixel for each pixel of 
 - `show()`, `hide()` and the scroll actions win over a scroll in progress. The
   bar then stays where it is until the scroll ends.
 
-The Basic TabBar demo has a "Follow the finger" switch in its app bar
-(`example/lib/demos/basic_tab_bar_demo.dart`).
+The Basic TabBar demo has a "Follow the finger" switch in its app bar.
 
 ## Common mistakes
 

@@ -11,13 +11,14 @@ A `BottomBar` hides when the list scrolls down and shows when it scrolls up, wit
 Set these fields on `BottomBarScrollBehavior`. The [API tables](api.md#bottombarscrollbehavior)
 list every field.
 
-- `deltaThreshold` is how far one scroll step must move before the bar reacts.
-  It is 8 logical pixels by default. Raise it if the bar reacts too soon.
+- `deltaThreshold` is how far a scroll must move in one direction before the
+  bar reacts. It is 8 logical pixels by default. Raise it if the bar reacts too
+  soon.
 - `reverse` hides the bar on a scroll up instead.
 - `showAtStart` shows the bar as soon as the list reaches its start.
 - `showOnScrollEnd` shows the bar when the scroll stops.
-- `keepVisibleOnFocus` keeps the bar while a text field in it has focus. It is
-  on by default.
+- `keepVisibleOnFocus` keeps the bar while a widget in it (such as a text field)
+  has focus. It is on by default.
 
 The default motion is a spring. If the user turns back while the bar moves, the
 spring keeps its speed and turns with them. With reduced motion, the bar jumps
@@ -49,5 +50,5 @@ to its start and shows the bar.
 
 - The bar never hides because the content fits on the screen. A list that cannot scroll sends no scroll events.
 - Two bars share one `BottomBarController`. A controller works with one bar at a time, and a second one throws an error.
-- You call `hide()` to keep the bar hidden. The next scroll up shows it again. Set `hideOnScroll: false` too if only your code moves the bar.
+- You call `hide()` to keep the bar hidden. The next scroll up shows it again. Set `predicate: (_) => false` if you want scroll events to neither hide nor show the bar (note that `scrollToStart()` and `scrollToEnd()` then have no tracked list).
 - A page inside a WebView does not hide the bar. See [WebView](webview.md).

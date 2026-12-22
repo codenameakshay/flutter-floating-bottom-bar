@@ -82,7 +82,7 @@ Reach for this only when the user wants a Motor motion the four Cupertino preset
 
 ```dart
 BottomBarMotion.motor(Motion.smoothSpring())
-BottomBarMotion.motor(Motion.materialSpring())
+BottomBarMotion.motor(const MaterialSpringMotion.standardSpatialDefault())
 BottomBarMotion.motor(Motion.snappySpring())
 ```
 
@@ -141,7 +141,7 @@ BottomBarMotion.curved(
 )
 ```
 
-**The `clamp(0.0, 1.0)` is not optional.** Springs can overshoot — `anim.value` may briefly be `1.05` or `-0.02`. `Opacity` at `1.05` works fine, but a `Transform.scale(scale: -0.02 * ...)` flips your widget. Always clamp values that go into `Opacity`, `scale`, or anything else that breaks at extreme values.
+**The `clamp(0.0, 1.0)` is not optional.** Springs can overshoot — `anim.value` may briefly be `1.05` or `-0.02`. `Opacity` asserts `0.0 <= opacity <= 1.0` in debug mode, and a `Transform.scale(scale: -0.02 * ...)` flips your widget. Always clamp values that go into `Opacity`, `scale`, or anything else that breaks at extreme values.
 
 ## Recipes by app feel
 

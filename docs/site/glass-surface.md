@@ -36,9 +36,9 @@ The fields are below. The defaults shown are the `glass` defaults.
 `fillOpacity` to `1`.
 
 When `surface` is set, it replaces the colour, gradient, image, border and
-shadows of `barDecoration`. The corner radius still comes from
-`layout.borderRadius`. If that is not set, it comes from
-`barDecoration.borderRadius`.
+shadows of `barDecoration`. The corner radius still comes from `layout`
+(`directionalBorderRadius` or `borderRadius`) when a layout is set. Otherwise,
+it comes from `barDecoration.borderRadius`.
 
 `surface` resolves in the same order as the rest of the theme. The order is
 the built-in defaults, then `ThemeExtension`, then `BottomBar(theme:)`.

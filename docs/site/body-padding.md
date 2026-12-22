@@ -8,9 +8,9 @@
 
 `BottomBarScope.barHeight` and `BottomBarBodyPadding` use the bar's measured
 layout footprint, not its animated transform. The reported value includes the
-bar height plus configured `layout.offset` and bottom safe-area when
-`respectSafeArea` is enabled. It stays the same while the bar is hidden, so the
-content does not jump.
+bar height plus vertical `layout.offset` padding (top and bottom) and bottom
+safe-area when `respectSafeArea` is enabled. It stays the same while the bar is
+hidden, so the content does not jump.
 
 ## Let the list scroll under the bar
 

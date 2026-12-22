@@ -15,8 +15,11 @@ controller automatically chooses the correct coordinated boundary controller:
 - `scrollToEnd()` drives the inner controller so the body scrolls to the end
   and the header collapses naturally.
 
-If your body emits unrelated notifications, use
-`BottomBarScrollBehavior.predicate` to filter them.
+In a `NestedScrollView`, outer header scroll notifications arrive at
+`depth == 0` and inner body list notifications arrive at `depth == 1`.
+`notification.depth <= 1` follows both while filtering out deeper nested
+scrollables (for example, a horizontal carousel inside the list). Use
+`notification.depth > 0` if you want only the inner list to move the bar.
 
 ## Common mistakes
 

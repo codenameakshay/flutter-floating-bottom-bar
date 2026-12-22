@@ -30,20 +30,20 @@ surface, or any custom child.
 ![A list with a floating bar that hides on scroll](https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/0c1275b/screenshots/1-issues-dock.gif)
 
 - **[Read the docs](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/)**. One page per feature, with code and common mistakes.
-- **[Try it live](https://codenameakshay.github.io/flutter-floating-bottom-bar/)**. Every demo runs in your browser.
-- **[Build your bar in the browser](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/configurator)**. Pick a preset, change it, and copy the code.
+- **[Try it live](https://codenameakshay.github.io/flutter-floating-bottom-bar/)**. Every demo runs in your browser. Link one demo with `#/<demo>`, for example `#/issues-dock`.
+- **[Build your bar in the browser](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/configurator)**. Pick a preset, change it, copy the code, or share a link to the same bar.
 
 ## Install
 
 Requires Dart `>=3.12.0` and Flutter `>=3.44.0`.
 
 ```bash
-flutter pub add flutter_floating_bottom_bar
+flutter pub add flutter_floating_bottom_bar material_ui
 ```
 
 See the [changelog](./CHANGELOG.md) for what is new in each version.
 
-<a id="basic-usage"></a>
+<a name="basic-usage"></a>
 
 ## A first bar
 
@@ -116,40 +116,41 @@ The six are `glass()`, `material3()`, `material3Flexible()`,
 `material3Toolbar()`, `pill()` and `minimal()`. The
 [presets page](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/presets/) shows how to change one.
 
-<a id="common-recipes"></a>
+<a name="why-this-package"></a>
+<a name="common-recipes"></a>
 
 ## Features
 
 | Feature | What it does | Live |
 | --- | --- | --- |
-| <a id="adaptive-width--stable-body-padding"></a>[Width and body padding](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/body-padding/) | Fills a phone, stops at a maximum width on a tablet, and keeps the last row clear of the bar. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimal-api) |
-| <a id="bottombaritems-and-bottombaritem"></a>[Items](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/items/) | A row of icon and label items with 48x48 targets. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/badged-nav) |
-| <a id="indicators"></a>[Indicators](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/indicators/) | A pill, tint, underline, dot, Material 3 capsule or your own, on a spring. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/indicators) |
-| <a id="item-theme"></a>[Item theme](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/item-theme/) | Colours, sizes, label styles and press scale for every item. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/item-theme) |
-| <a id="badges"></a>[Badges](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/badges/) | A dot, a count that rolls its digits, or a short label. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/badged-nav) |
-| <a id="reselect-and-gestures"></a>[Reselect and gestures](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/reselect-and-gestures/) | Tap again to scroll to the top, long-press, haptics, and drag to select. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/indicators) |
-| <a id="centre-action"></a>[Centre action](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/centre-action/) | A button in the middle of the row: inline, raised or in a notch. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/center-action) |
-| <a id="glass-surface"></a>[Glass](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/glass-surface/) | Frosted glass or a solid fill. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface) |
-| <a id="scroll-edge-surface"></a>[Scroll edge](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/scroll-edge-surface/) | Another look when no content is under the bar. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface) |
-| <a id="groups"></a>[Side buttons](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/groups/) | Buttons beside the bar, like the split tab bar in iOS 26. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/groups) |
+| <a name="adaptive-width--stable-body-padding"></a>[Width and body padding](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/body-padding/) | Fills a phone, stops at a maximum width on a tablet, and keeps the last row clear of the bar. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimal-api) |
+| <a name="bottombaritems-and-bottombaritem"></a>[Items](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/items/) | A row of icon and label items with 48x48 targets. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/badged-nav) |
+| <a name="indicators"></a>[Indicators](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/indicators/) | A pill, tint, underline, dot, Material 3 capsule or your own, on a spring. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/indicators) |
+| <a name="item-theme"></a>[Item theme](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/item-theme/) | Colours, sizes, label styles and press scale for every item. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/item-theme) |
+| <a name="badges"></a>[Badges](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/badges/) | A dot, a count that rolls its digits, or a short label. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/badged-nav) |
+| <a name="reselect-and-gestures"></a>[Reselect and gestures](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/reselect-and-gestures/) | Tap again to scroll to the top, long-press, haptics, and drag to select. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/indicators) |
+| <a name="centre-action"></a>[Centre action](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/centre-action/) | A button in the middle of the row: inline, raised or in a notch. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/center-action) |
+| <a name="glass-surface"></a>[Glass](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/glass-surface/) | Frosted glass or a solid fill. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface) |
+| <a name="scroll-edge-surface"></a>[Scroll edge](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/scroll-edge-surface/) | Another look when no content is under the bar. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface) |
+| <a name="groups"></a>[Side buttons](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/groups/) | Buttons beside the bar, like the split tab bar in iOS 26. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/groups) |
 | <a id="accessory"></a>[Mini player](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/accessory/) | A widget above the bar that moves beside the pill. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/accessory) |
-| <a id="docked"></a>[Docked bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/docked/) | A full-width bar on the bottom edge. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
+| <a name="docked"></a>[Docked bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/docked/) | A full-width bar on the bottom edge. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
 | <a id="minimize-on-scroll"></a>[Minimize on scroll](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/minimize-on-scroll/) | The bar shrinks into a pill, like the tab bar in iOS 26. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimize) |
 | <a id="follow-the-finger"></a>[Follow the finger](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/follow-the-finger/) | The bar moves one pixel for each pixel of scroll, like the toolbar in Safari. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/basic-tab-bar) |
-| <a id="custom-transitions"></a>[Motion](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/custom-transitions/) | Springs, curves and your own transition. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/custom-transition) |
-| <a id="nested-scroll-views"></a>[NestedScrollView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/nested-scroll/) | Collapsing headers, and which scroll events count. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/nested-scroll) |
-| <a id="non-notification-scroll-sources-eg-webview"></a>[WebView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/webview/) | Hide the bar when a WebView scrolls. |  |
+| <a name="custom-transitions"></a>[Motion](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/custom-transitions/) | Springs, curves and your own transition. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/custom-transition) |
+| <a name="nested-scroll-views"></a>[NestedScrollView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/nested-scroll/) | Collapsing headers, and which scroll events count. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/nested-scroll) |
+| <a name="non-notification-scroll-sources-eg-webview"></a>[WebView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/webview/) | Hide the bar when a WebView scrolls. |  |
 | <a id="tabs-and-pages"></a>[Tabs and pages](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/tabs-and-pages/) | Follows the active tab in an `IndexedStack`, `PageView` or `TabBarView`. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/tabs) |
-| <a id="works-with-go_router"></a>[go_router](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/go-router/) | A `StatefulShellRoute` recipe. The package does not depend on go_router. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/go-router-shell) |
-| <a id="adaptive-rail"></a>[Navigation rail](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/adaptive-rail/) | A bar on phones and a rail on tablets, from the same items. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/adaptive-rail) |
-| <a id="morph-between-bars"></a>[Morph between bars](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/morph-between-bars/) | Change the bar for a selection or a message field. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/switcher) |
-| <a id="expand-into-a-panel"></a>[Panel](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/expand-into-a-panel/) | The bar grows into a menu or a sheet. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/panel) |
-| <a id="rtl"></a>[Right to left](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/rtl/) | Alignment, corners and slide follow the reading direction. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
-| <a id="edge-to-edge-and-safe-area"></a>[Edge-to-edge](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/edge-to-edge-and-safe-area/) | Counts the bottom inset once. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
+| <a name="works-with-go_router"></a>[go_router](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/go-router/) | A `StatefulShellRoute` recipe. The package does not depend on go_router. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/go-router-shell) |
+| <a name="adaptive-rail"></a>[Navigation rail](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/adaptive-rail/) | A bar on phones and a rail on tablets, from the same items. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/adaptive-rail) |
+| <a name="morph-between-bars"></a>[Morph between bars](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/morph-between-bars/) | Change the bar for a selection or a message field. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/switcher) |
+| <a name="expand-into-a-panel"></a>[Panel](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/expand-into-a-panel/) | The bar grows into a menu or a sheet. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/panel) |
+| <a name="rtl"></a>[Right to left](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/rtl/) | Alignment, corners and slide follow the reading direction. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
+| <a name="edge-to-edge-and-safe-area"></a>[Edge-to-edge](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/edge-to-edge-and-safe-area/) | Counts the bottom inset once. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
 
 The docs also have seven full-page [recipes](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/recipes/), a
 [showcase](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/showcase/) of ten finished bars, and a
-[golden gallery](https://codenameakshay.github.io/flutter-floating-bottom-bar/gallery/) with an image of every style.
+[golden gallery](https://codenameakshay.github.io/flutter-floating-bottom-bar/gallery/) with an image of every style in light, dark, RTL and large text.
 
 ## Accessibility
 
@@ -162,12 +163,12 @@ The docs also have seven full-page [recipes](https://codenameakshay.github.io/fl
   with a solid fill.
 - With reduced motion, the bar jumps to its final state.
 
-<a id="translate-the-strings"></a>
+<a name="translate-the-strings"></a>
 
 The [accessibility page](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/accessibility/) has the details and shows how to
 translate the strings.
 
-<a id="migration-from-v1x"></a>
+<a name="migration-from-v1x"></a>
 
 ## Migrating from another bar
 
@@ -178,9 +179,10 @@ differences in behaviour:
 [`google_nav_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/google-nav-bar/),
 [`convex_bottom_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/convex-bottom-bar/),
 [`salomon_bottom_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/salomon-bottom-bar/),
-[`persistent_bottom_nav_bar_v2`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/persistent-bottom-nav-bar-v2/),
-[`animated_bottom_navigation_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/)
-and [version 1.x of this package](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v1/).
+[`persistent_bottom_nav_bar_v2`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/persistent-bottom-nav-bar-v2/)
+and [`animated_bottom_navigation_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/).
+For [version 1.x of this package](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v1/),
+there is a parameter mapping table.
 
 ## Claude Code skill
 

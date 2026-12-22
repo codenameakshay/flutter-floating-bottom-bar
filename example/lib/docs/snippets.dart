@@ -379,7 +379,16 @@ class SnippetState extends State<Snippet> {
     // #region preset
     return BottomBar(
       theme: BottomBarThemeData.glass(),
-      body: const BottomBarBodyPadding(child: Feed()),
+      body: Builder(
+        builder: (context) => ValueListenableBuilder<double>(
+          valueListenable: BottomBarScope.of(context).barHeight,
+          builder: (context, barHeight, _) => ListView.builder(
+            padding: EdgeInsets.only(bottom: barHeight),
+            itemCount: 50,
+            itemBuilder: (_, i) => ListTile(title: Text('Item $i')),
+          ),
+        ),
+      ),
       child: BottomBarItems(
         selectedIndex: index,
         onSelected: (i) => setState(() => index = i),
@@ -664,7 +673,16 @@ class SnippetState extends State<Snippet> {
     // #region glass
     return BottomBar(
       theme: const BottomBarThemeData(surface: BottomBarSurface.glass()),
-      body: const BottomBarBodyPadding(child: Feed()),
+      body: Builder(
+        builder: (context) => ValueListenableBuilder<double>(
+          valueListenable: BottomBarScope.of(context).barHeight,
+          builder: (context, barHeight, _) => ListView.builder(
+            padding: EdgeInsets.only(bottom: barHeight),
+            itemCount: 50,
+            itemBuilder: (_, i) => ListTile(title: Text('Item $i')),
+          ),
+        ),
+      ),
       child: BottomBarItems(
         selectedIndex: index,
         onSelected: (i) => setState(() => index = i),
@@ -882,7 +900,7 @@ class SnippetState extends State<Snippet> {
     return BottomBar(
       controller: controller,
       scrollBehavior: BottomBarScrollBehavior(
-        predicate: (notification) => notification.depth == 0,
+        predicate: (notification) => notification.depth <= 1,
         showAtStart: true,
         showOnScrollEnd: true,
       ),

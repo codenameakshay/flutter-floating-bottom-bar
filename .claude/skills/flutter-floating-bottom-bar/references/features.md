@@ -24,13 +24,22 @@ Each sample is copied from a file that CI compiles. `index` is an `int` field in
 
 ## Presets
 
-A finished bar in one line. Start here when the user has no design. Since 3.2.0: `glass()`, `material3()`, `pill()`, `minimal()`. Since 3.3.0: `material3Flexible()` (64 tall, labels move beside the icons from 600 wide) and `material3Toolbar()` (floating capsule, icons only).
+A finished bar in one line. Start here when the user has no design. Presets: `glass()`, `material3()`, `pill()`, `minimal()` (since 3.2.0); `material3Flexible()` (since 3.3.0 — 64 tall, labels move beside the icons from 600 wide) and `material3Toolbar()` (since 3.3.0 — floating capsule, icons only).
 
 <!-- example/lib/docs/snippets.dart#preset -->
 ```dart
 BottomBar(
   theme: BottomBarThemeData.glass(),
-  body: const BottomBarBodyPadding(child: Feed()),
+  body: Builder(
+    builder: (context) => ValueListenableBuilder<double>(
+      valueListenable: BottomBarScope.of(context).barHeight,
+      builder: (context, barHeight, _) => ListView.builder(
+        padding: EdgeInsets.only(bottom: barHeight),
+        itemCount: 50,
+        itemBuilder: (_, i) => ListTile(title: Text('Item $i')),
+      ),
+    ),
+  ),
   child: BottomBarItems(
     selectedIndex: index,
     onSelected: (i) => setState(() => index = i),
@@ -80,7 +89,7 @@ BottomBarItems(
 )
 ```
 
-The foreground colour of a pill, tint or underline wins over `BottomBarItemThemeData.selectedColor`. Set `foregroundColor:` on a pill or tint, `color:` on an underline, or `selectedColor` on the item. [Docs](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/indicators/).
+The foreground colour of a `pill`, `tint`, `container` or `underline` indicator wins over `BottomBarItemThemeData.selectedColor`. Set `foregroundColor:` on `pill`, `tint` or `container`, `color:` on `underline`, or `selectedColor:` on the `BottomBarItem` (`BottomBarItem.selectedColor` also wins for the label). [Docs](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/indicators/).
 
 ## Item theme
 
@@ -104,7 +113,7 @@ MaterialApp(
 
 Fields: `color`, `selectedColor`, `labelBehavior`, `iconSize`, `selectedIconSize`, `labelStyle`, `selectedLabelStyle`, `padding`, `iconLabelGap`, `sideLabelBreakpoint`, `sideLabelPadding`, `inkBorderRadius`, `overlayColor`, `splashFactory`, `pressedScale`, `motion`, `indicator`, `indicatorMotion`, `badge`, `haptics`, `centerAction`.
 
-`sideLabelBreakpoint` (since 3.3.0) is the row width from which labels sit beside the icons. `0` means always. A custom `StatefulWidget` label loses its state when the row crosses it. [Docs](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/item-theme/).
+`sideLabelBreakpoint` and `sideLabelPadding` (since 3.3.0) control side-by-side labels: `sideLabelBreakpoint` is the row width from which labels sit beside the icons (`0` means always), and `sideLabelPadding` overrides `padding` while they do. A custom `StatefulWidget` label loses its state when the row crosses the breakpoint. [Docs](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/item-theme/).
 
 ## Badges
 
@@ -143,7 +152,16 @@ Hide a badge with `show: false` or a count of 0, not with `badge: null`, so that
 ```dart
 BottomBar(
   theme: const BottomBarThemeData(surface: BottomBarSurface.glass()),
-  body: const BottomBarBodyPadding(child: Feed()),
+  body: Builder(
+    builder: (context) => ValueListenableBuilder<double>(
+      valueListenable: BottomBarScope.of(context).barHeight,
+      builder: (context, barHeight, _) => ListView.builder(
+        padding: EdgeInsets.only(bottom: barHeight),
+        itemCount: 50,
+        itemBuilder: (_, i) => ListTile(title: Text('Item $i')),
+      ),
+    ),
+  ),
   child: BottomBarItems(
     selectedIndex: index,
     onSelected: (i) => setState(() => index = i),

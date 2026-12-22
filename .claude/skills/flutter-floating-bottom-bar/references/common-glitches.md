@@ -4,15 +4,15 @@ A debugging guide for the package's known footguns. Read this when the user says
 
 ## The bar ignores the app's colours or theme
 
-**Symptoms:** the bar is lavender or grey in a green app. `ThemeData(extensions: [BottomBarThemeData...])` has no effect.
+**Symptoms:** the bar is lavender or grey in a green app, `showBottomBarPanel` throws for missing `MaterialLocalizations`, or passing `BottomBarThemeData` to `ThemeData(extensions: ...)` / `ColorScheme` to `material3Toolbar(vibrant:)` fails to compile.
 
-**Cause:** the app builds its `MaterialApp` or theme from `package:flutter/material.dart`. Since 3.0.0 the package reads the theme from `package:material_ui/material_ui.dart`. They are different classes with the same names, so the bar finds no theme and uses the default. Nothing fails to compile.
+**Cause:** the app builds its `MaterialApp` or theme from `package:flutter/material.dart`. Since 3.0.0 the package reads the theme from `package:material_ui/material_ui.dart`. They are different classes with the same names: `MaterialApp.theme` and `ColorScheme` from `flutter/material.dart` are silently ignored (the bar falls back to default colours, and `showBottomBarPanel` throws for missing `MaterialLocalizations`), whereas passing `BottomBarThemeData` to `flutter/material.dart`'s `ThemeData(extensions: ...)` or passing `flutter/material.dart`'s `ColorScheme` to `material3Toolbar(vibrant:)` fails to compile.
 
-**Fix:** `flutter pub add material_ui`, then change the import in every file with the app, the theme or the page.
+**Fix:** run `flutter pub add material_ui`, migrate the app's Material imports (`dart fix --apply --code=migrate_design_widgets`), and wrap `MaterialApp.builder` in `MaterialUiCompatibilityBridge` if remaining files or third-party packages still import `package:flutter/material.dart`.
 
 ## The bar hides instead of minimizing
 
-**Cause:** the bar has no pill. `child` is not itself a `BottomBarItems` with a `selectedIndex` (often a `Padding` is around it), or the icon of an item has a `GlobalKey`.
+**Cause:** the bar has no pill. `child` is not itself a `BottomBarItems` with a `selectedIndex` (often a `Padding` is around it), or the icon, `selectedIcon` or `badge` of an item has a `GlobalKey`.
 
 **Fix:** remove the wrapper, or set `BottomBar.compactChild`.
 
@@ -24,9 +24,9 @@ A debugging guide for the package's known footguns. Read this when the user says
 
 ## `selectedColor` has no effect
 
-**Cause:** the foreground colour of a pill, tint or underline indicator wins over `BottomBarItemThemeData.selectedColor`.
+**Cause:** the foreground colour of a `pill`, `tint`, `container` or `underline` indicator wins over `BottomBarItemThemeData.selectedColor`.
 
-**Fix:** set `foregroundColor:` on a pill or tint, `color:` on an underline, or `selectedColor:` on the `BottomBarItem`.
+**Fix:** set `foregroundColor:` on `pill`, `tint` or `container`, `color:` on `underline`, or `selectedColor:` on the `BottomBarItem` (`BottomBarItem.selectedColor` also wins for the label).
 
 ## Bar doesn't hide on scroll
 
@@ -131,7 +131,7 @@ Read `BottomBarScope.of(context)` below the `BottomBar`, so use a `Builder`.
 
 ## Custom transition flickers / inverts / scales weirdly
 
-**Symptoms:** with `BottomBarMotion(...).cupertino(...)` + `transitionBuilder`, the bar briefly inverts, flickers, or scales beyond `1`.
+**Symptoms:** with `BottomBarMotion.cupertino(...)` + `transitionBuilder`, the bar briefly inverts, flickers, or scales beyond `1`.
 
 **Cause:** Cupertino springs overshoot. `anim.value` can briefly be `1.05` or `-0.02`. Unclamped values into `Opacity` (out of `0..1`), `Transform.scale` (negative scale flips the widget), or `SizedBox` (negative sizes throw) cause artifacts.
 
@@ -228,11 +228,11 @@ onVisibilityChanged: (visible) {
 
 ## Spring feels wrong after duration change
 
-**Symptoms:** user sets a long `duration:` on a Cupertino motion expecting a slower bar — gets the same speed.
+**Symptoms:** user sets `duration:` on a Cupertino motion expecting an exact, fixed animation time — the spring finishes earlier or settles longer than the given duration.
 
-**Cause:** for Cupertino springs, `duration` is an *estimate*, not a hard timing. The actual settle time depends on the physics. Big `duration` doesn't slow the spring — it just changes the "estimated" frame budget for the motor.
+**Cause:** in `motor ^1.1.0`, `CupertinoMotion` passes `duration` into `SpringDescription.withDurationAndBounce(duration: duration, bounce: bounce)`. Changing `duration` does lower stiffness and slow the spring, but it is still an approximate perceptual spring duration rather than a fixed curve timing — actual settle time depends on the spring physics and bounce.
 
-**Fix:** if the user wants slower motion deterministically, switch to `BottomBarMotion.curved(duration: ..., curve: ...)`. If they want a "softer" spring, use `BottomBarCupertinoMotion.smooth` (less stiff).
+**Fix:** if the user wants an exact deterministic duration, switch to `BottomBarMotion.curved(duration: ..., curve: ...)`. If they want a softer spring without overshoot, use `BottomBarCupertinoMotion.smooth`.
 
 ## Two bars on screen, only one reacts
 

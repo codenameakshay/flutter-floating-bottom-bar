@@ -1,6 +1,6 @@
 # Migrating from v1.x
 
-The API below is from v2.0 and is the same in 3.x. Go straight to `^3.3.0`. 3.x also needs Flutter 3.44, Dart 3.12, and Material from `package:material_ui/material_ui.dart` in place of `package:flutter/material.dart`.
+The API below is from v2.0 and is the same in 3.x. Go straight to `^3.2.0` (or `^3.3.0` once 3.3.0 is published). 3.x also needs Flutter 3.44, Dart 3.12, and `material_ui` (`flutter pub add material_ui`), importing Material from `package:material_ui/material_ui.dart` in place of `package:flutter/material.dart`.
 
 v2.0 is a major release. **No compatibility shim ships with v2** — every v1 call site needs an explicit migration. This file is the precise mapping.
 
@@ -146,6 +146,6 @@ ValueListenableBuilder<double>(
 Run `flutter analyze` and fix:
 - Stale parameter errors ("The named parameter 'barColor' isn't defined").
 - Type errors on `start:` / `end:` (was `double`, now `Offset`).
-- Imports — the package path is the same. Change `package:flutter/material.dart` to `package:material_ui/material_ui.dart`.
+- Dependencies and imports — run `flutter pub add material_ui` if not already in `pubspec.yaml`. The package import path is the same; change `package:flutter/material.dart` to `package:material_ui/material_ui.dart`.
 
 Run the user's tests if they have any. Visual diff is best done on-device — the v2 default motion is springy where v1 was curved, so the bar will feel different even when no other code changed.

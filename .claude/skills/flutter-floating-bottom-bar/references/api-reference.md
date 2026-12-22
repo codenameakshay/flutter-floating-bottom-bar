@@ -57,7 +57,7 @@ const BottomBar({
 | `icon` | `BackToTopIconBuilder?` | built-in arrow-up | `Widget Function(double width, double height)`. |
 | `showIcon` | `bool` | `true` | Show the back-to-top icon when bar is hidden. |
 | `iconSemanticLabel` | `String?` | `null` | A11y label. |
-| `iconTooltip` | `String?` | `null` | Defaults to `'Scroll to top'`. |
+| `iconTooltip` | `String?` | `null` | Defaults to `'Scroll to top'` or `'Scroll to bottom'` depending on `scrollOpposite` (via `BottomBarLocalizations`). |
 | `onVisibilityChanged` | `ValueChanged<bool>?` | `null` | `true` = now visible. |
 | `onBottomBarShown` | `VoidCallback?` | `null` | Convenience. |
 | `onBottomBarHidden` | `VoidCallback?` | `null` | Convenience. |
@@ -84,7 +84,7 @@ const BottomBarLayout({
   Offset? directionalIconOffset,
 });
 
-// Full width on the bottom edge. No width, maxWidth, offset or alignment.
+// Full width on the bottom edge. No width, maxWidth, offset, alignment, directionalAlignment or groupSpacing.
 const BottomBarLayout.docked({BorderRadius borderRadius = BorderRadius.zero, ...});
 
 // Fills the available host width up to maxWidth (sets width: double.infinity).
@@ -92,12 +92,16 @@ const BottomBarLayout.adaptive({
   required double maxWidth,
   double offset = 10,
   BorderRadius borderRadius = const BorderRadius.all(Radius.circular(28)),
+  BorderRadiusGeometry? directionalBorderRadius,
   Offset iconOffset = Offset.zero,
+  Offset? directionalIconOffset,
   Alignment alignment = Alignment.bottomCenter,
+  AlignmentGeometry? directionalAlignment,
   StackFit fit = StackFit.loose,
   Clip clip = Clip.hardEdge,
   bool respectSafeArea = true,
   bool avoidKeyboard = true,
+  double groupSpacing = 8,
 });
 ```
 
@@ -122,7 +126,7 @@ const BottomBarLayout.adaptive({
 
 ## `BottomBarMotion`
 
-Four constructors. All accept `transition`, `transitionBuilder`, `slideStart`, `slideEnd`.
+Four constructors. All accept `transition`, `transitionBuilder`, `slideStart`, `slideEnd`, `directionalSlide`.
 
 ```dart
 // Default — Cupertino snappy spring + slide.
@@ -138,6 +142,7 @@ const BottomBarMotion.cupertino({
   Widget Function(BuildContext, Animation<double>, Widget)? transitionBuilder,
   Offset slideStart = const Offset(0, 2),
   Offset slideEnd = Offset.zero,
+  bool directionalSlide = false,
 });
 
 // Deterministic curve.
@@ -153,7 +158,7 @@ const BottomBarMotion.motor(Motion motorMotion, { ... });
 
 `BottomBarCupertinoMotion` enum values: `smooth`, `snappy`, `bouncy`, `interactive`.
 
-`BottomBarMotionMode` is internal — derived from which constructor you used (`cupertino`, `curved`, `motor`).
+`BottomBarMotionMode` enum values: `cupertino`, `curved`, `motor` (set by the constructor you use; publicly exported by `flutter_floating_bottom_bar.dart`).
 
 **`extraBounce`** — additional bounce on top of the preset (e.g. `0.04` makes `bouncy` bouncier).
 **`snapToEnd`** — when the spring settles, snap exactly to the target value (avoids tiny perpetual oscillation).
@@ -223,8 +228,8 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   // Presets. Each is a finished bar.
   factory BottomBarThemeData.glass({Color? accent, BottomBarIndicator? indicator});
   factory BottomBarThemeData.material3({Color? backgroundColor, Color? indicatorColor});
-  factory BottomBarThemeData.material3Flexible({Color? backgroundColor, Color? indicatorColor}); // 3.3.0
-  factory BottomBarThemeData.material3Toolbar({ColorScheme? vibrant}); // 3.3.0
+  factory BottomBarThemeData.material3Flexible({Color? backgroundColor, Color? indicatorColor}); // (3.3.0+)
+  factory BottomBarThemeData.material3Toolbar({ColorScheme? vibrant}); // (3.3.0+)
   factory BottomBarThemeData.pill({Color? accent, BottomBarIndicator? indicator});
   factory BottomBarThemeData.minimal({Color? accent, BottomBarIndicator? indicator});
   // copyWith(...), lerp(other, t), merge(other) — other wins on conflict.
@@ -259,6 +264,7 @@ Extends `ChangeNotifier`.
 | `void show()` | Show. Fires `onBottomBarShown`. |
 | `void hide()` | Hide. Fires `onBottomBarHidden`. Bypasses `hideOnScroll: false`. |
 | `void toggle()` | Toggle. |
+| `void reportScroll({required double delta})` | Drives visibility from non-`ScrollNotification` sources such as a WebView (positive hides, negative shows). Does not affect `scrollToStart` or `scrollToEnd`. |
 | `Future<void> scrollToStart()` | Scrolls the newest eligible scrollable to start, then shows the bar. |
 | `Future<void> scrollToEnd()` | Scrolls the newest eligible scrollable to end, then shows the bar. |
 
@@ -335,6 +341,7 @@ const BottomBarItem({
 
 const BottomBarItems({
   required List<Widget> children,
+  MainAxisAlignment spacing = MainAxisAlignment.spaceAround,
   int? selectedIndex,
   ValueChanged<int>? onSelected,
   BottomBarIndicator? indicator,
@@ -398,8 +405,10 @@ const BottomBarIndicator.container({Color? color, Color? foregroundColor, Size s
 const BottomBarIndicator.builder(Widget Function(BuildContext, Rect rect, bool settled) builder);
 const BottomBarIndicator.none();
 
+const BottomBarSurface({double blur = 0, double saturation = 1, Color? tint, double fillOpacity = 1, Gradient? gradient, BoxBorder? border, Color? edgeHighlight, List<BoxShadow>? shadows, Color? fallbackColor});
 const BottomBarSurface.solid({Color? color, Gradient? gradient, BoxBorder? border, List<BoxShadow>? shadows, Color? fallbackColor});
-const BottomBarSurface.glass({double blur = 16, double saturation = 1.6, Color? tint, double fillOpacity = 0.8, Gradient? gradient, BoxBorder? border, Color? edgeHighlight, List<BoxShadow>? shadows, Color? fallbackColor});
+// edgeHighlight (Color(0x59FFFFFF)) and shadows (soft drop shadow) default non-null — pass null to turn either off.
+const BottomBarSurface.glass({double blur = 16, double saturation = 1.6, Color? tint, double fillOpacity = 0.8, Gradient? gradient, BoxBorder? border, Color? edgeHighlight = const Color(0x59FFFFFF), List<BoxShadow>? shadows = const [BoxShadow(color: Color(0x1F000000), blurRadius: 24, offset: Offset(0, 8))], Color? fallbackColor});
 
 const BottomBarSwitcher({required Widget child, Motion? motion, AlignmentGeometry alignment = Alignment.center});
 
@@ -414,7 +423,7 @@ Future<T?> showBottomBarPanel<T>(
 });
 ```
 
-`BottomBarItemThemeData` has the fields listed in [features.md](features.md#item-theme). `BottomBarBadgeThemeData` has `backgroundColor`, `textColor`, `textStyle`, `dotSize`, `height`, `padding`, `offset`, `outlineColor`, `outlineWidth` and `motion`. `BottomBarCenterActionThemeData` has `backgroundColor`, `foregroundColor`, `size`, `shape`, `elevation`, `shadowColor`, `raise` and `notchMargin`.
+`BottomBarItemThemeData` has the fields listed in [features.md](features.md#item-theme), including `sideLabelBreakpoint` (3.3.0+) and `sideLabelPadding` (3.3.0+). `BottomBarBadgeThemeData` has `backgroundColor`, `textColor`, `textStyle`, `dotSize`, `height`, `padding`, `offset`, `outlineColor`, `outlineWidth` and `motion`. `BottomBarCenterActionThemeData` has `backgroundColor`, `foregroundColor`, `size`, `shape`, `elevation`, `shadowColor`, `raise` and `notchMargin`.
 
 ## Re-exports from `package:motor/motor.dart`
 

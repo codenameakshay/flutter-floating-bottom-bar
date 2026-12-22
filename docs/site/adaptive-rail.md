@@ -44,7 +44,8 @@ Some bar features do not apply in rail mode.
 
 The rail keeps clear of the safe area, including a notch in landscape. The
 body drops the start-side inset, because the rail already covers it.
-`BottomBarBodyPadding` reserves only the bottom inset while the rail shows.
+`BottomBarBodyPadding` reserves only the bottom inset while the rail shows,
+plus the `accessory` when there is one.
 
 `BottomBarItems(direction: Axis.vertical)` stacks the items in a column. It
 is the same column the rail uses. The centre action moves to the top. A

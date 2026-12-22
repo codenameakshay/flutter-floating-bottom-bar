@@ -1,4 +1,3 @@
-// The old import is on purpose: the skill must change it to material_ui.
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {

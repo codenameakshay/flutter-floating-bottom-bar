@@ -39,7 +39,7 @@ wide until you change `maxWidth`.
 
 {{golden preset_pill}}
 
-`pill()` is a floating, fully rounded, solid bar with a soft shadow. A sliding pill sits behind the selected item, with a small press scale and a selection haptic. The content under the pill takes black or white for contrast. `accent` fills the pill. `indicator` replaces it.
+`pill()` is a floating, fully rounded, solid bar with a soft shadow. A sliding pill sits behind the selected item, with a small press scale and a selection haptic. `accent` fills the pill (default `primary`). Covered content takes `onPrimary`, or black or white over a custom `accent`. `indicator` replaces it.
 
 ## Minimal
 

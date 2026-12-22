@@ -40,6 +40,6 @@ opacity or scale.
 
 ## Common mistakes
 
-- The bar flickers or throws at the end of a spring. The value goes past 1. Clamp it before you use it as an opacity.
+- The bar flickers or throws at the end of a spring. The value can go below 0 or past 1. Clamp it before you use it as an opacity.
 - The content jumps while the bar hides. Your transition changes the layout size. Use `Opacity` or `Transform` only.
 - You wrap a glass bar in `Opacity`. See [glass](glass-surface.md#common-mistakes).

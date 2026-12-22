@@ -10,8 +10,8 @@ it to `BottomBarItem.badge`.
 {{demo badged-nav}}
 
 - `.dot()` is a small dot with no text.
-- `.count(n)` shows the number. Above `max`, which defaults to 99, it shows
-  "99+". At 0 it hides unless `showZero` is true.
+- `.count(n)` shows the number. Above `max` (default 99), it shows `"$max+"`,
+  such as "99+". At 0 it hides unless `showZero` is true.
 - `.label('New')` shows a short word. It hides when the text is empty.
 
 Badges scale in with a slight overshoot and scale out before they go. A count
@@ -44,8 +44,8 @@ Translate these through `BottomBarLocalizations` (see
 
 {{code badge-semantics}}
 
-Any other widget in `badge` keeps its old placement at the top-end corner. The
-item does not announce it.
+Any other widget in `badge` sits on the icon's top-end corner. The item does
+not announce it.
 
 ## Common mistakes
 

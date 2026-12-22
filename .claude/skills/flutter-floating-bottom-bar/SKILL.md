@@ -11,7 +11,7 @@ You're being invoked because the user wants to **integrate it into their app**, 
 
 ## Three rules that prevent most failures
 
-1. **Import Material from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.** Since 3.0.0 the package reads its theme from `material_ui`. In a file or app that still uses `flutter/material.dart`, the bar silently shows default colours, and `ThemeData(extensions: ...)` does not reach it. Run `flutter pub add material_ui`, then change the import in **every** file that builds the `MaterialApp`, the theme or the page with the bar. The class names are the same.
+1. **Import Material from `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.** Since 3.0.0 the package reads its theme from `material_ui`. In an app that still uses `flutter/material.dart`, `MaterialApp.theme` and its `ColorScheme` are silently ignored (the bar shows default colours, and `showBottomBarPanel` throws for missing `MaterialLocalizations`), while passing `BottomBarThemeData` to `flutter/material.dart`'s `ThemeData(extensions: ...)` or passing `flutter/material.dart`'s `ColorScheme` to `material3Toolbar(vibrant:)` fails to compile. To migrate an app from `package:flutter/material.dart`, run `flutter pub add material_ui`, migrate its Material imports (`dart fix --apply --code=migrate_design_widgets`), and wrap `MaterialApp.builder` in `MaterialUiCompatibilityBridge` if remaining files or third-party packages still import `package:flutter/material.dart`. When editing a single pasted snippet, tell the user their `MaterialApp` must also use `material_ui`.
 2. **`BottomBar` goes in `Scaffold.body`, with the page inside its `body`.** It does not go in `bottomNavigationBar`.
 3. **Wrap the page in `BottomBarBodyPadding`.** It keeps the last row above the bar. Do not guess a padding such as 96. For a glass bar, pad the end of the list with `barHeight` instead, so that content shows behind the glass (see [Surfaces](references/features.md#surfaces)).
 
@@ -36,7 +36,7 @@ Read what's actually in the user's project before touching anything.
 - **The page that hosts the bar** — find the scrollable (`ListView`, `CustomScrollView`, `NestedScrollView`, `TabBarView`, `PageView`+inner scrollables). The new `BottomBar` will wrap this scrollable as its `body`.
 - **Theme signals** — `MaterialApp.theme`, `useMaterial3`, custom `ThemeData`. These drive your preset + theme choice.
 - **The Material import** — `flutter/material.dart` or `material_ui`. See rule 1.
-- **The package version in `pubspec.lock`** — some APIs need 3.1.0, 3.2.0 or 3.3.0. If the version is older, run `flutter pub upgrade flutter_floating_bottom_bar`.
+- **The package version in `pubspec.lock`** — some APIs need 3.1.0, 3.2.0 or 3.3.0. Four APIs are `3.3.0`-only (not in `3.2.0`): `BottomBarThemeData.material3Flexible()`, `BottomBarThemeData.material3Toolbar()`, `BottomBarItemThemeData.sideLabelBreakpoint`, and `BottomBarItemThemeData.sideLabelPadding`. Check `pubspec.lock` and do not emit those four in an app pinned to `3.2.0` unless upgrading to `3.3.0` (run `flutter pub upgrade flutter_floating_bottom_bar` if older).
 
 If the user pasted a snippet rather than pointing at a file, work from the snippet — but mention what you'd want to see (their `pubspec.yaml`, the surrounding scaffold) if it would change the answer.
 
@@ -97,7 +97,7 @@ When the user hasn't expressed a preference, lean toward these defaults — they
 
 | Decision | Default | Why |
 |---|---|---|
-| Look | A preset: `material3()`, `material3Flexible()`, `glass()`, `pill()` | One line sets layout, surface, motion, indicator and item theme so that they fit together. |
+| Look | A preset: `material3()`, `material3Flexible()` (3.3.0+), `glass()`, `pill()` | One line sets layout, surface, motion, indicator and item theme so that they fit together. |
 | Selection | `BottomBarItems(selectedIndex:, onSelected:)` | Draws the indicator and gives screen readers "Tab 2 of 4". |
 | Body | `BottomBarBodyPadding(child: page)` | Reserves the measured height, the offset and the safe area. |
 | Width without a preset | `BottomBarLayout.adaptive(maxWidth: 420)` | Fills a phone and stops on a tablet. The default `BottomBarLayout()` is 300 wide. |

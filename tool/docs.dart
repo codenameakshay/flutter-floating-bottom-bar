@@ -104,7 +104,8 @@ void main(List<String> args) {
       ..writeln('Docs: ${site.problems.length} problems.');
     exit(1);
   }
-  if (args.contains('--check')) {
+  if (args.contains('--check') ||
+      (args.contains('--fix') && !args.contains('--out'))) {
     stdout.writeln('Docs: ${pages.length} pages, all quotes and links match.');
     return;
   }
@@ -118,7 +119,7 @@ void main(List<String> args) {
   File('$out/sitemap.xml').writeAsStringSync(
     '<?xml version="1.0" encoding="UTF-8"?>\n'
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    '${pages.keys.map((s) => '<url><loc>${siteUrl}docs/${_dir(s)}</loc></url>\n').join()}'
+    '${pages.keys.map((s) => '<url><loc>${_attribute.convert('${siteUrl}docs/${_dir(s)}')}</loc></url>\n').join()}'
     '</urlset>\n',
   );
   stdout.writeln('Docs: ${pages.length} pages -> $out/index.html');
@@ -159,7 +160,41 @@ class _Page {
 }
 
 class DocsSite {
-  DocsSite({this.root = '.'});
+  DocsSite({String root = '.'}) : root = _normalizeRoot(root);
+
+  static const _rawRepoMainUrl =
+      'https://raw.githubusercontent.com/codenameakshay/flutter-floating-bottom-bar/main/';
+
+  static final _pageSlugs = {
+    for (final group in _menu.values)
+      for (final (slug, _) in group) slug,
+  };
+
+  static final _openFence = RegExp(r'^\s*(`{3,})[^`]*$');
+  static final _closeFence = RegExp(r'^\s*(`{3,})\s*$');
+
+  static String _normalizeRoot(String root) {
+    final trimmed = root.replaceFirst(RegExp(r'/+$'), '');
+    return trimmed.isEmpty ? (root.startsWith('/') ? '/' : '.') : trimmed;
+  }
+
+  static String _stripFences(String text) {
+    final out = <String>[];
+    var fence = 0;
+    for (final line in const LineSplitter().convert(text)) {
+      if (fence == 0) {
+        if (_openFence.firstMatch(line) case final m?) {
+          fence = m[1]!.length;
+        } else {
+          out.add(line);
+        }
+      } else if (_closeFence.firstMatch(line) case final m?
+          when m[1]!.length >= fence) {
+        fence = 0;
+      }
+    }
+    return out.join('\n');
+  }
 
   final String root;
   final problems = <String>[];
@@ -171,17 +206,43 @@ class DocsSite {
   final _usedRegions = <String>{};
   late final _regions = _readRegions(_snippets);
   late final demoSlugs = _demoSlugs();
+  late final _gallery = (jsonDecode(_read('test/goldens/gallery.json')) as List)
+      .cast<Map<String, dynamic>>();
+  late final _galleryFeatureSlugs = {
+    for (final feature in _gallery)
+      (feature['title'] as String).toLowerCase().replaceAll(
+        RegExp(r'[^a-z0-9]+'),
+        '-',
+      ),
+  };
   late final _goldens = {
-    for (final feature
-        in jsonDecode(_read('test/goldens/gallery.json')) as List)
-      for (final c in feature['cases'] as List)
-        c['id'] as String: c as Map<String, dynamic>,
+    for (final feature in _gallery)
+      for (final c in (feature['cases'] as List).cast<Map<String, dynamic>>())
+        c['id'] as String: c,
   };
 
   String _read(String path) => File('$root/$path').readAsStringSync();
 
   bool _exists(String path) =>
+      path.isNotEmpty &&
       FileSystemEntity.typeSync('$root/$path') != FileSystemEntityType.notFound;
+
+  bool _isFile(String path) =>
+      path.isNotEmpty &&
+      FileSystemEntity.typeSync('$root/$path') == FileSystemEntityType.file;
+
+  bool _isDir(String path) =>
+      path.isNotEmpty &&
+      FileSystemEntity.typeSync('$root/$path') ==
+          FileSystemEntityType.directory;
+
+  Set<String> _fileAnchors(String file) => {
+    for (final m in RegExp(
+      r'^#+ (.+)$|<a (?:id|name)="([^"]+)">',
+      multiLine: true,
+    ).allMatches(_stripFences(_read(file))))
+      m[2] ?? _anchor(m[1]!),
+  };
 
   /// Renders every page, by slug, and fills [problems].
   Map<String, String> build() {
@@ -206,14 +267,26 @@ class DocsSite {
       for (final m in RegExp(
         r'^\{\{include (\S+)#(\S+)\}\}$',
         multiLine: true,
-      ).allMatches(_read(source))) {
+      ).allMatches(_stripFences(_read(source)))) {
         _urls['${m[1]}#${m[2]}'] = slug;
-        for (final line in _section(m[1]!, m[2]!, source).$1) {
-          if (line.startsWith('#')) {
+        for (final line in const LineSplitter().convert(
+          _stripFences(_section(m[1]!, m[2]!, source).$1.join('\n')),
+        )) {
+          if (RegExp(r'^#+ ').hasMatch(line)) {
             final id = _anchor(line.replaceFirst(RegExp('^#+ '), ''));
             _urls['${m[1]}#$id'] = '$slug#$id';
           }
         }
+      }
+    }
+    for (final feature in _gallery) {
+      final readme = feature['readme'];
+      if (readme is! String || !_pageSlugs.contains(readme)) {
+        problems.add('test/goldens/gallery.json: no docs page $readme');
+      }
+      final demo = feature['demo'];
+      if (demo != null && (demo is! String || !demoSlugs.contains(demo))) {
+        problems.add('test/goldens/gallery.json: no playground demo #/$demo');
       }
     }
 
@@ -249,36 +322,44 @@ class DocsSite {
     };
   }
 
-  Iterable<String> get _quotingFiles => [
-    ..._linkedFiles,
-    for (final f in Directory('$root/$_skill').listSync(recursive: true))
-      if (f.path.endsWith('.md')) f.path.substring(root.length + 1),
-  ];
+  Iterable<String> get _quotingFiles {
+    final prefix = root == '/' ? '/' : '$root/';
+    final skillDir = Directory('$root/$_skill');
+    return [
+      ..._linkedFiles,
+      if (skillDir.existsSync())
+        for (final f in skillDir.listSync(recursive: true))
+          if (f.path.endsWith('.md')) f.path.substring(prefix.length),
+    ];
+  }
 
   static final _quote = RegExp(
-    '<!-- ${RegExp.escape(_snippets)}#(\\S+) -->\n```dart\n([\\s\\S]*?)```',
+    '<!-- ${RegExp.escape(_snippets)}#(\\S+) -->\\r?\\n```dart\\r?\\n((?:(?!^```)[^\\n]*\\n)*?)^```\\r?\$',
+    multiLine: true,
   );
 
   /// Writes the current code into every quote outside the pages.
   void fixQuotes() {
+    final regions = _regions;
+    if (problems.isNotEmpty) return;
     for (final path in _quotingFiles) {
-      File('$root/$path').writeAsStringSync(
-        _read(path).replaceAllMapped(
-          _quote,
-          (m) => m[0]!.replaceFirst(
-            m[2]!,
-            '${_region(m[1]!, path)}\n',
-            m[0]!.indexOf('```dart') + 8,
-          ),
-        ),
-      );
+      final original = _read(path);
+      final updated = original.replaceAllMapped(_quote, (m) {
+        final name = m[1]!;
+        final code = regions[name];
+        if (code == null) return m[0]!;
+        return '<!-- $_snippets#$name -->\n```dart\n$code\n```';
+      });
+      if (updated != original) {
+        File('$root/$path').writeAsStringSync(updated);
+      }
     }
   }
 
   /// Checks the headings that links seen so far point to.
   void checkHeadings() {
     for (final link in _links) {
-      if (!_headings[link.slug]!.contains(link.id)) {
+      if (!(_headings[link.slug]?.contains(link.id) ?? false)) {
         problems.add('${link.from}: no heading #${link.id} on ${link.slug}/');
       }
     }
@@ -294,10 +375,7 @@ class DocsSite {
         problems.add('$path: quote of $_snippets#${m[1]} drifted from it');
       }
     }
-    final prose = text.replaceAll(
-      RegExp(r'^```[\s\S]*?^```', multiLine: true),
-      '',
-    );
+    final prose = _stripFences(text);
     for (final m in RegExp(
       r'''\]\(([^)\s]+)\)|(?:href|src)="([^"]+)"''',
     ).allMatches(prose)) {
@@ -310,6 +388,18 @@ class DocsSite {
   /// The href for [target] as written in [source], or a problem.
   String _resolve(String target, String source, _Page? page) {
     final up = page?.root ?? '';
+    final siteNoSlash = siteUrl.substring(0, siteUrl.length - 1);
+    if (target == siteNoSlash || target.startsWith('$siteNoSlash#')) {
+      final rest = target.substring(siteNoSlash.length);
+      if (rest.startsWith('#/')) {
+        final slug = rest.substring(2).split('?').first;
+        if (!demoSlugs.contains(slug)) {
+          problems.add('$source: no playground demo #/$slug');
+        }
+      }
+      problems.add('$source: missing trailing / in $target');
+      return '$up$rest';
+    }
     if (target.startsWith(siteUrl)) {
       final rest = target.substring(siteUrl.length);
       if (rest.startsWith('#/')) {
@@ -319,22 +409,74 @@ class DocsSite {
         }
       } else if (rest.startsWith('docs/')) {
         final [path, ...id] = rest.substring(5).split('#');
+        if (path.isNotEmpty && !path.endsWith('/')) {
+          problems.add('$source: missing trailing / in $target');
+        }
         final slug = path.replaceFirst(RegExp(r'/$'), '');
-        if (!_urls.containsValue(slug)) {
+        if (!_pageSlugs.contains(slug)) {
           problems.add('$source: no docs page $target');
         } else if (id.isNotEmpty) {
           _links.add((from: source, slug: slug, id: id.first));
         }
-      } else if (rest.isNotEmpty && !rest.startsWith('gallery/')) {
+        if (page != null) {
+          final href =
+              '${page.docs}${_dir(slug)}${id.isEmpty ? '' : '#${id.first}'}';
+          return href.isEmpty ? './' : href;
+        }
+      } else if (rest.startsWith('gallery/')) {
+        final sub = rest.substring('gallery/'.length);
+        if (sub.isEmpty) {
+          // Gallery index.
+        } else if (sub.startsWith('#')) {
+          final id = sub.substring(1);
+          if (!_goldens.containsKey(id) && !_galleryFeatureSlugs.contains(id)) {
+            problems.add('$source: no gallery anchor #$id');
+          }
+        } else if (sub.startsWith('images/')) {
+          final file = sub.substring('images/'.length);
+          if (file.isEmpty ||
+              file.contains('/') ||
+              !_isFile('test/goldens/$file')) {
+            problems.add('$source: no gallery image $file');
+          }
+        } else {
+          problems.add('$source: nothing is published at $target');
+        }
+      } else if (rest.isNotEmpty) {
         problems.add('$source: nothing is published at $target');
       }
       return '$up$rest';
     }
+    if (target.startsWith(_rawRepoMainUrl)) {
+      final path = target
+          .substring(_rawRepoMainUrl.length)
+          .split('?')
+          .first
+          .split('#')
+          .first;
+      if (path.isEmpty || !_isFile(path)) {
+        problems.add('$source: no file $path');
+      }
+      return target;
+    }
     final inRepo = RegExp(
-      '^${RegExp.escape(repoUrl)}/(?:blob|tree)/main/([^#]+)',
+      '^${RegExp.escape(repoUrl)}/(blob|tree)/main/([^#]+)(?:#(.*))?\$',
     ).firstMatch(target);
     if (inRepo != null) {
-      if (!_exists(inRepo[1]!)) problems.add('$source: no file ${inRepo[1]}');
+      final kind = inRepo[1]!;
+      final path = inRepo[2]!;
+      final anchor = inRepo[3];
+      if (kind == 'blob') {
+        if (!_isFile(path)) {
+          problems.add('$source: no file $path');
+        } else if (anchor != null &&
+            path.endsWith('.md') &&
+            !_fileAnchors(path).contains(anchor)) {
+          problems.add('$source: dead anchor $target');
+        }
+      } else if (!_exists(path)) {
+        problems.add('$source: no file $path');
+      }
       return target;
     }
     if (target.contains(':')) return target;
@@ -348,7 +490,7 @@ class DocsSite {
         included ??
         _urls[file] ??
         // The API tables link to feature sections the README used to have.
-        (file == 'README.md' && id.isNotEmpty && _urls.containsValue(id.first)
+        (file == 'README.md' && id.isNotEmpty && _pageSlugs.contains(id.first)
             ? id.first
             : null);
     if (page != null && slug != null) {
@@ -362,21 +504,18 @@ class DocsSite {
       final href = '${page.docs}${_dir(to)}${anchor == null ? '' : '#$anchor'}';
       return href.isEmpty ? './' : href;
     }
-    if (!_exists(file)) {
-      problems.add('$source: dead link $target');
-    } else if (id.isNotEmpty && file.endsWith('.md')) {
-      final text = _read(file);
-      final ids = {
-        for (final m in RegExp(
-          r'^#+ (.+)$|<a id="([^"]+)">',
-          multiLine: true,
-        ).allMatches(text))
-          m[2] ?? _anchor(m[1]!),
-      };
-      if (!ids.contains(id.first)) {
+    if (_isFile(file)) {
+      if (id.isNotEmpty &&
+          file.endsWith('.md') &&
+          !_fileAnchors(file).contains(id.first)) {
         problems.add('$source: dead anchor $target');
       }
+      return '$repoUrl/blob/main/$file${id.isEmpty ? '' : '#${id.first}'}';
     }
+    if (id.isEmpty && file.isNotEmpty && !file.endsWith('/') && _isDir(file)) {
+      return '$repoUrl/tree/main/$file';
+    }
+    problems.add('$source: dead link $target');
     return '$repoUrl/blob/main/$file${id.isEmpty ? '' : '#${id.first}'}';
   }
 
@@ -401,16 +540,21 @@ class DocsSite {
   Map<String, String> _readRegions(String path) {
     final regions = <String, String>{};
     for (final m in RegExp(
-      r'^ *// #region (\S+)\n([\s\S]*?)^ *// #endregion',
+      r'^ *// #region (\S+)\r?\n([\s\S]*?)^ *// #endregion',
       multiLine: true,
     ).allMatches(_read(path))) {
-      final lines = m[2]!.trimRight().split('\n');
-      final indent = lines.first.length - lines.first.trimLeft().length;
-      var code = [
+      final lines = const LineSplitter().convert(m[2]!.trimRight());
+      final indents = [
         for (final l in lines)
-          l.length > indent ? l.substring(indent) : l.trim(),
+          if (l.trim().isNotEmpty) l.length - l.trimLeft().length,
+      ];
+      final indent = indents.isEmpty
+          ? 0
+          : indents.reduce((a, b) => a < b ? a : b);
+      var code = [
+        for (final l in lines) l.trim().isEmpty ? '' : l.substring(indent),
       ].join('\n');
-      if (code.startsWith('return ')) {
+      if (code.startsWith('return ') && code.endsWith(';')) {
         code = code.substring(7, code.length - 1);
       }
       if (regions.containsKey(m[1])) problems.add('$path: two regions ${m[1]}');
@@ -429,22 +573,46 @@ class DocsSite {
   /// The lines under the heading `#id` of [file] up to the next heading of
   /// its level, and that level.
   (List<String>, int) _section(String file, String id, String source) {
-    final lines = _read(file).split('\n');
-    final start = lines.indexWhere(
-      (l) =>
-          l.startsWith('#') &&
-          _anchor(l.replaceFirst(RegExp('^#+ '), '')) == id,
-    );
+    if (!_isFile(file)) {
+      problems.add('$source: no file $file');
+      return (const [], 1);
+    }
+    final lines = const LineSplitter().convert(_read(file));
+    var start = -1;
+    var fence = 0;
+    for (var i = 0; i < lines.length; i++) {
+      final line = lines[i];
+      if (fence == 0) {
+        if (_openFence.firstMatch(line) case final m?) {
+          fence = m[1]!.length;
+        } else if (RegExp(r'^#+ ').hasMatch(line) &&
+            _anchor(line.replaceFirst(RegExp('^#+ '), '')) == id) {
+          start = i;
+          break;
+        }
+      } else if (_closeFence.firstMatch(line) case final m?
+          when m[1]!.length >= fence) {
+        fence = 0;
+      }
+    }
     if (start < 0) {
       problems.add('$source: no section $file#$id');
       return (const [], 1);
     }
     final level = lines[start].indexOf(' ');
     final body = <String>[];
-    var fenced = false;
+    fence = 0;
     for (final line in lines.skip(start + 1)) {
-      if (line.startsWith('```')) fenced = !fenced;
-      if (!fenced && RegExp('^#{1,$level} ').hasMatch(line)) break;
+      if (fence == 0) {
+        if (_openFence.firstMatch(line) case final m?) {
+          fence = m[1]!.length;
+        } else if (RegExp('^#{1,$level} ').hasMatch(line)) {
+          break;
+        }
+      } else if (_closeFence.firstMatch(line) case final m?
+          when m[1]!.length >= fence) {
+        fence = 0;
+      }
       body.add(line);
     }
     return (body, level);
@@ -467,8 +635,16 @@ class DocsSite {
       final line = lines[i];
       if (line.trim().isEmpty || RegExp(r'^<!--.*-->$').hasMatch(line)) {
         i++;
-      } else if (line.startsWith('```')) {
-        final end = lines.indexWhere((l) => l.startsWith('```'), i + 1);
+      } else if (RegExp(r'^(`{3,})[^`]*$').firstMatch(line) case final fence?) {
+        final len = fence[1]!.length;
+        final end = lines.indexWhere((l) {
+          final m = _closeFence.firstMatch(l);
+          return m != null && m[1]!.length >= len;
+        }, i + 1);
+        if (end < 0) {
+          problems.add('$source: unclosed code fence');
+          break;
+        }
         html.write(_code(lines.sublist(i + 1, end).join('\n'), page));
         i = end + 1;
       } else if (RegExp(r'^\{\{(\w+) (\S+)\}\}$').firstMatch(line)
@@ -489,7 +665,9 @@ class DocsSite {
         final end = lines.indexWhere((l) => !l.startsWith('|'), i);
         final rows = lines.sublist(i, end < 0 ? lines.length : end);
         i += rows.length;
-        html.write('<div class="table" tabindex="0"><table><thead>');
+        html.write(
+          '<div class="table" tabindex="0" role="region" aria-label="Scrollable table"><table><thead>',
+        );
         for (final (n, row) in rows.indexed) {
           if (n == 1) continue;
           final cells = row
@@ -587,7 +765,8 @@ class DocsSite {
     if (text.length <= 160) return text;
     final end = text.lastIndexOf('. ', 158);
     if (end > 60) return text.substring(0, end + 1);
-    return '${text.substring(0, text.lastIndexOf(' ', 157))}...';
+    final cut = text.lastIndexOf(' ', 157);
+    return '${text.substring(0, cut > 0 ? cut : 157)}...';
   }
 
   String _code(String code, _Page page) {
@@ -596,7 +775,7 @@ class DocsSite {
         code.contains('=> index = i') &&
         !code.contains('int index = 0;');
     if (explain) page.explainedIndex = true;
-    return '<div class="code"><pre tabindex="0"><code>${_text.convert(code)}</code></pre></div>\n'
+    return '<div class="code"><pre tabindex="0" aria-label="Code example"><code>${_text.convert(code)}</code></pre></div>\n'
         '${explain ? '<p class="note"><code>index</code> is an <code>int</code> field in your <code>State</code>. '
                   'See <a href="${page.docs}basic-usage/">a full page with a bar</a>.</p>\n' : ''}';
   }
@@ -607,27 +786,57 @@ class DocsSite {
         return _code(_region(argument, source) ?? '', page);
       case 'demo':
         final href = _resolve('$siteUrl#/$argument', source, page);
-        return '<p><a class="demo" href="$href">Try it live in your browser</a></p>\n';
+        return '<p><a class="demo" href="${_attribute.convert(href)}">Try it live in your browser</a></p>\n';
       case 'include':
-        final [file, id] = argument.split('#');
-        final (lines, level) = _section(file, id, source);
-        return _blocks(lines, file, page, shift: level - 1);
+        final parts = argument.split('#');
+        if (parts.length != 2 || parts[0].isEmpty || parts[1].isEmpty) {
+          problems.add('$source: bad include $argument');
+          return '';
+        }
+        final (lines, level) = _section(parts[0], parts[1], source);
+        return _blocks(lines, parts[0], page, shift: level - 1);
       case 'golden':
         final shots = _goldens[argument]?['shots'] as Map?;
         final light = shots?['light'] ?? shots?[''];
-        if (light == null) {
+        if (light is! String) {
           problems.add('$source: no golden $argument in gallery.json');
           return '';
         }
+        final dark = shots!['dark'] as String?;
+        var missing = false;
+        if (!_isFile('test/goldens/$light')) {
+          problems.add('$source: missing golden test/goldens/$light');
+          missing = true;
+        }
+        if (dark != null && !_isFile('test/goldens/$dark')) {
+          problems.add('$source: missing golden test/goldens/$dark');
+          missing = true;
+        }
+        if (missing) return '';
         final (w, h) = pngSize(File('$root/test/goldens/$light'));
         final images = '${page.root}gallery/images';
         page.image ??= '${siteUrl}gallery/images/$light';
-        final caption = _text.convert(_goldens[argument]!['caption'] as String);
+        final rawCaption = (_goldens[argument]!['caption'] as String)
+            .replaceFirst(
+              RegExp(
+                r' in light(?:, dark and right to left| and dark(?: themes)?)$',
+              ),
+              '',
+            );
+        final alt = _attribute.convert(rawCaption);
+        final caption = _text.convert(rawCaption);
+        final darkSrc = dark == null
+            ? ''
+            : '<source srcset="${_attribute.convert('$images/$dark')}" media="(prefers-color-scheme: dark)">';
+        final lightSrc = _attribute.convert('$images/$light');
+        final galleryHref = _attribute.convert(
+          '${page.root}gallery/#$argument',
+        );
         // The 800 x 600 goldens are a bar at the bottom of an empty page.
         return '<figure><picture${(w, h) == (800, 600) ? ' class="crop"' : ''}>'
-            '${shots!['dark'] == null ? '' : '<source srcset="$images/${shots['dark']}" media="(prefers-color-scheme: dark)">'}'
-            '<img src="$images/$light" width="$w" height="$h" alt="$caption"></picture>'
-            '<figcaption>$caption. <a href="${page.root}gallery/#$argument">See it in the gallery</a></figcaption></figure>\n';
+            '$darkSrc'
+            '<img src="$lightSrc" width="$w" height="$h" alt="$alt"></picture>'
+            '<figcaption>$caption. <a href="$galleryHref">See it in the gallery</a></figcaption></figure>\n';
       default:
         problems.add('$source: unknown directive $name');
         return '';
@@ -636,15 +845,25 @@ class DocsSite {
 
   // Page --------------------------------------------------------------------
 
-  String _pageList(_Page page) => [
-    for (final MapEntry(key: group, value: entries) in _menu.entries) ...[
-      '<h2 id="${_anchor(group)}">$group</h2>\n<ul>',
-      for (final (slug, label) in entries)
-        if (slug.isNotEmpty)
-          '<li><a href="${page.docs}${_dir(slug)}">$label</a>: ${_text.convert(_lead(slug))}</li>',
-      '</ul>\n',
-    ],
-  ].join('\n');
+  String _pageList(_Page page) {
+    final out = <String>[];
+    for (final MapEntry(key: group, value: entries) in _menu.entries) {
+      final id = _anchor(group);
+      if (!page.ids.add(id)) {
+        problems.add('${_source(page.slug)}: two headings #$id');
+      }
+      out.add('<h2 id="$id">${_text.convert(group)}</h2>\n<ul>');
+      for (final (slug, label) in entries) {
+        if (slug.isNotEmpty) {
+          out.add(
+            '<li><a href="${_attribute.convert('${page.docs}${_dir(slug)}')}">${_text.convert(label)}</a>: ${_text.convert(_lead(slug))}</li>',
+          );
+        }
+      }
+      out.add('</ul>\n');
+    }
+    return out.join('\n');
+  }
 
   String _lead(String slug) {
     final lines = _read(_source(slug)).split('\n').skip(1);
@@ -660,15 +879,18 @@ class DocsSite {
       page.slug.isEmpty ? page.title : '${page.title} | $_package',
     );
     final description = _attribute.convert(page.description);
-    final url = '$siteUrl${'docs/'}${_dir(page.slug)}';
+    final url = _attribute.convert('${siteUrl}docs/${_dir(page.slug)}');
+    final ogImage = page.image == null
+        ? ''
+        : '<meta property="og:image" content="${_attribute.convert(page.image!)}">\n';
     final menu = StringBuffer();
     for (final MapEntry(key: group, value: entries) in _menu.entries) {
-      menu.write('<h2>$group</h2><ul>');
+      menu.write('<h2>${_text.convert(group)}</h2><ul>');
       for (final (slug, label) in entries) {
         final href = '${page.docs}${_dir(slug)}';
         menu.write(
-          '<li><a href="${href.isEmpty ? './' : href}"'
-          '${slug == page.slug ? ' aria-current="page"' : ''}>$label</a></li>',
+          '<li><a href="${_attribute.convert(href.isEmpty ? './' : href)}"'
+          '${slug == page.slug ? ' aria-current="page"' : ''}>${_text.convert(label)}</a></li>',
         );
       }
       menu.writeln('</ul>');
@@ -685,7 +907,7 @@ class DocsSite {
 <meta property="og:title" content="$title">
 <meta property="og:description" content="$description">
 <meta property="og:url" content="$url">
-${page.image == null ? '' : '<meta property="og:image" content="${page.image}">\n'}<link rel="icon" type="image/png" href="${page.root}favicon.png">
+$ogImage<link rel="icon" type="image/png" href="${page.root}favicon.png">
 <style>
 $siteTokens$_css</style>
 </head>
@@ -697,24 +919,41 @@ $siteTokens$_css</style>
 </header>
 <div class="columns">
 <main id="main" tabindex="-1">
-$body<p class="edit"><a href="$repoUrl/edit/main/$source">Edit this page</a></p>
-</main>
-<nav id="menu" aria-label="Docs pages">
+$body</main>
+<nav id="menu" tabindex="-1" aria-label="Docs pages">
 $menu<h2>Elsewhere</h2><ul><li><a href="${page.root}#/configurator">Build a bar in the browser</a></li><li><a href="https://pub.dev/packages/$_package">pub.dev</a></li></ul>
 </nav>
 </div>
+<footer>
+<p class="edit"><a href="${_attribute.convert('$repoUrl/edit/main/$source')}">Edit this page</a></p>
+</footer>
 <script>
 // Adds a copy button to each code block. The page works without it.
 if (navigator.clipboard) document.querySelectorAll('.code').forEach((block) => {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = 'Copy';
+  const status = document.createElement('span');
+  status.className = 'sr-only';
+  status.setAttribute('aria-live', 'polite');
+  let timer;
   button.onclick = async () => {
-    await navigator.clipboard.writeText(block.querySelector('code').textContent);
-    button.textContent = 'Copied';
-    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(block.querySelector('code').textContent);
+      button.textContent = 'Copied';
+      status.textContent = 'Copied';
+    } catch (_) {
+      button.textContent = 'Failed';
+      status.textContent = 'Copy failed';
+    }
+    timer = setTimeout(() => {
+      button.textContent = 'Copy';
+      status.textContent = '';
+    }, 2000);
   };
-  block.append(button);
+  block.classList.add('has-copy');
+  block.append(button, status);
 });
 </script>
 </body>
@@ -727,8 +966,9 @@ const _css = '''
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .skip { position: absolute; left: -9999px; }
-.skip:focus { left: 8px; top: 8px; padding: 8px 12px; background: var(--card); z-index: 1; }
+.skip:focus { left: 8px; top: 8px; padding: 8px 12px; background: var(--card); border: 1px solid var(--accent); z-index: 1; }
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
 header a { display: inline-block; padding: 6px 0; }
 .home { font-weight: 600; color: var(--fg); text-decoration: none; }
@@ -745,8 +985,10 @@ main p, main li { overflow-wrap: break-word; }
 code { font: 0.875em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 .code { position: relative; margin: 0 0 14px; }
 pre { margin: 0; padding: 14px; overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.code.has-copy pre { padding-top: 44px; }
 pre code { font-size: 13.5px; line-height: 1.5; overflow-wrap: normal; }
 .code button { position: absolute; top: 6px; right: 6px; min-width: 56px; min-height: 32px; font: inherit; font-size: 13px; color: var(--fg); background: var(--bg); border: 1px solid var(--muted); border-radius: 6px; cursor: pointer; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .note { font-size: 14px; color: var(--muted); }
 .demo { display: inline-block; padding: 9px 16px; border-radius: 999px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; }
 figure { margin: 0 0 14px; max-width: 480px; }
@@ -758,8 +1000,10 @@ figcaption { font-size: 14px; color: var(--muted); padding-top: 6px; }
 .table { overflow-x: auto; margin: 0 0 14px; }
 table { border-collapse: collapse; width: 100%; font-size: 15px; }
 th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); min-width: 7em; }
-.edit { margin-top: 32px; font-size: 14px; }
+footer { max-width: 1080px; margin: 0 auto; padding: 0 16px 32px; font-size: 14px; }
+.edit { margin: 0; }
 #menu { padding: 8px 16px 40px; border-top: 1px solid var(--line); }
+#menu:focus { outline: none; }
 #menu h2 { font-size: 13px; color: var(--muted); margin: 18px 0 2px; }
 #menu ul { list-style: none; margin: 0; padding: 0; }
 #menu a { display: block; padding: 5px 0; font-size: 15px; text-decoration: none; overflow-wrap: anywhere; }
@@ -770,5 +1014,6 @@ th, td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-
   .columns { display: grid; grid-template-columns: 230px minmax(0, 1fr); }
   #menu { grid-column: 1; grid-row: 1; border: 0; }
   main { grid-column: 2; grid-row: 1; }
+  footer { padding-left: 246px; }
 }
 ''';

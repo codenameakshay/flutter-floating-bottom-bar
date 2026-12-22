@@ -44,4 +44,4 @@ message field or your own `Row`.
 - You put `BottomBar` in `Scaffold.bottomNavigationBar`. It goes in `Scaffold.body`, with your page inside it.
 - The list is outside `BottomBar.body`. The bar cannot see it, so it never hides.
 - The last row sits behind the bar. Wrap the body in [`BottomBarBodyPadding`](body-padding.md).
-- The body is a `Positioned` and the bar gets no height. A `Positioned` body needs a `BottomBar` with a bounded height, such as one that fills `Scaffold.body`.
+- The body is a `Positioned` and layout fails with an unbounded-constraints error. A `Positioned` body needs a `BottomBar` with bounded height and width, such as one that fills `Scaffold.body`.

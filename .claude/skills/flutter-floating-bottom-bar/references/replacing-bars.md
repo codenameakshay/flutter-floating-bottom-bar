@@ -2,9 +2,9 @@
 
 Recipes for converting common bottom-bar patterns to `flutter_floating_bottom_bar`. Each recipe shows the **before** (what the user typically has) and the **after** (what to ship).
 
-**Full guides with a property-by-property mapping live in the repo at [the docs site](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/):** `BottomNavigationBar`, `NavigationBar`, `google_nav_bar`, `convex_bottom_bar`, `salomon_bottom_bar`, `persistent_bottom_nav_bar_v2` and `animated_bottom_navigation_bar`. Each guide's after code is a compiled file in `example/lib/migrate/`. Prefer those guides over the short notes below when the user is on one of those bars.
+**Full guides with a property-by-property mapping live at [the docs site](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/):** `BottomNavigationBar`, `NavigationBar`, `google_nav_bar`, `convex_bottom_bar`, `salomon_bottom_bar`, `persistent_bottom_nav_bar_v2` and `animated_bottom_navigation_bar`. Each guide's after code is a compiled file in `example/lib/migrate/`. Prefer those guides over the short notes below when the user is on one of those bars.
 
-**Version check first.** `selectedIndex`/`onSelected`, indicators, badges, the item theme, the centre action and `BottomBarSurface` are since 3.1.0. The four presets, groups, docked, minimize, accessory, switcher, panel and rail are since 3.2.0. `material3Flexible()`, `material3Toolbar()` and `sideLabelBreakpoint` are since 3.3.0. Check the user's resolved version in `pubspec.lock`. On 3.0.1, drive selection with `selected:` + `onTap:` on each `BottomBarItem` instead.
+**Version check first.** `selectedIndex`/`onSelected`, indicators (except `BottomBarIndicator.container`), badges, the item theme (except `labelBehavior`), the centre action and `BottomBarSurface` are since 3.1.0. The four presets (`glass()`, `material3()`, `pill()`, `minimal()`), `BottomBarIndicator.container`, `BottomBarItemThemeData.labelBehavior`, `followScroll`, groups, docked, minimize, accessory, switcher, panel and rail are since 3.2.0. `material3Flexible()`, `material3Toolbar()`, `sideLabelBreakpoint` and `sideLabelPadding` are since 3.3.0. Check the user's resolved version in `pubspec.lock`. On 3.0.1, drive selection with `selected:` + `onTap:` on each `BottomBarItem` instead.
 
 The general transformation is:
 1. Find the `Scaffold` and its `body` + `bottomNavigationBar` (or equivalent).
@@ -258,7 +258,7 @@ Each has a full guide with before/after code and a property table. Follow it:
 | `persistent_bottom_nav_bar_v2` | [persistent-bottom-nav-bar-v2](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/persistent-bottom-nav-bar-v2/) | `IndexedStack` of per-tab `Navigator`s + `PopScope` + `onReselected`. With go_router, use the [`StatefulShellRoute` recipe](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/go-router/). |
 | `animated_bottom_navigation_bar` | [animated-bottom-navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/) | Docked FAB + `GapLocation.center` → `centerAction` with `notched` |
 
-Flag what does not carry over: salomon/GNav put the label beside the icon (ours is under it), convex's bump and `react`/`flip` styles, animated_bottom_navigation_bar's tap bubble and `GapLocation.end`.
+Flag what does not carry over: salomon/GNav put the label beside the icon (ours is under it by default; use `sideLabelBreakpoint: 0` in 3.3.0+ to place labels beside icons), convex's bump and `react`/`flip` styles, animated_bottom_navigation_bar's tap bubble and `GapLocation.end`.
 
 **Always remove the old package's `import` and `pubspec.yaml` entry** when replacing it (`flutter pub remove <package>`). Don't leave dead deps.
 
@@ -289,7 +289,7 @@ DefaultTabController(
    import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
    import 'package:material_ui/material_ui.dart'; // replaces flutter/material.dart
    ```
-2. **Update `pubspec.yaml`** — `flutter pub add flutter_floating_bottom_bar` (3.x needs Flutter `>=3.44.0` and imports Material from `package:material_ui/material_ui.dart`).
+2. **Update `pubspec.yaml`** — `flutter pub add flutter_floating_bottom_bar material_ui` (3.x needs Flutter `>=3.44.0` and imports Material from `package:material_ui/material_ui.dart`).
 3. **Remove old imports** for any third-party bar package being replaced. Also remove its line from `pubspec.yaml`.
 4. **Run `flutter analyze`** in the user's project root. Fix any issues (stale state fields, unused imports).
 5. **Tell the user** what changed in one sentence and call out anything visually different (label under the icon instead of beside it, a lost tap animation, a centre tab that became a button, etc.).

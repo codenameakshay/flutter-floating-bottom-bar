@@ -1,6 +1,5 @@
 // Existing v1.x usage of flutter_floating_bottom_bar.
 // pubspec.yaml currently has: flutter_floating_bottom_bar: ^1.5.0
-// The old import is on purpose: the skill must change it to material_ui.
 import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 

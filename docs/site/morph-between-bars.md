@@ -2,8 +2,8 @@
 
 `BottomBarSwitcher` swaps the bar's content with a morph of the bar itself. It
 suits a contextual dock, such as a nav row that becomes a "3 selected" action
-row, and then a composer. The bar springs to the new size and shape. It does
-not just cross-fade.
+row, and then a composer. The bar springs to the new size and shape as the
+children cross-fade.
 
 {{code switcher}}
 
@@ -34,8 +34,8 @@ not just cross-fade.
 - While the bar is minimized, a switch lands at once with no morph, and the new
   child shows when the bar expands. Set `compactChild` on the bar when its child
   is a switcher, because the default pill only reads a `BottomBarItems` child.
-- `motion` defaults to the bar's `motion`. Pass one to tune the morph on its
-  own.
+- `motion` defaults to the bar's `motion`. Pass a `Motion` (such as
+  `Motion.snappySpring()`) to tune the morph on its own.
 
 The [selection dock recipe](recipes.md#selection-dock) is a full page.
 

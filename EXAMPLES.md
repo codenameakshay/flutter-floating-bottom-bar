@@ -290,10 +290,14 @@ Related runnable demo: `example/lib/demos/go_router_shell_demo.dart`
 
 `StatefulShellRoute.indexedStack` gives each tab its own `Navigator` and
 keeps visited tabs alive in an `IndexedStack`. Put the `navigationShell` in
-`BottomBar.body` and drive `BottomBarItems` from `currentIndex`. The bar
-follows the active branch and shows itself on a branch change; see
+`BottomBar.body` and drive `BottomBarItems` from `currentIndex`. Since 3.2.0,
+the bar follows the active branch and shows itself on a branch change by
+default; see
 [Tabs and pages](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/tabs-and-pages/) for the rule and the
-`visibilityOnTabChange` option. Add
+`visibilityOnTabChange` option. You can omit the `didUpdateWidget` /
+`_bar.show()` call below with the default `BottomBarTabVisibility.show`; it is
+only needed if you want a branch change to show the bar even with
+`BottomBarTabVisibility.restore`. Add
 `go_router` to your app's `pubspec.yaml`. This package does not depend on it.
 
 ```dart
@@ -461,8 +465,13 @@ preview of Home.
 **Scroll and bar state.** Each tab keeps its own scroll position, because
 the `IndexedStack` keeps visited tabs alive. The bar's scroll target skips tabs
 that are offstage, so the hidden action and `scrollToStartOnReselect` scroll
-only the visible tab. `didUpdateWidget` shows the bar when the branch index
-changes, so a tab tap, the back rule and `context.go` all bring the bar back.
+only the visible tab. Since 3.2.0, the bar already shows itself on a branch
+change by default (`BottomBarTabVisibility.show`), so a tab tap, the back rule
+and `context.go` bring the bar back without extra wiring. The
+`didUpdateWidget` / `_bar.show()` call in this recipe can be omitted with the
+default setting, and is only needed if you want a branch change to show the bar
+even with `BottomBarTabVisibility.restore` (remove it if you want `restore` to
+keep each tab's previous visibility).
 
 **Inside another app.** The demo app has its own `MaterialApp` routes, so the
 demo mounts go_router as a nested `Router`. It passes a

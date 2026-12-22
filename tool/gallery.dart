@@ -46,7 +46,7 @@ void main(List<String> args) {
     r'"flutter":\s*"([^"]+)"',
   ).firstMatch(File('.fvmrc').readAsStringSync())!.group(1);
   File('${out.path}/index.html').writeAsStringSync(
-    _page(features, flutter!, (f) => pngSize(File('${goldens.path}/$f'))),
+    galleryPage(features, flutter!, (f) => pngSize(File('${goldens.path}/$f'))),
   );
   stdout.writeln('Gallery: ${listed.length} goldens -> ${out.path}/index.html');
 }
@@ -110,7 +110,7 @@ List<String> _listedFiles(List<Map<String, dynamic>> features) => [
 String _slug(String s) =>
     s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
 
-String _page(
+String galleryPage(
   List<Map<String, dynamic>> features,
   String flutter,
   (int, int) Function(String file) size,
@@ -157,37 +157,44 @@ footer { max-width: 1200px; margin: 40px auto; padding: 0 16px; color: var(--mut
 <body>
 <header>
 <h1>Golden gallery</h1>
-<p>Every golden test of <a href="$repoUrl">flutter_floating_bottom_bar</a>: $total images, rendered by <code>flutter test</code> on Linux x86_64 with Flutter $flutter and the Roboto and Material Icons fonts. CI checks each one for an exact pixel match on every pull request. <a href="../">Open the playground</a> or <a href="../docs/">read the docs</a>.</p>
+<p>Every golden test of <a href="$repoUrl">flutter_floating_bottom_bar</a>: $total images, rendered by <code>flutter test</code> on Linux x86_64 with Flutter ${htmlEscape.convert(flutter)} and the Roboto and Material Icons fonts. CI checks each one for an exact pixel match on every pull request. <a href="../">Open the playground</a> or <a href="../docs/">read the docs</a>.</p>
 <nav>
 ''');
   for (final f in features) {
     html.writeln(
-      '<a href="#${_slug(f['title'])}">${htmlEscape.convert(f['title'])}</a>',
+      '<a href="#${_slug(f['title'] as String)}">${htmlEscape.convert(f['title'] as String)}</a>',
     );
   }
   html.writeln('</nav>\n</header>\n<main>');
   for (final f in features) {
     final title = htmlEscape.convert(f['title'] as String);
+    final readme = htmlEscape.convert(f['readme'] as String);
     html
-      ..writeln('<section id="${_slug(f['title'])}">')
+      ..writeln('<section id="${_slug(f['title'] as String)}">')
       ..writeln('<div class="feature-head"><h2>$title</h2><span class="links">')
-      ..writeln('<a href="../docs/${f['readme']}/">Docs</a>');
+      ..writeln('<a href="../docs/$readme/">Docs</a>');
     if (f['demo'] case final String demo) {
-      html.writeln('<a href="../#/$demo">Playground demo</a>');
+      html.writeln(
+        '<a href="../#/${htmlEscape.convert(demo)}">Playground demo</a>',
+      );
     }
     html.writeln('</span></div>');
     for (final c in (f['cases'] as List).cast<Map<String, dynamic>>()) {
+      final id = htmlEscape.convert(c['id'] as String);
       final caption = htmlEscape.convert(c['caption'] as String);
       html.writeln(
-        '<div class="case" id="${c['id']}"><h3>$caption</h3><div class="shots">',
+        '<div class="case" id="$id"><h3>$caption</h3><div class="shots">',
       );
       for (final MapEntry(key: shot, value: file as String)
           in (c['shots'] as Map).entries) {
         final (w, h) = size(file);
-        final label = shot == '' ? 'default' : shot;
+        final label = htmlEscape.convert(
+          shot == '' ? 'default' : shot as String,
+        );
+        final escapedFile = htmlEscape.convert(file);
         html.writeln(
-          '<figure><img src="images/$file" width="$w" height="$h" loading="lazy" '
-          'alt="$caption, $label"><figcaption><span>$label</span><code>$file</code></figcaption></figure>',
+          '<figure><img src="images/$escapedFile" width="$w" height="$h" loading="lazy" '
+          'alt="$caption, $label"><figcaption><span>$label</span><code>$escapedFile</code></figcaption></figure>',
         );
       }
       html.writeln('</div></div>');
