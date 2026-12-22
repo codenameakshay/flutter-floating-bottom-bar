@@ -36,6 +36,46 @@
         }
       },
       {
+        "id": "preset_material3_flexible",
+        "caption": "Material 3 flexible navigation bar, labels below the icons",
+        "shots": {
+          "light": "preset_material3_flexible_light.png",
+          "dark": "preset_material3_flexible_dark.png",
+          "rtl": "preset_material3_flexible_rtl.png",
+          "text2x": "preset_material3_flexible_text2x.png"
+        }
+      },
+      {
+        "id": "preset_material3_flexible_wide",
+        "caption": "Material 3 flexible navigation bar from 600, labels beside the icons",
+        "shots": {
+          "light": "preset_material3_flexible_wide_light.png",
+          "dark": "preset_material3_flexible_wide_dark.png",
+          "rtl": "preset_material3_flexible_wide_rtl.png",
+          "text2x": "preset_material3_flexible_wide_text2x.png"
+        }
+      },
+      {
+        "id": "preset_material3_toolbar",
+        "caption": "Material 3 floating toolbar in its standard colours",
+        "shots": {
+          "light": "preset_material3_toolbar_light.png",
+          "dark": "preset_material3_toolbar_dark.png",
+          "rtl": "preset_material3_toolbar_rtl.png",
+          "text2x": "preset_material3_toolbar_text2x.png"
+        }
+      },
+      {
+        "id": "preset_material3_toolbar_vibrant",
+        "caption": "Material 3 floating toolbar in its vibrant colours",
+        "shots": {
+          "light": "preset_material3_toolbar_vibrant_light.png",
+          "dark": "preset_material3_toolbar_vibrant_dark.png",
+          "rtl": "preset_material3_toolbar_vibrant_rtl.png",
+          "text2x": "preset_material3_toolbar_vibrant_text2x.png"
+        }
+      },
+      {
         "id": "preset_pill",
         "caption": "Pill preset in light, dark and right to left",
         "shots": {
