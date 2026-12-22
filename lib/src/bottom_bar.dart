@@ -12,6 +12,7 @@ import 'bottom_bar_scope.dart';
 import 'bottom_bar_theme.dart';
 import 'internal/bar_group.dart';
 import 'internal/bar_surface.dart';
+import 'internal/effective_surface.dart';
 import 'internal/item_theme_scope.dart';
 import 'internal/minimize.dart';
 import 'config/bottom_bar_layout.dart';
@@ -1172,10 +1173,17 @@ class _BottomBarState extends State<BottomBar>
   }) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final edgeSurface = _effectiveSurface(theme.scrollEdgeSurface);
-        final surface = _effectiveSurface(
+        final surface = effectiveSurface(
+          context,
           theme.surface ??
-              (edgeSurface == null ? null : _decorationSurface(theme, l)),
+              (theme.scrollEdgeSurface == null
+                  ? null
+                  : _decorationSurface(theme, l)),
+        );
+        final edgeSurface = effectiveSurface(
+          context,
+          theme.scrollEdgeSurface,
+          base: surface,
         );
         final fadesItself =
             surface != null &&
@@ -1340,22 +1348,6 @@ class _BottomBarState extends State<BottomBar>
         );
       },
     );
-  }
-
-  /// [surface] with its colours filled in from the [ColorScheme]. High
-  /// contrast swaps the glass for an opaque fill.
-  BottomBarSurface? _effectiveSurface(BottomBarSurface? surface) {
-    if (surface == null) return null;
-    final fill = Theme.of(context).colorScheme.surfaceContainer;
-    if (MediaQuery.maybeHighContrastOf(context) == true) {
-      final fallback = surface.fallbackColor ?? fill;
-      return BottomBarSurface(
-        tint: fallback.a == 1 ? fallback : fallback.withValues(alpha: 1),
-        border: surface.border,
-        shadows: surface.shadows,
-      );
-    }
-    return surface.copyWith(tint: surface.tint ?? fill);
   }
 
   /// The fill, gradient, border and shadows of the bar decoration as a

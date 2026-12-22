@@ -16,8 +16,10 @@ import 'package:flutter/painting.dart';
 /// one class, so [lerp] blends between them: blur grows from 0 and the fill
 /// opacity moves smoothly.
 ///
-/// When the platform asks for high contrast, the bar paints no blur. It fills
-/// with [fallbackColor] and keeps the outline, [border] and [shadows].
+/// When the platform asks for high contrast, the bar paints no blur and an
+/// opaque fill, and keeps the outline, [border] and [shadows]. A surface that
+/// nothing shows through keeps its own [tint] and [gradient]. Any other one
+/// fills with [fallbackColor].
 @immutable
 class BottomBarSurface {
   /// Creates a surface. Every field defaults to a plain, opaque bar.
@@ -111,8 +113,14 @@ class BottomBarSurface {
   /// fill.
   final List<BoxShadow>? shadows;
 
-  /// Fill used instead of the glass when the platform asks for high contrast.
-  /// Defaults to the opaque `ColorScheme.surfaceContainer`.
+  /// Opaque fill for when the platform asks for high contrast.
+  ///
+  /// Defaults to [tint] and [gradient] when both [tint] and [fillOpacity] are
+  /// opaque, else to the `ColorScheme.surfaceContainer`. Set it when you give
+  /// a glass bar its own [tint] and item colours to match: white icons on
+  /// dark glass need a dark [fallbackColor]. A see-through
+  /// `BottomBarThemeData.scrollEdgeSurface` defaults to the fill the bar has
+  /// away from the edge.
   final Color? fallbackColor;
 
   /// Returns a copy with the given fields replaced.

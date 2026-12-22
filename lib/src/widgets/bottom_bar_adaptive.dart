@@ -8,12 +8,12 @@ import '../config/bottom_bar_layout.dart';
 import '../config/bottom_bar_motion.dart';
 import '../config/bottom_bar_scroll_behavior.dart';
 import '../internal/bar_surface.dart';
+import '../internal/effective_surface.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/scroll_notification_dispatcher.dart';
 import '../internal/size_observer.dart';
 import 'bottom_bar_accessory.dart';
 import 'bottom_bar_items.dart';
-import 'bottom_bar_surface.dart';
 
 /// How a [BottomBarAdaptive] rail sits beside the body.
 enum BottomBarRailStyle {
@@ -207,22 +207,6 @@ class _BottomBarAdaptiveState extends State<BottomBarAdaptive> {
         .merge(widget.theme);
   }
 
-  /// [surface] with its colours filled in, as a [BottomBar] paints it. High
-  /// contrast swaps the glass for an opaque fill.
-  BottomBarSurface? _effectiveSurface(BottomBarSurface? surface) {
-    if (surface == null) return null;
-    final fill = Theme.of(context).colorScheme.surfaceContainer;
-    if (MediaQuery.maybeHighContrastOf(context) == true) {
-      final fallback = surface.fallbackColor ?? fill;
-      return BottomBarSurface(
-        tint: fallback.withValues(alpha: 1),
-        border: surface.border,
-        shadows: surface.shadows,
-      );
-    }
-    return surface.copyWith(tint: surface.tint ?? fill);
-  }
-
   void _scrollBodyToStart() {
     final position = _railScrolls.activeScrollable()?.position;
     if (position == null) return;
@@ -253,7 +237,7 @@ class _BottomBarAdaptiveState extends State<BottomBarAdaptive> {
         : widget.layout != null || theme.layout != null
         ? layout.effectiveBorderRadius
         : theme.barDecoration?.borderRadius ?? BorderRadius.zero;
-    final surface = _effectiveSurface(theme.surface);
+    final surface = effectiveSurface(context, theme.surface);
     final decoration = theme.barDecoration;
     final itemTheme = theme.items;
     final pieceColor =
