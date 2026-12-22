@@ -35,6 +35,10 @@ Do not use layout-changing widgets such as `SizeTransition` or `Align` with a
 
 {{code custom-transition}}
 
+To go back to a built-in transition, use
+`copyWith(clearTransitionBuilder: true)`. Passing `transition` alone keeps the
+builder.
+
 Spring progress can overshoot. Clamp `animation.value` before using it for
 opacity or scale.
 

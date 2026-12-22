@@ -65,7 +65,9 @@ To use one preset for the whole app, add it to `ThemeData.extensions`:
 
 Every preset except `glass()` keeps its surface at the scroll edge. Merging one over `glass()` resets the glass edge surface. If you
 replace a preset's `surface` with `copyWith` and want the same surface at the
-edge, set `scrollEdgeSurface` to that surface too.
+edge, set `scrollEdgeSurface` to that surface too, or pass
+`clearScrollEdgeSurface: true`. `clearSurface: true` removes a preset's surface.
+In `copyWith`, a null argument keeps the current value.
 
 ## Common mistakes
 

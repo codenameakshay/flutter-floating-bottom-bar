@@ -133,14 +133,14 @@ The six are `glass()`, `material3()`, `material3Flexible()`,
 | <a name="glass-surface"></a>[Glass](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/glass-surface/) | Frosted glass or a solid fill. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface) |
 | <a name="scroll-edge-surface"></a>[Scroll edge](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/scroll-edge-surface/) | Another look when no content is under the bar. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/glass-surface) |
 | <a name="groups"></a>[Side buttons](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/groups/) | Buttons beside the bar, like the split tab bar in iOS 26. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/groups) |
-| <a id="accessory"></a>[Mini player](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/accessory/) | A widget above the bar that moves beside the pill. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/accessory) |
+| <a name="accessory"></a>[Mini player](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/accessory/) | A widget above the bar that moves beside the pill. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/accessory) |
 | <a name="docked"></a>[Docked bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/docked/) | A full-width bar on the bottom edge. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/docked) |
-| <a id="minimize-on-scroll"></a>[Minimize on scroll](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/minimize-on-scroll/) | The bar shrinks into a pill, like the tab bar in iOS 26. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimize) |
-| <a id="follow-the-finger"></a>[Follow the finger](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/follow-the-finger/) | The bar moves one pixel for each pixel of scroll, like the toolbar in Safari. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/basic-tab-bar) |
+| <a name="minimize-on-scroll"></a>[Minimize on scroll](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/minimize-on-scroll/) | The bar shrinks into a pill, like the tab bar in iOS 26. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimize) |
+| <a name="follow-the-finger"></a>[Follow the finger](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/follow-the-finger/) | The bar moves one pixel for each pixel of scroll, like the toolbar in Safari. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/basic-tab-bar) |
 | <a name="custom-transitions"></a>[Motion](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/custom-transitions/) | Springs, curves and your own transition. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/custom-transition) |
 | <a name="nested-scroll-views"></a>[NestedScrollView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/nested-scroll/) | Collapsing headers, and which scroll events count. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/nested-scroll) |
 | <a name="non-notification-scroll-sources-eg-webview"></a>[WebView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/webview/) | Hide the bar when a WebView scrolls. |  |
-| <a id="tabs-and-pages"></a>[Tabs and pages](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/tabs-and-pages/) | Follows the active tab in an `IndexedStack`, `PageView` or `TabBarView`. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/tabs) |
+| <a name="tabs-and-pages"></a>[Tabs and pages](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/tabs-and-pages/) | Follows the active tab in an `IndexedStack`, `PageView` or `TabBarView`. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/tabs) |
 | <a name="works-with-go_router"></a>[go_router](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/go-router/) | A `StatefulShellRoute` recipe. The package does not depend on go_router. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/go-router-shell) |
 | <a name="adaptive-rail"></a>[Navigation rail](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/adaptive-rail/) | A bar on phones and a rail on tablets, from the same items. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/adaptive-rail) |
 | <a name="morph-between-bars"></a>[Morph between bars](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/morph-between-bars/) | Change the bar for a selection or a message field. | [Demo](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/switcher) |
@@ -244,11 +244,11 @@ scrollable is eligible, it still shows the bar.
 
 ### `BottomBarLayout`
 
-> **A layout sets the bar's corners.** Its `borderRadius` replaces
-> `barDecoration.borderRadius`, even when you leave it out:
-> `BottomBarLayout(width: 340)` over a decoration with a radius of 8 gives
-> corners of 28. Repeat the radius in the layout to keep it. The decoration's
-> radius counts only when neither the bar nor the theme sets a layout.
+**A layout sets the bar's corners.** Its `borderRadius` replaces
+`barDecoration.borderRadius`, even when you leave it out:
+`BottomBarLayout(width: 340)` over a decoration with a radius of 8 gives
+corners of 28. Repeat the radius in the layout to keep it. The decoration's
+radius counts only when neither the bar nor the theme sets a layout.
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |

@@ -24,7 +24,8 @@ must be collapsed too.
 When `surface` is null, the bar blends from the fill, gradient, border and
 shadows of `barDecoration`, and drops its image.
 
-High contrast paints the opaque fallback in both states.
+In high contrast both states are opaque. A see-through `scrollEdgeSurface`
+without a `fallbackColor` takes the fill of the rest of the bar.
 
 ## Common mistakes
 

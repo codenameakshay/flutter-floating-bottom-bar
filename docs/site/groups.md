@@ -21,12 +21,14 @@ When the row is too narrow, the pieces keep their size. The pill narrows
 first, and its items scroll. If the pieces alone do not fit, the row overflows
 at its end.
 
-Wrap a child in `Center` to keep its own size. `BottomBarItemThemeData.color`
+Wrap a child in `Center(widthFactor: 1)` to keep its own size.
+A `BottomBarItem` is as wide as its content here. `BottomBarItemThemeData.color`
 and `iconSize` apply to icons in the pieces.
 
 ## Common mistakes
 
 - The items get narrow when you add a side button. `maxWidth` counts the side buttons too. Raise it by the height of the bar plus 8 for each one.
+- The bar disappears when you add a side button. A plain `Center` around the button takes the whole row. Use `Center(widthFactor: 1)`.
 - The side button is a wide pill. Its child is wider than the bar is tall. Use an `IconButton`, or give the child a width.
 - The buttons do not show in a docked bar. A [docked bar](docked.md) is one surface and ignores `leading` and `trailing`. Put them in `child`.
 - The side buttons are square. They use the corner radius of the bar. Set a large `borderRadius`, such as 999.

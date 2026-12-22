@@ -30,7 +30,7 @@ The fields are below. The defaults shown are the `glass` defaults.
 | `border` | none | Border drawn along the outline. The notch is included. |
 | `edgeHighlight` | 35 percent white | A 1 pixel line along the inside of the top edge. It fades down the sides. `null` draws none. |
 | `shadows` | One soft drop shadow | Shadows drawn outside the outline. They never show through a translucent fill. `null` draws none. |
-| `fallbackColor` | Opaque `ColorScheme.surfaceContainer` | Fill used in high contrast. |
+| `fallbackColor` | None. See [High contrast](#high-contrast) | Fill used in high contrast. |
 
 `BottomBarSurface.solid()` is an opaque fill. It sets `blur` to `0` and
 `fillOpacity` to `1`.
@@ -50,9 +50,20 @@ surface on one side switches at the halfway point.
 A notched centre action cuts its notch out of the surface. The blur and the
 fill follow the notch.
 
+## High contrast
+
 When the platform asks for high contrast, `MediaQuery.highContrastOf` returns
-`true`. The bar then paints no blur. It fills with `fallbackColor`, and it keeps
-the outline, `border` and `shadows`.
+`true`. The bar then paints no blur and an opaque fill, and keeps the outline,
+`border` and `shadows`. The fill is the first of these that applies:
+
+- `fallbackColor`, when you set one.
+- The surface's own `tint` and `gradient`, when the surface is opaque.
+- `ColorScheme.surfaceContainer`.
+
+So a glass bar with a dark `tint` turns light in a light app. Give it a
+`fallbackColor` in the same dark colour.
+
+## Reduced transparency
 
 Flutter 3.44 has no reduced-transparency flag. So the package cannot read the
 iOS Reduce Transparency setting. An app that wants a solid bar can set

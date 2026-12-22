@@ -233,6 +233,8 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   factory BottomBarThemeData.pill({Color? accent, BottomBarIndicator? indicator});
   factory BottomBarThemeData.minimal({Color? accent, BottomBarIndicator? indicator});
   // copyWith(...), lerp(other, t), merge(other) — other wins on conflict.
+  // In copyWith, null keeps a value. clearSurface and clearScrollEdgeSurface
+  // (3.3.0+) remove one. BottomBarMotion.copyWith has clearTransitionBuilder.
 }
 ```
 
@@ -341,7 +343,7 @@ const BottomBarItem({
 
 const BottomBarItems({
   required List<Widget> children,
-  MainAxisAlignment spacing = MainAxisAlignment.spaceAround,
+  MainAxisAlignment? mainAxisAlignment, // (3.3.0+) spaceAround; `spacing` is its deprecated old name
   int? selectedIndex,
   ValueChanged<int>? onSelected,
   BottomBarIndicator? indicator,

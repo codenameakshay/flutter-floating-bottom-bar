@@ -146,7 +146,7 @@ Hide a badge with `show: false` or a count of 0, not with `badge: null`, so that
 
 ## Surfaces
 
-`BottomBarSurface.glass()` or `BottomBarSurface.solid(color: ...)`. A surface replaces the fill, border and shadows of `barDecoration`.
+`BottomBarSurface.glass()` or `BottomBarSurface.solid(color: ...)`. A surface replaces the fill, border and shadows of `barDecoration`. A glass surface with a dark `tint` also needs a dark `fallbackColor`, or high contrast turns it light.
 
 <!-- example/lib/docs/snippets.dart#glass -->
 ```dart

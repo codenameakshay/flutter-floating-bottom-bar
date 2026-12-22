@@ -42,6 +42,7 @@ The first item uses `semanticLabel` as its name. The second one uses `tooltip`.
 
 ## Common mistakes
 
+- `spacing` is deprecated. It never set a gap in pixels. Its new name is `mainAxisAlignment`. To move items closer together, make the bar narrower with `BottomBarLayout.maxWidth`.
 - You set `selected: true` on an item and nothing changes. `selectedIndex` on the row wins over it.
 - A row with many items scrolls sideways. Each item keeps a 48x48 target, so a narrow bar cannot fit them all. Use fewer items or a wider bar.
 - `Text.rich` labels wrap or overflow instead of ellipsizing. Only a `Text` with a plain string gets an ellipsis automatically.

@@ -107,7 +107,7 @@ void main() {
           reason: '${doc.path} -> $target',
         );
         if (rest.isEmpty || !file.path.endsWith('.md')) continue;
-        final anchors = RegExp(r'^#+ (.+)$|<a id="([^"]+)">', multiLine: true)
+        final anchors = RegExp(r'^#+ (.+)$|<a (?:id|name)="([^"]+)">', multiLine: true)
             .allMatches(file.readAsStringSync())
             .map((m) => m[2] ?? _anchor(m[1]!))
             .toSet();

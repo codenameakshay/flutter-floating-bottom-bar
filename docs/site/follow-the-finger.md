@@ -28,6 +28,7 @@ The Basic TabBar demo has a "Follow the finger" switch in its app bar.
 
 ## Common mistakes
 
+- The bar fades under the finger and does not move. Its transition is a fade, as in the `minimal()` preset. Pass a `motion` with `BottomBarTransition.slide`.
 - Minimizing does not follow the finger. Only hiding does.
 - A bar driven by `reportScroll`, such as over a WebView, still waits for `deltaThreshold`.
 - You wait for `onVisibilityChanged` during the drag. It runs once, when the bar settles.
