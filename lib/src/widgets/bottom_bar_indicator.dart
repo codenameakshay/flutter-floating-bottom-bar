@@ -1140,18 +1140,26 @@ class RenderIndicatorTrack extends RenderBox
   /// Adds up layout offsets, not transforms, so a bar that shrinks into its
   /// pill or morphs to another height does not move the indicator.
   double _floor() {
-    if (!_docked || _usesBuilder || _motion.axis == Axis.vertical) {
+    if (!_docked || _usesBuilder || _motion.axis == Axis.vertical || !hasSize) {
       return double.infinity;
     }
     var floor = size.height;
     RenderBox box = this;
     while (box is! RenderBarSurface) {
       final parent = box.parent;
-      if (parent is! RenderBox) return double.infinity;
+      if (parent is! RenderBox || !parent.hasSize) return double.infinity;
       if (parent is! RenderBottomBarSwitcher) {
         final data = box.parentData;
-        final top = data is BoxParentData ? data.offset.dy : 0.0;
-        floor += parent.size.height - top - box.size.height;
+        if (data is BoxParentData) {
+          floor += parent.size.height - data.offset.dy - box.size.height;
+        } else if (parent.size.height != box.size.height) {
+          if (parent is RenderAbstractViewport) return double.infinity;
+          final transform = Matrix4.identity();
+          parent.applyPaintTransform(box, transform);
+          final offset = MatrixUtils.getAsTranslation(transform);
+          if (offset == null) return double.infinity;
+          floor += parent.size.height - offset.dy - box.size.height;
+        }
       }
       box = parent;
     }

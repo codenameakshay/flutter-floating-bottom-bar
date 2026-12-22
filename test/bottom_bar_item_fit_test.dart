@@ -628,5 +628,160 @@ void main() {
         expect(_localIndicatorRect(tester).top, closeTo(itemRect.bottom, 0.01));
       },
     );
+
+    testWidgets(
+      'underline and dot stay below the item in a vertical scroll view or '
+      'FittedBox inside a docked bar',
+      (tester) async {
+        for (final indicator in toggleIndicators.values) {
+          final controller = ScrollController(initialScrollOffset: 200);
+          addTearDown(controller.dispose);
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: SizedBox(
+              height: 60,
+              child: SingleChildScrollView(
+                controller: controller,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 200),
+                    _row(indicator: indicator),
+                  ],
+                ),
+              ),
+            ),
+          );
+          var track = _indicatorTrack(tester);
+          var item = tester.renderObject<RenderBox>(
+            find.byType(BottomBarItem).first,
+          );
+          var itemRect = MatrixUtils.transformRect(
+            item.getTransformTo(track),
+            Offset.zero & item.size,
+          );
+          expect(
+            _localIndicatorRect(tester).top,
+            closeTo(itemRect.bottom, 0.01),
+          );
+
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: SizedBox(
+              height: 40,
+              child: FittedBox(
+                child: SizedBox(width: 390, child: _row(indicator: indicator)),
+              ),
+            ),
+          );
+          track = _indicatorTrack(tester);
+          item = tester.renderObject<RenderBox>(
+            find.byType(BottomBarItem).first,
+          );
+          itemRect = MatrixUtils.transformRect(
+            item.getTransformTo(track),
+            Offset.zero & item.size,
+          );
+          expect(
+            _localIndicatorRect(tester).top,
+            closeTo(itemRect.bottom, 0.01),
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'underline and dot stay on screen in a scrolling horizontal row inside '
+      'a docked bar',
+      (tester) async {
+        for (final indicator in toggleIndicators.values) {
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: BottomBarItems(
+              selectedIndex: 0,
+              onSelected: (_) {},
+              indicator: indicator,
+              children: [
+                for (var i = 0; i < 12; i++)
+                  BottomBarItem(
+                    icon: const Icon(Icons.circle),
+                    label: Text('Tab $i'),
+                  ),
+              ],
+            ),
+          );
+          expect(
+            _indicatorRect(tester).bottom,
+            lessThanOrEqualTo(_screen.height),
+          );
+        }
+      },
+    );
+
+    testWidgets(
+      'underline and dot stay on screen under a parent that shifts its child '
+      'without BoxParentData',
+      (tester) async {
+        for (final indicator in toggleIndicators.values) {
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: _BottomShiftWithoutBoxParentData(
+              extraTop: 24,
+              child: _row(indicator: indicator),
+            ),
+          );
+          final rect = _indicatorRect(tester);
+          expect(rect.bottom, lessThanOrEqualTo(_screen.height));
+        }
+      },
+    );
   });
+}
+
+/// Shifts its child down by [extraTop] without storing the offset in
+/// [BoxParentData].
+class _BottomShiftWithoutBoxParentData extends SingleChildRenderObjectWidget {
+  const _BottomShiftWithoutBoxParentData({
+    required this.extraTop,
+    required super.child,
+  });
+
+  final double extraTop;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderBottomShiftWithoutBoxParentData(extraTop);
+}
+
+class _RenderBottomShiftWithoutBoxParentData extends RenderBox
+    with RenderObjectWithChildMixin<RenderBox> {
+  _RenderBottomShiftWithoutBoxParentData(this.extraTop);
+
+  final double extraTop;
+
+  @override
+  void setupParentData(RenderObject child) {
+    if (child.parentData is! ParentData) child.parentData = ParentData();
+  }
+
+  @override
+  void performLayout() {
+    child!.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(
+      Size(child!.size.width, child!.size.height + extraTop),
+    );
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    transform.translateByDouble(0, extraTop, 0, 1);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    context.paintChild(child!, offset + Offset(0, extraTop));
+  }
 }
