@@ -91,8 +91,7 @@ BENCH_APP := $(APP_DIR)/build/macos/Build/Products/Profile/floating_bottom_bar.a
 BENCH_OUT := $(APP_DIR)/build/bench
 
 # Xcode 27 rejects the macOS 10.15 target the example asks for, and its lipo
-# rejects the way Flutter 3.44 checks a universal build. `open` puts the window
-# in front, because macOS draws no frames for a covered one.
+# rejects the way Flutter 3.44 checks a universal build.
 .PHONY: bench
 bench: ## Print the bar's frame times from a macOS profile build (2 minutes)
 	cd $(APP_DIR) && FLUTTER_XCODE_MACOSX_DEPLOYMENT_TARGET=12.0 \

@@ -1,6 +1,5 @@
 // Frame build and raster times of the bar in profile mode. Run it with
-// `make bench`; it prints a table and quits. Keep its window visible: macOS
-// draws no frames for a covered one, and the run then waits.
+// `make bench`; it prints a table and quits.
 import 'dart:io';
 import 'dart:ui';
 
@@ -67,8 +66,16 @@ Future<void> main() async {
   }
 }
 
+/// Keeps drawing when another window covers this one. Flutter stops then, and
+/// the run would wait for a frame that never comes.
+class _Binding extends WidgetsFlutterBinding {
+  @override
+  void handleAppLifecycleStateChanged(AppLifecycleState state) =>
+      super.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+}
+
 Future<void> _run() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  _Binding();
   final timings = <FrameTiming>[];
   SchedulerBinding.instance.addTimingsCallback(timings.addAll);
   final results = <String, List<List<FrameTiming>>>{};
