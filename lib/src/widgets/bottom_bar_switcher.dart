@@ -75,7 +75,7 @@ import '../internal/reduce_motion.dart';
 /// An `autofocus` in the new child also takes focus when nothing has it, or
 /// when it is elsewhere in the same bar, such as on the [BottomBar.trailing]
 /// button that opened a text field. It never takes focus from
-/// [BottomBar.body].
+/// [BottomBar.body] or from a route above the bar, such as a dialog.
 ///
 /// ## State
 ///
@@ -156,12 +156,14 @@ class _SwitcherFocusScope extends FocusScopeNode {
       );
 
   /// Leaves focus alone while something outside the bar has it, such as a
-  /// field in the body. A button in the same bar, such as a side piece that
-  /// opens a composer, gives it up.
+  /// field in the body or a dialog over the bar. A focused button in the same
+  /// bar, such as a side piece that opens a composer, gives it up.
   @override
   void autofocus(FocusNode node) {
     final focused = enclosingScope?.focusedChild;
-    if (hasFocus || focused == null || _inSameBar(focused)) {
+    if (hasFocus ||
+        focused == null ||
+        focused.hasFocus && _inSameBar(focused)) {
       super.autofocus(node);
     }
   }

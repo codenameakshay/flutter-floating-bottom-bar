@@ -237,6 +237,52 @@ void main() {
     });
   });
 
+  testWidgets('switcher autofocus leaves a dialog its focus', (tester) async {
+    final button = FocusNode();
+    final field = FocusNode();
+    addTearDown(button.dispose);
+    addTearDown(field.dispose);
+    late StateSetter setState;
+    var writing = false;
+    await tester.pumpWidget(
+      _app(
+        StatefulBuilder(
+          builder: (context, set) {
+            setState = set;
+            return BottomBar(
+              trailing: IconButton(
+                focusNode: button,
+                tooltip: 'Write',
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => Dialog(
+                    child: TextField(focusNode: field, autofocus: true),
+                  ),
+                ),
+                icon: const Icon(Icons.edit),
+              ),
+              body: const SizedBox.expand(),
+              child: BottomBarSwitcher(
+                child: writing
+                    ? const TextField(autofocus: true)
+                    : const SizedBox(height: 56),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+    button.requestFocus();
+    await tester.pump();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(field.hasPrimaryFocus, isTrue);
+
+    setState(() => writing = true);
+    await tester.pumpAndSettle();
+    expect(field.hasPrimaryFocus, isTrue);
+  });
+
   group('minimized pill name', () {
     Future<String> pillLabel(WidgetTester tester, Widget items) async {
       final handle = tester.ensureSemantics();
