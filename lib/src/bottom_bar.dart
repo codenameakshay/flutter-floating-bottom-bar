@@ -158,7 +158,7 @@ class BottomBar extends StatefulWidget {
   ///
   /// The pill is named like its item. For a custom (non-[Text]) label it reads
   /// the [Text] widgets inside, such as those in a [Row]. It cannot see into a
-  /// widget class of your own: give that item a
+  /// [Builder] or a widget class of your own: give that item a
   /// [BottomBarItem.semanticLabel].
   ///
   /// The pill sits at the bar's leading edge (the right edge in RTL),

@@ -47,14 +47,63 @@ String? labelText(Widget? label) => label is Text
           label.textSpan?.toPlainText(includePlaceholders: false)
     : null;
 
+String _spanText(InlineSpan span) {
+  final parts = <String>[];
+  final buffer = StringBuffer();
+  void flush() {
+    if (buffer.isEmpty) return;
+    parts.add(buffer.toString());
+    buffer.clear();
+  }
+
+  void visit(InlineSpan span) {
+    switch (span) {
+      case TextSpan(:final semanticsLabel, :final text, :final children):
+        if (semanticsLabel ?? text case final String value) {
+          buffer.write(value);
+        }
+        children?.forEach(visit);
+      case WidgetSpan(:final child):
+        flush();
+        final text = customLabelText(child);
+        if (text.isNotEmpty) parts.add(text);
+    }
+  }
+
+  visit(span);
+  flush();
+  return parts.join('\n');
+}
+
 /// The text a custom [label] shows, one line for each piece, found without
 /// building it: the full bar has it mounted, and it may hold a [GlobalKey].
 /// Empty for a widget that builds its text itself.
 String customLabelText(Widget? label) => switch (label) {
-  Text() => labelText(label) ?? '',
-  ExcludeSemantics() => '',
-  Semantics(:final properties) when properties.label != null =>
-    properties.label!,
+  Text(:final semanticsLabel, :final data, :final textSpan) =>
+    semanticsLabel ?? data ?? (textSpan == null ? '' : _spanText(textSpan)),
+  RichText(:final text) => _spanText(text),
+  Icon(:final semanticLabel) => semanticLabel ?? '',
+  ExcludeSemantics(excluding: true) => '',
+  Offstage(offstage: true) => '',
+  Opacity(opacity: 0, alwaysIncludeSemantics: false) => '',
+  Semantics(:final properties, :final excludeSemantics, :final child) => [
+    if (properties.label ?? properties.attributedLabel?.string
+        case final String text when text.isNotEmpty)
+      text,
+    if (!excludeSemantics) customLabelText(child),
+  ].where((text) => text.isNotEmpty).join('\n'),
+  Visibility(
+    :final visible,
+    :final maintainState,
+    :final maintainSemantics,
+    :final child,
+    :final replacement,
+  ) =>
+    visible || maintainSemantics
+        ? customLabelText(child)
+        : maintainState
+        ? ''
+        : customLabelText(replacement),
   SingleChildRenderObjectWidget(:final child) => customLabelText(child),
   ProxyWidget(:final child) => customLabelText(child),
   MultiChildRenderObjectWidget(:final children) =>
@@ -110,7 +159,9 @@ class DefaultCompactPill extends StatelessWidget {
               child: item.selectedIcon ?? item.icon,
             ),
             if (itemName(item) == null)
-              Semantics(label: customLabelText(item.label)),
+              if (customLabelText(item.label) case final text
+                  when text.isNotEmpty)
+                Semantics(label: text),
             if (badge is BottomBarBadge)
               Positioned.fill(child: badge)
             else if (badge != null)

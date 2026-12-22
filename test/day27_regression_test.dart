@@ -388,6 +388,99 @@ void main() {
         ),
         'Mail',
       );
+      expect(
+        await pillLabel(
+          tester,
+          _items(
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(label: 'Mail', child: const Text('Inbox')),
+                Semantics(
+                  label: 'Drafts',
+                  excludeSemantics: true,
+                  child: const Text('hidden'),
+                ),
+                Semantics(excludeSemantics: true, child: const Text('secret')),
+                Semantics(label: '', child: const Text('Sent')),
+                const ExcludeSemantics(excluding: false, child: Text('All')),
+                const Offstage(child: Text('off')),
+                const Opacity(opacity: 0, child: Text('gone')),
+              ],
+            ),
+          ),
+        ),
+        'Mail, Inbox, Drafts, Sent, All',
+      );
+    });
+
+    testWidgets('reads RichText, WidgetSpan, Icon and Visibility labels', (
+      tester,
+    ) async {
+      expect(
+        await pillLabel(
+          tester,
+          _items(
+            label: RichText(
+              text: const TextSpan(
+                text: 'Post',
+                children: [WidgetSpan(child: Text('box'))],
+              ),
+            ),
+          ),
+        ),
+        'Post, box',
+      );
+      expect(
+        await pillLabel(
+          tester,
+          _items(
+            label: const Text.rich(
+              TextSpan(children: [WidgetSpan(child: Text('Inbox'))]),
+            ),
+          ),
+        ),
+        'Inbox',
+      );
+      expect(
+        await pillLabel(
+          tester,
+          _items(
+            label: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text.rich(
+                  TextSpan(
+                    text: 'Post',
+                    children: [WidgetSpan(child: Text('box'))],
+                  ),
+                ),
+                Icon(Icons.star, semanticLabel: 'Star'),
+                Visibility(child: Text('Shown')),
+                Visibility(
+                  visible: false,
+                  replacement: Text('Alt'),
+                  child: Text('Hidden'),
+                ),
+                Visibility(
+                  visible: false,
+                  maintainState: true,
+                  child: Text('Off'),
+                ),
+                Visibility(
+                  visible: false,
+                  maintainState: true,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  maintainSemantics: true,
+                  child: Text('Kept'),
+                ),
+              ],
+            ),
+          ),
+        ),
+        'Post, box, Star, Shown, Alt, Kept',
+      );
     });
   });
 
