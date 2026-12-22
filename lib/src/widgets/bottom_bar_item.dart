@@ -46,6 +46,8 @@ const _sideLabelGap = 4.0;
 /// indicator that reveals the selected look (pill, tint, underline) drives
 /// the colour and icon instead.
 class BottomBarItem extends StatelessWidget {
+  /// Creates an item. Give it a [label], a [tooltip] or a [semanticLabel] so
+  /// screen readers can name it.
   const BottomBarItem({
     super.key,
     required this.icon,
@@ -100,7 +102,8 @@ class BottomBarItem extends StatelessWidget {
   /// [BottomBarItems.selectedIndex], which decides selection instead.
   final bool selected;
 
-  /// Called when the item is tapped.
+  /// Called when the item is tapped. Null, with no row selection and no
+  /// long-press, disables it for screen readers.
   ///
   /// Inside a [BottomBarItems] with a [BottomBarItems.selectedIndex], this
   /// runs first and [BottomBarItems.onSelected] runs after it.

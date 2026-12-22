@@ -8,6 +8,8 @@ import 'bottom_bar_controller.dart';
 /// Use to read the live rendered bar footprint (for adding bottom padding to
 /// scrollable content) and the current visibility state.
 class BottomBarScope extends InheritedWidget {
+  /// Creates a scope. [BottomBar] does this for its body. Create one yourself
+  /// only to test a widget that reads it.
   const BottomBarScope({
     super.key,
     required super.child,

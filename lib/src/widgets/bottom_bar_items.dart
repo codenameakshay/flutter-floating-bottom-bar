@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -762,6 +763,7 @@ class BottomBarItemSelectionScope extends InheritedWidget {
 
 /// Tells a [BottomBarItem] whether its row puts labels beside the icons.
 /// Hidden from the package's public API.
+@internal
 class SideLabelScope extends InheritedWidget {
   const SideLabelScope({
     super.key,

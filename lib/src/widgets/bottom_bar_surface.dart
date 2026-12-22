@@ -84,33 +84,37 @@ class BottomBarSurface {
          fallbackColor: fallbackColor,
        );
 
-  /// Gaussian blur sigma for the content behind the bar. `0` reads no
-  /// backdrop at all.
+  /// Gaussian blur sigma for the content behind the bar. Defaults to `0`,
+  /// which reads no backdrop at all, and to 16 for [BottomBarSurface.glass].
   final double blur;
 
   /// Saturation of the blurred backdrop. `1` leaves it unchanged, above `1`
-  /// makes colours richer. Ignored when [blur] is `0`.
+  /// makes colours richer. Ignored when [blur] is `0`. Defaults to 1, and 1.6
+  /// for [BottomBarSurface.glass].
   final double saturation;
 
   /// Fill colour, drawn at [fillOpacity]. Defaults to the
   /// `ColorScheme.surfaceContainer`.
   final Color? tint;
 
-  /// Opacity of the fill: [tint] and [gradient]. `1` is opaque.
+  /// Opacity of the fill: [tint] and [gradient]. `1`, the default, is opaque.
+  /// [BottomBarSurface.glass] defaults to 0.8.
   final double fillOpacity;
 
-  /// Gradient drawn over [tint], at [fillOpacity].
+  /// Gradient drawn over [tint], at [fillOpacity]. Defaults to none.
   final Gradient? gradient;
 
-  /// Border drawn along the outline, notch included.
+  /// Border drawn along the outline, notch included. Defaults to none.
   final BoxBorder? border;
 
   /// Colour of a 1px line along the inside of the top edge. It fades out
-  /// down the sides. Null draws none.
+  /// down the sides. Null, the default, draws none. [BottomBarSurface.glass]
+  /// has a white one.
   final Color? edgeHighlight;
 
   /// Shadows cast outside the outline. They never show through a translucent
-  /// fill.
+  /// fill. Defaults to none, and to one soft shadow for
+  /// [BottomBarSurface.glass].
   final List<BoxShadow>? shadows;
 
   /// Opaque fill for when the platform asks for high contrast.

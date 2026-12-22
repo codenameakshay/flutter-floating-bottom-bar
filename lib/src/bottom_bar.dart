@@ -99,6 +99,18 @@ class BottomBar extends StatefulWidget {
 
   /// The widget shown as the floating bar — typically a [TabBar],
   /// [BottomBarItems], or a custom [Row].
+  ///
+  /// The bar paints its surface behind [child] and does not clip [child] to
+  /// its rounded corners, so badges and raised actions can stick out. Wrap a
+  /// child that paints to its edges, such as an image or a progress line, in a
+  /// [ClipRRect] with the bar's radius.
+  ///
+  /// [child] reads the ambient [Theme]. For a dark bar in a light app, wrap
+  /// the whole [BottomBar] in `Theme(data: ThemeData.dark(), ...)` and its
+  /// [body] in the app's theme, or wrap only [child] and give the bar a dark
+  /// [BottomBarThemeData.surface]. For a [BottomBarItems] row it is enough to
+  /// set [BottomBarItemThemeData.color] and
+  /// [BottomBarItemThemeData.selectedColor].
   final Widget child;
 
   /// The content placed beneath (and behind) the bar.
@@ -118,14 +130,19 @@ class BottomBar extends StatefulWidget {
   /// [BottomBarLayout.groupSpacing]. A piece never shrinks: in a row too
   /// narrow for it, the bar narrows first, and [BottomBarItems] scroll.
   ///
-  /// [child] fills the piece's height and is at least as wide, so an
+  /// The widget fills the piece's height and is at least as wide, so an
   /// [IconButton] becomes a round button the size of the piece. Icons take
   /// [BottomBarItemThemeData.color] and [BottomBarItemThemeData.iconSize].
-  /// Wrap [child] in a [Center] to keep its own size.
+  /// Wrap the widget in `Center(widthFactor: 1)` to keep its own size. A
+  /// plain [Center] takes the whole row and leaves the bar no width.
+  ///
+  /// A [BottomBarItem] is as wide as its content here. Null, the default,
+  /// shows no piece. A [BottomBarLayout.docked] bar ignores it.
   final Widget? leading;
 
   /// A detached piece after the bar, in reading order, like the search
-  /// button beside an iOS 26 tab bar. Laid out and painted like [leading].
+  /// button beside an iOS 26 tab bar. Laid out and painted like [leading],
+  /// and null by default.
   final Widget? trailing;
 
   /// What the bar shows when it minimizes into a compact pill, like a
@@ -142,7 +159,8 @@ class BottomBar extends StatefulWidget {
   /// The pill sits at the bar's leading edge (the right edge in RTL),
   /// vertically centred and inset from that edge as far as from the bar's
   /// top, whatever [BottomBarLayout.alignment] says. [compactChild] takes its
-  /// own size, up to the bar's. A [leading] piece keeps its place, and the
+  /// own size, up to the bar's, and a [BottomBarItem] takes its content's
+  /// width. A [leading] piece keeps its place, and the
   /// pill sits [BottomBarLayout.groupSpacing] after it. Tapping the pill
   /// anywhere [compactChild] does not handle itself expands the bar. To a
   /// screen reader the pill is one collapsed button with an "Expand" hint,
@@ -178,6 +196,7 @@ class BottomBar extends StatefulWidget {
   /// outline.
   ///
   /// Tapping the accessory runs its own controls. It never expands the bar.
+  /// Null, the default, shows none.
   ///
   /// In a [BottomBarLayout.docked] bar the accessory floats above it, inset
   /// [BottomBarLayout.groupSpacing] from each side, plus the side safe-area
@@ -196,6 +215,11 @@ class BottomBar extends StatefulWidget {
   ///
   /// Falls back to [BottomBarThemeData.layout], then to [BottomBarLayout]
   /// defaults when null.
+  ///
+  /// **A layout also sets the bar's corners.** Its
+  /// [BottomBarLayout.borderRadius], 28 when you leave it out, replaces the
+  /// radius of [BottomBarThemeData.barDecoration], even in a layout you pass
+  /// only for its width. See [BottomBarLayout.borderRadius].
   final BottomBarLayout? layout;
 
   /// Show/hide animation configuration.
@@ -210,7 +234,8 @@ class BottomBar extends StatefulWidget {
   /// [BottomBarScrollBehavior] defaults when null.
   final BottomBarScrollBehavior? scrollBehavior;
 
-  /// Per-instance decoration overrides.
+  /// Per-instance theme overrides, such as a preset like
+  /// [BottomBarThemeData.glass]. Null, the default, uses the app's theme.
   ///
   /// Applied after [ThemeExtension] defaults but before per-widget config
   /// arguments ([layout], [motion], [scrollBehavior]).
@@ -246,12 +271,17 @@ class BottomBar extends StatefulWidget {
   /// Called every time bar visibility changes.
   ///
   /// The argument is `true` when the bar becomes visible, `false` when hidden.
+  /// A minimized bar counts as visible. Runs before [onBottomBarShown] and
+  /// [onBottomBarHidden]. To tell minimized from shown, listen to
+  /// [BottomBarController.visibility].
   final ValueChanged<bool>? onVisibilityChanged;
 
-  /// Called when the bar transitions from hidden to visible.
+  /// Called when the bar transitions from hidden to visible, as its animation
+  /// starts.
   final VoidCallback? onBottomBarShown;
 
-  /// Called when the bar transitions from visible to hidden.
+  /// Called when the bar transitions from visible to hidden, as its animation
+  /// starts.
   final VoidCallback? onBottomBarHidden;
 
   @override

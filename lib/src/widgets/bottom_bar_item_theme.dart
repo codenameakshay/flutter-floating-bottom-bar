@@ -161,11 +161,12 @@ class BottomBarItemThemeData {
 
   /// The indicator for a [BottomBarItems] row with no `indicator` argument.
   ///
-  /// A row opts out with [BottomBarIndicator.none].
+  /// Defaults to null, which draws none. A row opts out with
+  /// [BottomBarIndicator.none].
   final BottomBarIndicator? indicator;
 
   /// The indicator spring for a [BottomBarItems] row with no
-  /// `indicatorMotion` argument.
+  /// `indicatorMotion` argument. Defaults to a snappy Cupertino spring.
   final Motion? indicatorMotion;
 
   /// Defaults for every [BottomBarBadge] on these items.

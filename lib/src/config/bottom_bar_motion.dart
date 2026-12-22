@@ -184,28 +184,34 @@ class BottomBarMotion {
        extraBounce = 0,
        snapToEnd = true;
 
-  /// Which motion engine drives the bar.
+  /// Which motion engine drives the bar. The constructor sets it.
   final BottomBarMotionMode mode;
 
   /// Duration used by curve motion and as the estimated duration for springs.
+  /// Defaults to 500 ms for a Cupertino spring and 240 ms otherwise.
   final Duration duration;
 
   /// Curve used by [BottomBarMotionMode.curved] and scroll-to-boundary actions.
+  /// Defaults to [Curves.easeOutCubic].
   final Curve curve;
 
-  /// Cupertino spring preset used by [BottomBarMotionMode.cupertino].
+  /// Cupertino spring preset used by [BottomBarMotionMode.cupertino]. Defaults
+  /// to [BottomBarCupertinoMotion.snappy].
   final BottomBarCupertinoMotion cupertinoPreset;
 
-  /// Additional bounce applied to Cupertino presets.
+  /// Additional bounce applied to Cupertino presets. Defaults to 0.
   final double extraBounce;
 
   /// Whether Motor should snap exactly to the target when the spring settles.
+  /// Defaults to true.
   final bool snapToEnd;
 
-  /// Custom Motor motion used when [mode] is [BottomBarMotionMode.motor].
+  /// Custom Motor motion used when [mode] is [BottomBarMotionMode.motor], and
+  /// null in the other modes.
   final motor.Motion? motorMotion;
 
-  /// Built-in preset to use when [transitionBuilder] is null.
+  /// Built-in preset to use when [transitionBuilder] is null. Defaults to
+  /// [BottomBarTransition.slide].
   final BottomBarTransition transition;
 
   /// When non-null, takes precedence over [transition]; receives the bar's
@@ -234,7 +240,8 @@ class BottomBarMotion {
   /// in `SlideTransition.position`, since the fade already hides the bar.
   final Offset slideStart;
 
-  /// Slide rest offset (the visible position).
+  /// Slide rest offset (the visible position), in multiples of the bar's size.
+  /// Defaults to [Offset.zero].
   final Offset slideEnd;
 
   /// When true, the `dx` of [slideStart] and [slideEnd] points toward the end

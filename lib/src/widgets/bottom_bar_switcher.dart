@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -510,6 +511,7 @@ class _SwitcherBox extends MultiChildRenderObjectWidget {
 
 /// Lays out every child of a [BottomBarSwitcher] and springs its own size to
 /// the current child's.
+@internal
 class RenderBottomBarSwitcher extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SwitcherParentData>,

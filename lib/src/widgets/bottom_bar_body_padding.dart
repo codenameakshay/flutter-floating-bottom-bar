@@ -27,13 +27,15 @@ import '../bottom_bar_scope.dart';
 /// It does not inspect [BottomBarLayout.alignment] or try to reserve space on
 /// any other edge.
 class BottomBarBodyPadding extends StatelessWidget {
+  /// Creates a [BottomBarBodyPadding]. Use it inside [BottomBar.body].
   const BottomBarBodyPadding({
     required this.child,
     this.padding = EdgeInsets.zero,
     super.key,
   });
 
-  /// Extra padding applied in addition to the reserved bar footprint.
+  /// Extra padding applied in addition to the reserved bar footprint. Defaults
+  /// to [EdgeInsets.zero].
   final EdgeInsetsGeometry padding;
 
   /// Descendant content that should be inset away from the bar.

@@ -224,11 +224,17 @@ class BottomBarController extends ChangeNotifier {
 /// Internal binding interface implemented by `_BottomBarState`.
 /// Not part of the public API.
 abstract class BottomBarBindingForController {
+  /// Whether the bar is shown or minimized.
   bool get isVisible;
 
   /// Shows the full bar, or hides it.
   void requestVisible(bool visible);
+
+  /// See [BottomBarController.scrollToStart] and
+  /// [BottomBarController.scrollToEnd].
   Future<void> scrollToBoundary({required bool toEnd});
+
+  /// See [BottomBarController.reportScroll].
   void reportScroll({required double delta});
 }
 
@@ -236,6 +242,9 @@ abstract class BottomBarBindingForController {
 /// [BottomBarBindingForController] so that interface stays as shipped.
 /// Not part of the public API.
 abstract class BottomBarVisibilityBinding {
+  /// See [BottomBarController.visibility].
   BottomBarVisibility get visibility;
+
+  /// Moves the bar to [visibility].
   void requestVisibility(BottomBarVisibility visibility);
 }
