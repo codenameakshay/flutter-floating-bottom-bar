@@ -301,6 +301,8 @@ class _BottomBarState extends State<BottomBar>
   /// while hidden so a minimized bar hides and comes back as a pill.
   bool _pill = false;
   int _visibilityTransition = 0;
+  int _goToken = 0;
+  bool _goPending = false;
 
   /// 0 is the full bar, 1 the compact pill.
   late BoundedSingleMotionController _minimizeController;
@@ -444,7 +446,9 @@ class _BottomBarState extends State<BottomBar>
       if (_tracking && !_follows(newScroll)) {
         // Not during build: _go notifies listeners outside this widget.
         SchedulerBinding.instance.addPostFrameCallback((_) {
-          if (mounted && !_follows(_scrollBehavior)) _settleFollow(0);
+          if (mounted && !_follows(_scrollBehavior) && !_goPending) {
+            _settleFollow(0);
+          }
         });
       }
     }
@@ -547,15 +551,20 @@ class _BottomBarState extends State<BottomBar>
     double? velocity,
   }) {
     if (!mounted) return;
+    final token = ++_goToken;
     if (SchedulerBinding.instance.schedulerPhase ==
         SchedulerPhase.persistentCallbacks) {
+      _goPending = true;
       // A scroll that ends while the list lays out. Listeners cannot rebuild
       // until the frame is done.
-      SchedulerBinding.instance.addPostFrameCallback(
-        (_) => _go(next, focusSelected: focusSelected, velocity: velocity),
-      );
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (token == _goToken) {
+          _go(next, focusSelected: focusSelected, velocity: velocity);
+        }
+      });
       return;
     }
+    _goPending = false;
     if (next == BottomBarVisibility.minimized && !_hasPill) {
       next = BottomBarVisibility.hidden;
     }
@@ -899,7 +908,7 @@ class _BottomBarState extends State<BottomBar>
                 child: Stack(
                   fit: l.fit,
                   alignment: l.effectiveAlignment,
-                  clipBehavior: Clip.none,
+                  clipBehavior: l.clip,
                   children: [widget.body],
                 ),
               ),
@@ -1071,7 +1080,7 @@ class _BottomBarState extends State<BottomBar>
   void _followTarget() {
     final (:active, :paging) = _dispatcher.resolve();
     if (paging) return;
-    if (_tracking && !_dispatcher.isFollowing) _settleFollow(0);
+    if (_tracking && !_goPending && !_dispatcher.isFollowing) _settleFollow(0);
     final tabVisibility = active == null
         ? null
         : _dispatcher.enterTab(active.tab, current: _visibility);

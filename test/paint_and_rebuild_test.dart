@@ -192,6 +192,47 @@ void main() {
     }
   });
 
+  testWidgets('overflowing Positioned body respects BottomBarLayout.clip', (
+    tester,
+  ) async {
+    Future<bool> hasBodyClip(Clip clip) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 300,
+              height: 400,
+              child: BottomBar(
+                layout: BottomBarLayout(clip: clip),
+                body: const Positioned(
+                  top: -20,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: ColoredBox(key: Key('body'), color: Color(0xFFFF0000)),
+                ),
+                child: const SizedBox(height: 56),
+              ),
+            ),
+          ),
+        ),
+      );
+      final body = tester.renderObject(find.byKey(const Key('body')));
+      final stack = tester.renderObject<RenderStack>(
+        find
+            .ancestor(
+              of: find.byKey(const Key('body')),
+              matching: find.byType(Stack),
+            )
+            .first,
+      );
+      return stack.describeApproximatePaintClip(body) != null;
+    }
+
+    expect(await hasBodyClip(Clip.hardEdge), isTrue);
+    expect(await hasBodyClip(Clip.none), isFalse);
+  });
+
   group('a bar whose height follows its width settles in one layout', () {
     Future<List<double>> heights(
       WidgetTester tester,

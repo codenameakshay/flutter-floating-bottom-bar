@@ -1156,6 +1156,122 @@ void main() {
       await gesture.up();
     },
   );
+
+  testWidgets(
+    'waiting layout-phase _go does not undo a direct show() in the same frame',
+    (tester) async {
+      final controller = BottomBarController();
+      final contentHeight = ValueNotifier<double>(10000);
+      addTearDown(controller.dispose);
+      addTearDown(contentHeight.dispose);
+
+      await tester.pumpWidget(
+        harness(
+          controller: controller,
+          scrollBehavior: const BottomBarScrollBehavior(
+            followScroll: true,
+            showOnScrollEnd: false,
+          ),
+          body: ValueListenableBuilder<double>(
+            valueListenable: contentHeight,
+            builder: (_, height, _) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: SizedBox(height: height, width: double.infinity),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      await tester.fling(find.byType(Scrollable), const Offset(0, -150), 500);
+      await tester.pump();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final toleranceVelocity = position.physics
+          .toleranceFor(position)
+          .velocity;
+      for (var frame = 0; frame < 300; frame++) {
+        if (!position.isScrollingNotifier.value) break;
+        if (position.activity!.velocity.abs() < toleranceVelocity) break;
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      // Register a post-frame show() before layout queues its deferred hide().
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.show());
+      contentHeight.value += 500;
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpAndSettle();
+      expect(controller.isVisible, isTrue);
+      expect(barTop(tester), shownTop);
+    },
+  );
+
+  testWidgets(
+    'layout-phase ScrollEndNotification with showOnScrollEnd does not fire hidden callbacks',
+    (tester) async {
+      final controller = BottomBarController();
+      final contentHeight = ValueNotifier<double>(10000);
+      addTearDown(controller.dispose);
+      addTearDown(contentHeight.dispose);
+      final visibilityEvents = <bool>[];
+      var hiddenCalls = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BottomBar(
+              controller: controller,
+              scrollBehavior: const BottomBarScrollBehavior(
+                followScroll: true,
+                showOnScrollEnd: true,
+              ),
+              onVisibilityChanged: visibilityEvents.add,
+              onBottomBarHidden: () => hiddenCalls++,
+              body: ValueListenableBuilder<double>(
+                valueListenable: contentHeight,
+                builder: (_, height, _) => SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: SizedBox(height: height, width: double.infinity),
+                ),
+              ),
+              child: const SizedBox(key: _barKey, height: 56),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final shownTop = barTop(tester);
+
+      await tester.fling(find.byType(Scrollable), const Offset(0, -150), 500);
+      await tester.pump();
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final toleranceVelocity = position.physics
+          .toleranceFor(position)
+          .velocity;
+      for (var frame = 0; frame < 300; frame++) {
+        if (!position.isScrollingNotifier.value) break;
+        if (position.activity!.velocity.abs() < toleranceVelocity) break;
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(position.isScrollingNotifier.value, isTrue);
+
+      contentHeight.value += 500;
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(controller.isVisible, isTrue);
+      expect(barTop(tester), shownTop);
+      expect(hiddenCalls, 0);
+      expect(visibilityEvents, isEmpty);
+    },
+  );
 }
 
 class _DoubleLayout extends SingleChildRenderObjectWidget {
