@@ -94,18 +94,18 @@ class _PresetsDemoPageState extends State<PresetsDemoPage> {
                           children: [
                             SingleChildScrollView(
                               scrollDirection: Axis.horizontal,
-                              child: SegmentedButton<_Preset>(
-                                showSelectedIcon: false,
-                                segments: [
+                              child: Row(
+                                spacing: 8,
+                                children: [
                                   for (final p in _Preset.values)
-                                    ButtonSegment(
-                                      value: p,
+                                    ChoiceChip(
                                       label: Text(p.label),
+                                      selected: p == _preset,
+                                      showCheckmark: false,
+                                      onSelected: (_) =>
+                                          setState(() => _preset = p),
                                     ),
                                 ],
-                                selected: {_preset},
-                                onSelectionChanged: (s) =>
-                                    setState(() => _preset = s.first),
                               ),
                             ),
                             const SizedBox(height: 10),

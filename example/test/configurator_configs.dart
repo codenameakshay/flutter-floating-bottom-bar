@@ -3,11 +3,16 @@ import 'package:flutter_floating_bottom_bar_example/configurator/bar_config.dart
 
 final _glass = BarConfig.defaults;
 
+String _snakeCase(String name) => name.replaceAllMapped(
+  RegExp('[A-Z]'),
+  (match) => '_${match[0]!.toLowerCase()}',
+);
+
 /// Configs whose generated code is committed under
 /// `test/configurator_snapshots/`, keyed by file name.
 final snapshotConfigs = <String, BarConfig>{
   for (final preset in BarPreset.values)
-    'preset_${preset.name}': _glass.set(Knob.preset, preset),
+    'preset_${_snakeCase(preset.name)}': _glass.set(Knob.preset, preset),
   'invalid_ranges_fall_back': BarConfig.decode('blur:NaN,off:NaN'),
   'minimal_tinted_solid': _glass
       .set(Knob.preset, BarPreset.minimal)
