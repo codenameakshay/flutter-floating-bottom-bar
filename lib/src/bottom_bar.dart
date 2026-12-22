@@ -288,10 +288,21 @@ class _BottomBarState extends State<BottomBar>
   /// says, until [_go] settles it.
   bool _tracking = false;
 
+  /// Whether the bar takes pointers, focus and semantics, and the back-to-top
+  /// button does not. Notifies only when that flips, so a followed scroll
+  /// moves the bar without rebuilding either.
+  final ValueNotifier<bool> _interactive = ValueNotifier(true);
+
+  void _syncInteractive() => _interactive.value = _tracking
+      ? _motionController.value > 0
+      : _targetVisible;
+
   /// Whether the bar's shape is the pill: true while minimized, and kept
   /// while hidden so a minimized bar hides and comes back as a pill.
   bool _pill = false;
   int _visibilityTransition = 0;
+  int _goToken = 0;
+  bool _goPending = false;
 
   /// 0 is the full bar, 1 the compact pill.
   late BoundedSingleMotionController _minimizeController;
@@ -434,7 +445,11 @@ class _BottomBarState extends State<BottomBar>
       _dispatcher.followScroll = _follows(newScroll);
       if (_tracking && !_follows(newScroll)) {
         // Not during build: _go notifies listeners outside this widget.
-        SchedulerBinding.instance.addPostFrameCallback((_) => _settleFollow(0));
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_follows(_scrollBehavior) && !_goPending) {
+            _settleFollow(0);
+          }
+        });
       }
     }
 
@@ -497,13 +512,14 @@ class _BottomBarState extends State<BottomBar>
     _motionController
       ..stop(canceled: true)
       ..value = to;
+    _syncInteractive();
   }
 
   /// Settles a followed bar on the spring: toward [velocity], in logical
   /// pixels per second toward hidden, when it is a fling, else to the nearer
   /// state.
   void _settleFollow(double velocity) {
-    if (!_tracking) return;
+    if (!mounted || !_tracking) return;
     final hide = velocity.abs() >= kMinFlingVelocity
         ? velocity > 0
         : _motionController.value < 0.5;
@@ -535,6 +551,20 @@ class _BottomBarState extends State<BottomBar>
     double? velocity,
   }) {
     if (!mounted) return;
+    final token = ++_goToken;
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      _goPending = true;
+      // A scroll that ends while the list lays out. Listeners cannot rebuild
+      // until the frame is done.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (token == _goToken) {
+          _go(next, focusSelected: focusSelected, velocity: velocity);
+        }
+      });
+      return;
+    }
+    _goPending = false;
     if (next == BottomBarVisibility.minimized && !_hasPill) {
       next = BottomBarVisibility.hidden;
     }
@@ -542,6 +572,7 @@ class _BottomBarState extends State<BottomBar>
     _tracking = false;
     if (next == _visibility) {
       if (settles) {
+        _syncInteractive();
         _animate(_motionController, _targetVisible ? 1 : 0, velocity: velocity);
       }
       return;
@@ -571,6 +602,7 @@ class _BottomBarState extends State<BottomBar>
         _pill = next == BottomBarVisibility.minimized;
       }
     });
+    _syncInteractive();
     _visibilityNotifier.value = next;
     if (transition != _visibilityTransition) return;
     _isVisibleNotifier.value = _targetVisible;
@@ -802,6 +834,7 @@ class _BottomBarState extends State<BottomBar>
     _edgeController.dispose();
     _minimizeController.dispose();
     _accessoryPlacement.dispose();
+    _interactive.dispose();
     _barHeight.dispose();
     _isVisibleNotifier.dispose();
     _visibilityNotifier.dispose();
@@ -835,12 +868,12 @@ class _BottomBarState extends State<BottomBar>
       bar = ValueListenableBuilder(
         valueListenable: _barHeight,
         child: bar,
-        builder: (context, footprint, bar) => AnimatedBuilder(
-          animation: follows ? _motionController : kAlwaysCompleteAnimation,
+        builder: (context, footprint, bar) => ValueListenableBuilder(
+          valueListenable: _interactive,
           child: bar,
-          builder: (context, bar) => VisibilityAnimator(
+          builder: (context, interactive, bar) => VisibilityAnimator(
             animation: _motionController,
-            isVisible: _tracking ? _motionController.value > 0 : _targetVisible,
+            isVisible: interactive,
             motion: _motion,
             slideTargetResolver: _resolveBarRenderBox,
             slideTravel: follows && footprint > 0 ? footprint : null,
@@ -869,7 +902,16 @@ class _BottomBarState extends State<BottomBar>
               visibility: _visibilityNotifier,
               visibleHeight: _visibleHeight,
               bottomInset: bottomInset,
-              child: widget.body,
+              // The moving bar repaints the stack around it, not the page.
+              // The inner stack lets the body be a Positioned.
+              child: RepaintBoundary(
+                child: Stack(
+                  fit: l.fit,
+                  alignment: l.effectiveAlignment,
+                  clipBehavior: l.clip,
+                  children: [widget.body],
+                ),
+              ),
             ),
           ),
         ),
@@ -877,11 +919,10 @@ class _BottomBarState extends State<BottomBar>
           _wrapWithSafeArea(
             l,
             translate: l.resolveIconOffset(Directionality.of(context)),
-            child: AnimatedBuilder(
-              animation: _follows(_scrollBehavior)
-                  ? _motionController
-                  : kAlwaysCompleteAnimation,
-              builder: (context, _) => _buildIcon(theme),
+            child: ValueListenableBuilder(
+              valueListenable: _interactive,
+              builder: (context, interactive, _) =>
+                  _buildIcon(theme, enabled: !interactive),
             ),
           ),
         bar,
@@ -956,13 +997,13 @@ class _BottomBarState extends State<BottomBar>
     _syncVisibleHeight();
   }
 
-  Widget _buildIcon(BottomBarThemeData theme) {
+  Widget _buildIcon(BottomBarThemeData theme, {required bool enabled}) {
     // _resolvedTheme always seeds iconWidth/iconHeight.
     final iconWidth = theme.iconWidth!;
     final iconHeight = theme.iconHeight!;
     return BottomBarAction(
       animation: ReverseAnimation(_motionController),
-      enabled: _tracking ? _motionController.value <= 0 : !_targetVisible,
+      enabled: enabled,
       visualWidth: iconWidth,
       visualHeight: iconHeight,
       decoration: theme.iconDecoration ?? const BoxDecoration(),
@@ -1039,7 +1080,7 @@ class _BottomBarState extends State<BottomBar>
   void _followTarget() {
     final (:active, :paging) = _dispatcher.resolve();
     if (paging) return;
-    if (_tracking && !_dispatcher.isFollowing) _settleFollow(0);
+    if (_tracking && !_goPending && !_dispatcher.isFollowing) _settleFollow(0);
     final tabVisibility = active == null
         ? null
         : _dispatcher.enterTab(active.tab, current: _visibility);
@@ -1220,79 +1261,78 @@ class _BottomBarState extends State<BottomBar>
               );
         final bar = Semantics(
           textDirection: Directionality.of(context),
-          child: Focus(
-            focusNode: _barFocusNode,
-            child: ItemThemeScope(
-              items: theme.items,
-              docked: l.docked,
-              scrollToStart: _scrollToStartOnReselect,
-              child: SizedBox(
-                width: _effectiveBarWidth(constraints, l),
-                child: orderGroup(
-                  BarGroup(
-                    key: _barRenderKey,
-                    pillIndex: leading == null ? 0 : 1,
-                    spacing: l.groupSpacing,
-                    hasAccessory: accessory != null,
-                    accessoryInset: l.docked
-                        ? EdgeInsets.only(
-                            left: l.groupSpacing + sides.left,
-                            right: l.groupSpacing + sides.right,
-                          )
-                        : EdgeInsets.zero,
-                    minimize: accessory == null ? null : _minimizeController,
-                    children: [
-                      if (leading != null)
-                        piece('leading', _GroupPiece(child: leading)),
-                      piece(
-                        'pill',
-                        minimize: _minimizeController,
-                        MediaQuery.maybeOf(context) != null
-                            ? SafeArea(
-                                top: false,
-                                bottom: l.docked && l.respectSafeArea,
-                                left: l.docked && l.respectSafeArea,
-                                right: l.docked && l.respectSafeArea,
-                                child: content,
-                              )
-                            : content,
-                      ),
-                      if (trailing != null)
-                        piece('trailing', _GroupPiece(child: trailing)),
-                      if (accessory != null)
+          child: RepaintBoundary(
+            child: Focus(
+              focusNode: _barFocusNode,
+              child: ItemThemeScope(
+                items: theme.items,
+                docked: l.docked,
+                scrollToStart: _scrollToStartOnReselect,
+                child: SizedBox(
+                  width: _effectiveBarWidth(constraints, l),
+                  child: orderGroup(
+                    BarGroup(
+                      key: _barRenderKey,
+                      pillIndex: leading == null ? 0 : 1,
+                      spacing: l.groupSpacing,
+                      hasAccessory: accessory != null,
+                      accessoryInset: l.docked
+                          ? EdgeInsets.only(
+                              left: l.groupSpacing + sides.left,
+                              right: l.groupSpacing + sides.right,
+                            )
+                          : EdgeInsets.zero,
+                      minimize: accessory == null ? null : _minimizeController,
+                      children: [
+                        if (leading != null)
+                          piece('leading', _GroupPiece(child: leading)),
                         piece(
-                          'accessory',
-                          capsule: _minimizeController,
-                          ValueListenableBuilder(
-                            valueListenable: _accessoryPlacement,
-                            builder: (context, placement, child) =>
-                                AccessoryPlacementScope(
-                                  placement: placement,
-                                  child: child!,
-                                ),
-                            child: Semantics(
-                              container: true,
-                              child: _GroupPiece(child: accessory),
+                          'pill',
+                          minimize: _minimizeController,
+                          MediaQuery.maybeOf(context) != null
+                              ? SafeArea(
+                                  top: false,
+                                  bottom: l.docked && l.respectSafeArea,
+                                  left: l.docked && l.respectSafeArea,
+                                  right: l.docked && l.respectSafeArea,
+                                  child: content,
+                                )
+                              : content,
+                        ),
+                        if (trailing != null)
+                          piece('trailing', _GroupPiece(child: trailing)),
+                        if (accessory != null)
+                          piece(
+                            'accessory',
+                            capsule: _minimizeController,
+                            ValueListenableBuilder(
+                              valueListenable: _accessoryPlacement,
+                              builder: (context, placement, child) =>
+                                  AccessoryPlacementScope(
+                                    placement: placement,
+                                    child: child!,
+                                  ),
+                              child: Semantics(
+                                container: true,
+                                child: _GroupPiece(child: accessory),
+                              ),
                             ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         );
-        final paintedBar = surface == null ? bar : RepaintBoundary(child: bar);
-        if (!animate) return paintedBar;
-        return AnimatedBuilder(
-          animation: _follows(_scrollBehavior)
-              ? _motionController
-              : kAlwaysCompleteAnimation,
-          child: paintedBar,
-          builder: (context, child) => VisibilityAnimator(
+        if (!animate) return bar;
+        return ValueListenableBuilder(
+          valueListenable: _interactive,
+          child: bar,
+          builder: (context, interactive, child) => VisibilityAnimator(
             animation: _motionController,
-            isVisible: _tracking ? _motionController.value > 0 : _targetVisible,
+            isVisible: interactive,
             motion: _motion,
             fade: !fadesItself,
             child: child!,

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_floating_bottom_bar/src/internal/bar_group.dart';
 import 'package:flutter_floating_bottom_bar/src/internal/bar_surface.dart';
@@ -203,4 +204,233 @@ void main() {
     expect(group.getMinIntrinsicHeight(0), 0);
     expect(group.getMaxIntrinsicHeight(0), 0);
   });
+
+  testWidgets(
+    '2-cycle oscillating row detects the cycle quickly instead of running 21 passes',
+    (tester) async {
+      var layoutCount = 0;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 300,
+              child: BarGroup(
+                pillIndex: 1,
+                spacing: 8,
+                children: [
+                  const SizedBox(key: Key('leading')),
+                  _WidthDependentPill(
+                    heightForWidth: (maxWidth) => maxWidth > 150 ? 100.0 : 50.0,
+                    onLayout: () => layoutCount++,
+                  ),
+                  const SizedBox(key: Key('trailing')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final group = tester.renderObject<RenderBarGroup>(find.byType(BarGroup));
+      final leading = tester.getRect(find.byKey(const Key('leading')));
+      final trailing = tester.getRect(find.byKey(const Key('trailing')));
+
+      expect(layoutCount, lessThanOrEqualTo(4));
+      expect(trailing.right - leading.left, lessThanOrEqualTo(300));
+      final initialSize = group.size;
+      expect(initialSize.height, 50);
+
+      layoutCount = 0;
+      group.markNeedsLayout();
+      await tester.pump();
+
+      expect(layoutCount, lessThanOrEqualTo(3));
+      expect(group.size, initialSize);
+    },
+  );
+
+  testWidgets(
+    '3-cycle oscillating row never overflows and never oscillates across frames',
+    (tester) async {
+      var layoutCount = 0;
+      double heightForWidth(double maxWidth) => maxWidth <= 100
+          ? 50.0
+          : maxWidth <= 150
+          ? 100.0
+          : maxWidth <= 200
+          ? 75.0
+          : 50.0;
+
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: SizedBox(
+              width: 300,
+              child: BarGroup(
+                pillIndex: 1,
+                spacing: 8,
+                children: [
+                  const SizedBox(key: Key('leading')),
+                  _WidthDependentPill(
+                    heightForWidth: heightForWidth,
+                    onLayout: () => layoutCount++,
+                  ),
+                  const SizedBox(key: Key('trailing')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final group = tester.renderObject<RenderBarGroup>(find.byType(BarGroup));
+      final leading = tester.getRect(find.byKey(const Key('leading')));
+      final trailing = tester.getRect(find.byKey(const Key('trailing')));
+
+      expect(layoutCount, lessThanOrEqualTo(5));
+      expect(trailing.right - leading.left, lessThanOrEqualTo(300));
+      final firstHeight = group.size.height;
+      expect(firstHeight, 50);
+
+      layoutCount = 0;
+      group.markNeedsLayout();
+      await tester.pump();
+
+      expect(group.size.height, firstHeight);
+      expect(layoutCount, lessThanOrEqualTo(4));
+    },
+  );
+
+  testWidgets(
+    'computeDryLayout is pure and resizing back does not trap a 2-fixed-point row',
+    (tester) async {
+      double heightForWidth(double maxWidth) => maxWidth < 180 ? 80.0 : 50.0;
+
+      Widget buildGroup(double width) => Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: SizedBox(
+            width: width,
+            child: BarGroup(
+              pillIndex: 1,
+              spacing: 8,
+              children: [
+                const SizedBox(),
+                _WidthDependentPill(heightForWidth: heightForWidth),
+                const SizedBox(),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(buildGroup(300));
+      final group = tester.renderObject<RenderBarGroup>(find.byType(BarGroup));
+      final dry300Before = group.getDryLayout(
+        const BoxConstraints(maxWidth: 300),
+      );
+      expect(dry300Before.height, 50);
+      expect(dry300Before, group.size);
+
+      await tester.pumpWidget(buildGroup(250));
+      expect(group.size.height, 80);
+      expect(
+        group.getDryLayout(const BoxConstraints(maxWidth: 300)),
+        dry300Before,
+      );
+
+      await tester.pumpWidget(buildGroup(300));
+      expect(group.size, dry300Before);
+    },
+  );
+
+  testWidgets(
+    'computeDryLayout matches performLayout with hasAccessory when minHeight exceeds row height',
+    (tester) async {
+      const constraints = BoxConstraints(
+        minWidth: 300,
+        maxWidth: 300,
+        minHeight: 120,
+        maxHeight: 200,
+      );
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: constraints,
+              child: const BarGroup(
+                pillIndex: 1,
+                spacing: 8,
+                hasAccessory: true,
+                children: [
+                  SizedBox(width: 40),
+                  SizedBox(height: 50),
+                  SizedBox(width: 40),
+                  SizedBox(height: 40),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final group = tester.renderObject<RenderBarGroup>(find.byType(BarGroup));
+      expect(group.size, const Size(300, 120));
+      expect(group.getDryLayout(constraints), group.size);
+    },
+  );
+}
+
+class _WidthDependentPill extends SingleChildRenderObjectWidget {
+  const _WidthDependentPill({required this.heightForWidth, this.onLayout});
+
+  final double Function(double maxWidth) heightForWidth;
+  final VoidCallback? onLayout;
+
+  @override
+  _RenderWidthDependentPill createRenderObject(BuildContext context) =>
+      _RenderWidthDependentPill(
+        heightForWidth: heightForWidth,
+        onLayout: onLayout,
+      );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderWidthDependentPill renderObject,
+  ) {
+    renderObject
+      ..heightForWidth = heightForWidth
+      ..onLayout = onLayout;
+  }
+}
+
+class _RenderWidthDependentPill extends RenderProxyBox {
+  _RenderWidthDependentPill({required this._heightForWidth, this.onLayout});
+
+  double Function(double maxWidth) _heightForWidth;
+  set heightForWidth(double Function(double maxWidth) value) {
+    if (_heightForWidth == value) return;
+    _heightForWidth = value;
+    markNeedsLayout();
+  }
+
+  VoidCallback? onLayout;
+
+  Size _sizeFor(BoxConstraints constraints) {
+    final width = constraints.hasBoundedWidth
+        ? constraints.maxWidth
+        : constraints.minWidth;
+    return constraints.constrain(Size(width, _heightForWidth(width)));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => _sizeFor(constraints);
+
+  @override
+  void performLayout() {
+    onLayout?.call();
+    size = _sizeFor(constraints);
+    child?.layout(BoxConstraints.tight(size));
+  }
 }
