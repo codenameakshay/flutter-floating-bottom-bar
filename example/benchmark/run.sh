@@ -14,9 +14,8 @@ rewritten=(
 tar -cf "$tmp/macos.tar" "${rewritten[@]}"
 trap 'tar -xf "$tmp/macos.tar"' EXIT
 
-# Xcode 27 rejects the macOS 10.15 target the example asks for, and its lipo
-# rejects the way Flutter 3.44 checks a universal build.
-FLUTTER_XCODE_MACOSX_DEPLOYMENT_TARGET=12.0 FLUTTER_XCODE_ARCHS=$(uname -m) \
+# Xcode 27's lipo rejects the way Flutter 3.44 checks a universal build.
+FLUTTER_XCODE_ARCHS=$(uname -m) \
   ${FLUTTER:-fvm flutter} build macos --profile -t benchmark/frame_times.dart
 
 # `open` succeeds even when the app fails, so look for the table.

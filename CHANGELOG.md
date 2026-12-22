@@ -48,10 +48,17 @@
   settles in its first frame.
 
 - Repaint less while the bar moves. The page no longer repaints when the bar
-  hides, shows, minimizes or changes tab, and a bar without a `surface` or
-  an indicator no longer repaints its content on every frame of a hide and
-  show. With `followScroll`, the bar's visibility wrapper and the back-to-top
-  action no longer rebuild on every frame of the drag. No API change.
+  hides, shows, minimizes or changes tab, and a bar without a `surface` no
+  longer repaints its content on every frame of a hide and show. With
+  `followScroll`, the bar's visibility wrapper and the back-to-top action no
+  longer rebuild on every frame of the drag. No API change.
+
+- Leave a bar with a pill, tint, underline or builder indicator alone until
+  an item moves. It was laid out and repainted on every frame of anything on
+  screen, such as a scroll under it. With a pill, tint or underline, items
+  also no longer rebuild on every frame of a tab change, unless the theme
+  sets a selected icon size or label style, or labels show only when
+  selected. No API change.
 
 ### Tooling
 

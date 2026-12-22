@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -899,26 +900,28 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
   /// Whether selecting an item scrolls it into view.
   final bool reveal;
 
-  static Widget _layer(BottomBarIndicator indicator) => IgnorePointer(
-    child: ExcludeSemantics(
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          if (indicator is! _BuilderIndicator ||
-              constraints is! _FrameConstraints) {
-            return const SizedBox.shrink();
-          }
-          final rect = constraints.rect;
-          if (rect == null) return const SizedBox.shrink();
-          return Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned.fromRect(
-                rect: rect,
-                child: indicator.builder(context, rect, constraints.settled),
-              ),
-            ],
-          );
-        },
+  static Widget _layer(BottomBarIndicator indicator) => _IndicatorLayer(
+    child: IgnorePointer(
+      child: ExcludeSemantics(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (indicator is! _BuilderIndicator ||
+                constraints is! _FrameConstraints) {
+              return const SizedBox.shrink();
+            }
+            final rect = constraints.rect;
+            if (rect == null) return const SizedBox.shrink();
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fromRect(
+                  rect: rect,
+                  child: indicator.builder(context, rect, constraints.settled),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     ),
   );
@@ -948,6 +951,61 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
       ..sideLabels = SideLabelScope.of(context)
       ..colors = Theme.of(context).colorScheme
       ..textDirection = Directionality.of(context);
+  }
+}
+
+/// Lays the builder indicator out at the track's current frame.
+class _IndicatorLayer extends SingleChildRenderObjectWidget {
+  const _IndicatorLayer({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderIndicatorLayer();
+}
+
+class _RenderIndicatorLayer extends RenderProxyBox {
+  BoxConstraints? _frame;
+  bool _unchanged = false;
+
+  @override
+  void performLayout() {
+    final track = parent! as RenderIndicatorTrack;
+    late final BoxConstraints frame;
+    invokeLayoutCallback<BoxConstraints>((constraints) {
+      frame = track._layerFrame(constraints.biggest);
+    });
+    child!.layout(frame);
+    size = constraints.biggest;
+    _unchanged = frame == _frame;
+    _frame = frame;
+  }
+
+  // A render object repaints after every layout. The track lays this one out
+  // on every frame, so skip that when the indicator stayed where it was.
+  @override
+  void markNeedsPaint() {
+    if (_unchanged) {
+      _unchanged = false;
+    } else {
+      super.markNeedsPaint();
+    }
+  }
+
+  @override
+  void markNeedsSemanticsUpdate() {}
+}
+
+/// Calls [onLayout] on every frame, after its parent's layout and before any
+/// paint, without requesting frames.
+final class _LayoutObserver extends PipelineOwner {
+  _LayoutObserver(this.onLayout) : super(onSemanticsUpdate: (_) {});
+
+  final VoidCallback onLayout;
+
+  @override
+  void flushLayout() {
+    super.flushLayout();
+    onLayout();
   }
 }
 
@@ -1053,10 +1111,10 @@ class RenderIndicatorTrack extends RenderBox
   set indicator(BottomBarIndicator value) {
     if (identical(value, _indicator)) return;
     _indicator = value;
-    if (_observesGeometry) {
-      _observeGeometry();
+    if (_usesBuilder) {
+      _observeBuilder();
     } else {
-      _cancelGeometryObservation();
+      _cancelBuilderObservation();
     }
     markNeedsLayout();
   }
@@ -1100,12 +1158,15 @@ class RenderIndicatorTrack extends RenderBox
     markNeedsLayout();
   }
 
-  Rect? _builderRect;
   bool _layingOutRow = false;
   bool _needsInitialReveal = true;
   ({int index, Rect rect})? _revealedSlot;
   int _revealGeneration = 0;
-  int? _geometryFrameCallback;
+  int? _builderFrameCallback;
+  late final _LayoutObserver _layoutObserver = _LayoutObserver(_checkGeometry);
+
+  /// The items as last painted, or null while a layout is pending.
+  List<IndicatorGeometry>? _painted;
 
   bool get _usesBuilder => _indicator is _BuilderIndicator;
 
@@ -1113,8 +1174,6 @@ class RenderIndicatorTrack extends RenderBox
   RenderBox get _row => lastChild!;
 
   final Set<_RenderInk> _inks = {};
-
-  bool get _observesGeometry => _usesBuilder || indicatorInks(_indicator);
 
   void _invalidateInk() {
     for (final ink in _inks) {
@@ -1131,27 +1190,44 @@ class RenderIndicatorTrack extends RenderBox
     }
   }
 
-  void _observeGeometry() {
-    if (!attached || !_observesGeometry || _geometryFrameCallback != null) {
+  // A transform or a layout inside an item can move it without dirtying this
+  // track. Once all layout finishes, repaint ink or schedule a builder
+  // relayout if a deeper relayout boundary moved an item after layer layout.
+  void _checkGeometry() {
+    if (_usesBuilder) {
+      if (!hasSize) return;
+      final layer = _layer as _RenderIndicatorLayer;
+      if (layer._frame != null && _layerFrame(size) != layer._frame) {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (attached && _usesBuilder) _layer.markNeedsLayout();
+        });
+      }
       return;
     }
-    // Descendant paint-only transforms need not dirty any ancestor outside
-    // their repaint boundary. Observe frames without requesting idle frames.
-    _geometryFrameCallback = SchedulerBinding.instance.scheduleFrameCallback((
+    final painted = _painted;
+    if (painted == null || !indicatorInks(_indicator)) return;
+    if (listEquals(_geometries(), painted)) return;
+    _invalidateInk();
+    markNeedsPaint();
+  }
+
+  void _observeBuilder() {
+    if (!attached || !_usesBuilder || _builderFrameCallback != null) return;
+    _builderFrameCallback = SchedulerBinding.instance.scheduleFrameCallback((
       _,
     ) {
-      _geometryFrameCallback = null;
-      if (!attached || !_observesGeometry) return;
-      markNeedsLayout();
-      _observeGeometry();
+      _builderFrameCallback = null;
+      if (!attached || !_usesBuilder) return;
+      _layer.markNeedsLayout();
+      _observeBuilder();
     }, scheduleNewFrame: false);
   }
 
-  void _cancelGeometryObservation() {
-    final callback = _geometryFrameCallback;
+  void _cancelBuilderObservation() {
+    final callback = _builderFrameCallback;
     if (callback == null) return;
     SchedulerBinding.instance.cancelFrameCallbackWithId(callback);
-    _geometryFrameCallback = null;
+    _builderFrameCallback = null;
   }
 
   @override
@@ -1165,16 +1241,30 @@ class RenderIndicatorTrack extends RenderBox
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _motion.addListener(_onTick);
-    _observeGeometry();
+    owner.adoptChild(_layoutObserver);
+    _observeBuilder();
   }
 
   @override
   void detach() {
     _revealGeneration++;
     _needsInitialReveal = true;
-    _cancelGeometryObservation();
+    _cancelBuilderObservation();
+    owner!.dropChild(_layoutObserver);
     _motion.removeListener(_onTick);
     super.detach();
+  }
+
+  @override
+  void dispose() {
+    _layoutObserver.dispose();
+    super.dispose();
+  }
+
+  @override
+  void markNeedsLayout() {
+    _painted = null;
+    super.markNeedsLayout();
   }
 
   Rect _rectOf(RenderIndicatorAnchor anchor) => MatrixUtils.transformRect(
@@ -1257,17 +1347,19 @@ class RenderIndicatorTrack extends RenderBox
     );
   }
 
-  Rect? _resolve() {
+  List<IndicatorGeometry> _geometries() {
     final floor = _floor();
-    return _motion.resolve([
-      for (final slot in _slots)
-        _indicator._target(
-          _geometry(slot, floor),
-          _textDirection,
-          _motion.axis,
-        ),
-    ]);
+    return [for (final slot in _slots) _geometry(slot, floor)];
   }
+
+  Rect? _resolve([List<IndicatorGeometry>? geometries]) => _motion.resolve([
+    for (final geometry in geometries ?? _geometries())
+      _indicator._target(geometry, _textDirection, _motion.axis),
+  ]);
+
+  BoxConstraints _layerFrame(Size size) => _usesBuilder
+      ? _FrameConstraints(size, _resolve(), _motion.settled)
+      : BoxConstraints.tight(size);
 
   @override
   void performLayout() {
@@ -1283,17 +1375,8 @@ class RenderIndicatorTrack extends RenderBox
       size - row.size as Offset,
     );
 
-    _builderRect = null;
-    if (_usesBuilder) {
-      invokeLayoutCallback<BoxConstraints>((_) {
-        _builderRect = _resolve();
-      });
-    }
-    _layer.layout(
-      _usesBuilder
-          ? _FrameConstraints(size, _builderRect, _motion.settled)
-          : BoxConstraints.tight(size),
-    );
+    invokeLayoutCallback<BoxConstraints>((_) => _layer.markNeedsLayout());
+    _layer.layout(BoxConstraints.tight(size));
 
     _invalidateInk();
     final motion = _motion;
@@ -1344,7 +1427,7 @@ class RenderIndicatorTrack extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final rect = _resolve();
+    final rect = _resolve(_painted = _geometries());
     if (rect != null) {
       _indicator._paint(
         context.canvas,
@@ -1354,6 +1437,11 @@ class RenderIndicatorTrack extends RenderBox
       );
     }
     defaultPaint(context, offset);
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    visitor(_row);
   }
 
   @override
