@@ -340,6 +340,60 @@ void main() {
     });
   });
 
+  testWidgets('mainAxisAlignment and the old spacing align the row', (
+    tester,
+  ) async {
+    Future<double> actionX(
+      BottomBarItems Function(BottomBarCenterAction action) items,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          BottomBar(
+            body: const SizedBox.expand(),
+            child: items(
+              BottomBarCenterAction(
+                icon: const Icon(Icons.add),
+                tooltip: 'Add',
+                onPressed: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getCenter(find.byIcon(Icons.add)).dx;
+    }
+
+    final middle = await actionX(
+      (action) => BottomBarItems(centerAction: action, children: const []),
+    );
+    final end = await actionX(
+      (action) => BottomBarItems(
+        mainAxisAlignment: MainAxisAlignment.end,
+        centerAction: action,
+        children: const [],
+      ),
+    );
+    final oldEnd = await actionX(
+      (action) => BottomBarItems(
+        spacing: MainAxisAlignment.end,
+        centerAction: action,
+        children: const [],
+      ),
+    );
+    expect(middle, 400);
+    expect(end, greaterThan(middle));
+    expect(oldEnd, end);
+
+    const both = BottomBarItems(
+      spacing: MainAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [],
+    );
+    expect(both.mainAxisAlignment, MainAxisAlignment.end);
+    expect(both.spacing, MainAxisAlignment.end);
+  });
+
   group('an item takes its content width', () {
     const item = BottomBarItem(icon: Icon(Icons.search), tooltip: 'Search');
 
