@@ -281,12 +281,11 @@ class _ItemViewState extends State<_ItemView>
           item.label,
         ].any((part) => part?.key is GlobalKey);
     // The indicator reveals the selected look, so with ink the selection
-    // spring shows only in a growing label or a themed size or style.
+    // spring shows only in a growing label or a selected size or style.
     final springs =
         !ink ||
         BottomBarItemsScope.maybeOf(context) ==
             BottomBarLabelBehavior.onlySelected ||
-        theme.iconSize != null ||
         theme.selectedIconSize != null ||
         theme.selectedLabelStyle != null;
     return ListenableBuilder(

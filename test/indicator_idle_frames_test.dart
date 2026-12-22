@@ -162,20 +162,27 @@ void main() {
       ),
     );
 
-    testWidgets('builds no item again while the indicator moves', (
-      tester,
-    ) async {
-      await pumpBar(tester, 0);
-      await tester.pumpAndSettle();
-      await pumpBar(tester, 1);
-      var builds = 0;
-      debugOnRebuildDirtyWidget = (element, _) => builds++;
-      addTearDown(() => debugOnRebuildDirtyWidget = null);
-      final frames = await tester.pumpAndSettle();
-      debugOnRebuildDirtyWidget = null;
-      expect(frames, greaterThan(3));
-      expect(builds, 0);
-    });
+    for (final (name, theme) in [
+      ('no theme', const BottomBarItemThemeData()),
+      ('the glass preset', BottomBarThemeData.glass().items!),
+      ('the pill preset', BottomBarThemeData.pill().items!),
+    ]) {
+      testWidgets(
+        'builds no item again while the indicator moves, with $name',
+        (tester) async {
+          await pumpBar(tester, 0, theme: theme);
+          await tester.pumpAndSettle();
+          await pumpBar(tester, 1, theme: theme);
+          var builds = 0;
+          debugOnRebuildDirtyWidget = (element, _) => builds++;
+          addTearDown(() => debugOnRebuildDirtyWidget = null);
+          final frames = await tester.pumpAndSettle();
+          debugOnRebuildDirtyWidget = null;
+          expect(frames, greaterThan(3));
+          expect(builds, 0);
+        },
+      );
+    }
 
     testWidgets('still animates what the theme and the label behavior ask '
         'for', (tester) async {

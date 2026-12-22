@@ -57,7 +57,7 @@
   an item moves. It was laid out and repainted on every frame of anything on
   screen, such as a scroll under it. With a pill, tint or underline, items
   also no longer rebuild on every frame of a tab change, unless the theme
-  sets an icon size or a selected label style, or labels show only when
+  sets a selected icon size or label style, or labels show only when
   selected. No API change.
 
 ### Tooling
