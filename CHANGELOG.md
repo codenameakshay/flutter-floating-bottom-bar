@@ -1,5 +1,7 @@
 ## Unreleased
 
+## 3.3.0
+
 ### Presets
 
 - Add two Material 3 Expressive presets. `BottomBarThemeData.material3Flexible()`
@@ -81,9 +83,9 @@
   drew 18 to 36 extra frames, and at some widths it never stopped. It now
   settles in its first frame.
 
-- Repaint less while the bar moves. The page no longer repaints when the bar
-  hides, shows, minimizes or changes tab, and a bar without a `surface` no
-  longer repaints its content on every frame of a hide and show. With
+- Repaint less while the bar moves. A bar that hides, shows, minimizes or
+  moves its indicator no longer makes the page repaint, and a bar without a
+  `surface` no longer repaints its content on every frame of a hide and show. With
   `followScroll`, the bar's visibility wrapper and the back-to-top action no
   longer rebuild on every frame of the drag. No API change.
 
