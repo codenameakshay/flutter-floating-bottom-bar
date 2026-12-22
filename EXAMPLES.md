@@ -242,7 +242,7 @@ trailing: IconButton(
 
 ## Showcase
 
-Ten finished bars for ten kinds of app, each under 40 lines on today's API. Swipe through them in the [showcase](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase), or open one from the table. "Show code" shows the whole file, ready to paste: give the widget your page as `body`.
+Ten finished bars for ten kinds of app, each under 40 lines of bar code on today's API. Swipe through them in the [showcase](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase), or open one from the table. "Show code" shows the whole file, ready to paste: give the widget your page as `body`.
 
 | Bar | Uses | Playground |
 | --- | --- | --- |
@@ -264,8 +264,8 @@ The 40 lines are the bar's `State` class with its fields, callbacks and panels, 
 Related runnable demo: `example/lib/demos/basic_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MinimalBottomBarExample extends StatelessWidget {
   const MinimalBottomBarExample({super.key});
@@ -303,8 +303,8 @@ To opt out, pass
 Related runnable demo: `example/lib/demos/badges_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BottomBarItemsExample extends StatefulWidget {
   const BottomBarItemsExample({super.key});
@@ -365,8 +365,8 @@ descendant semantics remain visible.
 Related runnable demo: `example/lib/demos/nested_scroll_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NestedScrollExample extends StatefulWidget {
   const NestedScrollExample({super.key});
@@ -426,8 +426,8 @@ class _NestedScrollExampleState extends State<NestedScrollExample> {
 Related runnable demo: `example/lib/demos/custom_transition_demo.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CustomTransitionExample extends StatelessWidget {
   const CustomTransitionExample({super.key});
@@ -481,9 +481,9 @@ follows the active branch and shows itself on a branch change; see
 `go_router` to your app's `pubspec.yaml`. This package does not depend on it.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 const branchRoots = ['/home', '/search', '/inbox', '/profile'];
 
@@ -666,9 +666,9 @@ shell keeps each branch's stack, and the rail keeps the shell's state when the
 window crosses the breakpoint.
 
 ```dart
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 final router = GoRouter(
   initialLocation: '/home',
