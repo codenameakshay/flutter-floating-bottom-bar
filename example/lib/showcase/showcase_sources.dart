@@ -26,10 +26,14 @@ class _MusicBarState extends State<MusicBar> {
     ),
     accessory: Row(
       children: [
-        const SizedBox(width: 16),
-        const Icon(Icons.album),
-        const SizedBox(width: 12),
-        const Expanded(child: Text('Midnight Drive', maxLines: 1)),
+        const SizedBox(width: 48, child: Icon(Icons.album)),
+        const Expanded(
+          child: Text(
+            'Midnight Drive',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         IconButton(
           tooltip: _playing ? 'Pause' : 'Play',
           onPressed: () => setState(() => _playing = !_playing),
@@ -124,16 +128,20 @@ class _ShopBarState extends State<ShopBar> {
     layout: const BottomBarLayout.adaptive(maxWidth: 440),
     trailing: SizedBox(
       width: 64,
-      child: BottomBarItem(
-        icon: const Icon(Icons.shopping_bag_outlined),
-        badge: BottomBarBadge.count(_inBag),
-        tooltip: 'Bag',
-        onTap: () => showBottomBarPanel<void>(
-          context,
-          semanticLabel: 'Bag',
-          builder: (context) => ListTile(
-            title: Text('Reading chair × $_inBag'),
-            trailing: Text('\$${48 * _inBag}'),
+      child: Builder(
+        builder: (context) => BottomBarItem(
+          icon: const Icon(Icons.shopping_bag_outlined),
+          badge: BottomBarBadge.count(_inBag),
+          tooltip: 'Bag',
+          onTap: () => showBottomBarPanel<void>(
+            context,
+            semanticLabel: 'Bag',
+            builder: (context) => _inBag == 0
+                ? const ListTile(title: Text('Your bag is empty'))
+                : ListTile(
+                    title: Text('Reading chair × $_inBag'),
+                    trailing: Text('\$${48 * _inBag}'),
+                  ),
           ),
         ),
       ),
@@ -247,6 +255,7 @@ class _SocialBarState extends State<SocialBar> {
         ),
         BottomBarItem(
           icon: CircleAvatar(radius: 14, child: Icon(Icons.person, size: 18)),
+          selectedIcon: Icon(Icons.account_circle, size: 28),
           tooltip: 'Profile',
         ),
       ],
@@ -326,8 +335,8 @@ class _BankingBarState extends State<BankingBar> {
   void _pay() => showBottomBarPanel<void>(
     context,
     semanticLabel: 'Pay',
-    builder: (context) => Column(
-      mainAxisSize: MainAxisSize.min,
+    builder: (context) => ListView(
+      shrinkWrap: true,
       children: [
         for (final name in const ['Send money', 'Request money', 'Scan a code'])
           ListTile(title: Text(name), onTap: () => Navigator.pop(context)),
@@ -381,7 +390,11 @@ class _FitnessBarState extends State<FitnessBar> {
     theme: BottomBarThemeData.pill().merge(
       const BottomBarThemeData(
         items: BottomBarItemThemeData(
-          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+          indicator: BottomBarIndicator.pill(
+            inset: EdgeInsets.all(3),
+            stretch: true,
+          ),
         ),
       ),
     ),
@@ -423,8 +436,6 @@ class ReadingBar extends StatefulWidget {
 class _ReadingBarState extends State<ReadingBar> {
   int _chapter = 3;
 
-  void _open(int to) => setState(() => _chapter = to.clamp(1, 12));
-
   @override
   Widget build(BuildContext context) => BottomBar(
     theme: BottomBarThemeData.minimal(),
@@ -436,7 +447,7 @@ class _ReadingBarState extends State<ReadingBar> {
       children: [
         IconButton(
           tooltip: 'Previous chapter',
-          onPressed: () => _open(_chapter - 1),
+          onPressed: _chapter > 1 ? () => setState(() => _chapter--) : null,
           icon: const Icon(Icons.chevron_left),
         ),
         Expanded(
@@ -445,13 +456,16 @@ class _ReadingBarState extends State<ReadingBar> {
             spacing: 6,
             children: [
               Text('Chapter $_chapter', maxLines: 1),
-              LinearProgressIndicator(value: _chapter / 12),
+              LinearProgressIndicator(
+                value: _chapter / 12,
+                semanticsLabel: 'Reading progress',
+              ),
             ],
           ),
         ),
         IconButton(
           tooltip: 'Next chapter',
-          onPressed: () => _open(_chapter + 1),
+          onPressed: _chapter < 12 ? () => setState(() => _chapter++) : null,
           icon: const Icon(Icons.chevron_right),
         ),
       ],
@@ -473,17 +487,18 @@ class TravelBar extends StatefulWidget {
 }
 
 class _TravelBarState extends State<TravelBar> {
+  static const _teal = Color(0xFF0B5563);
   int _tab = 0;
 
   @override
   Widget build(BuildContext context) => BottomBar(
     layout: const BottomBarLayout.adaptive(maxWidth: 440),
     theme: const BottomBarThemeData(
-      surface: BottomBarSurface.solid(color: Color(0xFF0B5563)),
+      surface: BottomBarSurface.solid(color: _teal, fallbackColor: _teal),
       items: BottomBarItemThemeData(
         color: Color(0xFFD5E8F0),
         selectedColor: Colors.white,
-        padding: EdgeInsets.only(top: 8, bottom: 14),
+        padding: EdgeInsets.fromLTRB(6, 8, 6, 14),
       ),
     ),
     leading: IconButton(

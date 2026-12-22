@@ -13,8 +13,6 @@ class ReadingBar extends StatefulWidget {
 class _ReadingBarState extends State<ReadingBar> {
   int _chapter = 3;
 
-  void _open(int to) => setState(() => _chapter = to.clamp(1, 12));
-
   @override
   Widget build(BuildContext context) => BottomBar(
     theme: BottomBarThemeData.minimal(),
@@ -26,7 +24,7 @@ class _ReadingBarState extends State<ReadingBar> {
       children: [
         IconButton(
           tooltip: 'Previous chapter',
-          onPressed: () => _open(_chapter - 1),
+          onPressed: _chapter > 1 ? () => setState(() => _chapter--) : null,
           icon: const Icon(Icons.chevron_left),
         ),
         Expanded(
@@ -35,13 +33,16 @@ class _ReadingBarState extends State<ReadingBar> {
             spacing: 6,
             children: [
               Text('Chapter $_chapter', maxLines: 1),
-              LinearProgressIndicator(value: _chapter / 12),
+              LinearProgressIndicator(
+                value: _chapter / 12,
+                semanticsLabel: 'Reading progress',
+              ),
             ],
           ),
         ),
         IconButton(
           tooltip: 'Next chapter',
-          onPressed: () => _open(_chapter + 1),
+          onPressed: _chapter < 12 ? () => setState(() => _chapter++) : null,
           icon: const Icon(Icons.chevron_right),
         ),
       ],

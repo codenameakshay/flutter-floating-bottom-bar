@@ -22,10 +22,10 @@
 
 - Add a bar showcase in `example/lib/showcase/`: ten finished bars, for
   music, chat, shop, maps, social, video, banking, fitness, reading and
-  travel apps, each under 40 lines. Swipe through them on the playground at
-  `#/showcase`, or open one at `#/showcase-<name>`. "Show code" shows and
-  copies the exact source, and a test keeps it in sync. `EXAMPLES.md` lists
-  what each bar uses. No package changes.
+  travel apps, each under 40 lines of bar code. Swipe through them on the
+  playground at `#/showcase`, or open one at `#/showcase-<name>`.
+  "Show code" shows and copies the exact source, and a test keeps it in
+  sync. `EXAMPLES.md` lists what each bar uses. No package changes.
 
 ## 3.2.0
 

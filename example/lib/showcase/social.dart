@@ -41,6 +41,7 @@ class _SocialBarState extends State<SocialBar> {
         ),
         BottomBarItem(
           icon: CircleAvatar(radius: 14, child: Icon(Icons.person, size: 18)),
+          selectedIcon: Icon(Icons.account_circle, size: 28),
           tooltip: 'Profile',
         ),
       ],

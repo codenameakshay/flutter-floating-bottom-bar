@@ -18,16 +18,20 @@ class _ShopBarState extends State<ShopBar> {
     layout: const BottomBarLayout.adaptive(maxWidth: 440),
     trailing: SizedBox(
       width: 64,
-      child: BottomBarItem(
-        icon: const Icon(Icons.shopping_bag_outlined),
-        badge: BottomBarBadge.count(_inBag),
-        tooltip: 'Bag',
-        onTap: () => showBottomBarPanel<void>(
-          context,
-          semanticLabel: 'Bag',
-          builder: (context) => ListTile(
-            title: Text('Reading chair × $_inBag'),
-            trailing: Text('\$${48 * _inBag}'),
+      child: Builder(
+        builder: (context) => BottomBarItem(
+          icon: const Icon(Icons.shopping_bag_outlined),
+          badge: BottomBarBadge.count(_inBag),
+          tooltip: 'Bag',
+          onTap: () => showBottomBarPanel<void>(
+            context,
+            semanticLabel: 'Bag',
+            builder: (context) => _inBag == 0
+                ? const ListTile(title: Text('Your bag is empty'))
+                : ListTile(
+                    title: Text('Reading chair × $_inBag'),
+                    trailing: Text('\$${48 * _inBag}'),
+                  ),
           ),
         ),
       ),

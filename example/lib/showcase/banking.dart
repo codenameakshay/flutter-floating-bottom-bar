@@ -16,8 +16,8 @@ class _BankingBarState extends State<BankingBar> {
   void _pay() => showBottomBarPanel<void>(
     context,
     semanticLabel: 'Pay',
-    builder: (context) => Column(
-      mainAxisSize: MainAxisSize.min,
+    builder: (context) => ListView(
+      shrinkWrap: true,
       children: [
         for (final name in const ['Send money', 'Request money', 'Scan a code'])
           ListTile(title: Text(name), onTap: () => Navigator.pop(context)),

@@ -11,17 +11,18 @@ class TravelBar extends StatefulWidget {
 }
 
 class _TravelBarState extends State<TravelBar> {
+  static const _teal = Color(0xFF0B5563);
   int _tab = 0;
 
   @override
   Widget build(BuildContext context) => BottomBar(
     layout: const BottomBarLayout.adaptive(maxWidth: 440),
     theme: const BottomBarThemeData(
-      surface: BottomBarSurface.solid(color: Color(0xFF0B5563)),
+      surface: BottomBarSurface.solid(color: _teal, fallbackColor: _teal),
       items: BottomBarItemThemeData(
         color: Color(0xFFD5E8F0),
         selectedColor: Colors.white,
-        padding: EdgeInsets.only(top: 8, bottom: 14),
+        padding: EdgeInsets.fromLTRB(6, 8, 6, 14),
       ),
     ),
     leading: IconButton(

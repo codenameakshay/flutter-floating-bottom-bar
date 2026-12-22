@@ -249,7 +249,7 @@ Ten finished bars for ten kinds of app, each under 40 lines on today's API. Swip
 | [Music](example/lib/showcase/music.dart) | Glass preset, now-playing accessory, minimize on scroll | [showcase-music](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-music) |
 | [Chat](example/lib/showcase/chat.dart) | `BottomBarSwitcher` between tabs and a message field, trailing group, count badge | [showcase-chat](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-chat) |
 | [Shop](example/lib/showcase/shop.dart) | A button as the bar, bag group with a live count badge, panel | [showcase-shop](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-shop) |
-| [Maps](example/lib/showcase/maps.dart) | A search field as the bar, panel of nearby places | [showcase-maps](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-maps) |
+| [Maps](example/lib/showcase/maps.dart) | A search bar that opens a panel of nearby places | [showcase-maps](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-maps) |
 | [Social](example/lib/showcase/social.dart) | Docked glass, icons only, centre action, dot badge, tap again to scroll to the top | [showcase-social](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-social) |
 | [Video](example/lib/showcase/video.dart) | Dark glass around a seek bar and play controls | [showcase-video](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-video) |
 | [Banking](example/lib/showcase/banking.dart) | Docked, notched centre action, panel, underline indicator | [showcase-banking](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/showcase-banking) |
@@ -750,6 +750,7 @@ Moved to the [Selection dock](#selection-dock) recipe, which adds long-press sel
 - `example/lib/demos/adaptive_rail_demo.dart`
 - `example/lib/demos/switcher_demo.dart`
 - `example/lib/recipes/` (the seven recipes)
+- `example/lib/showcase/` (the ten showcase bars)
 
 The adaptive rail demo is live at `#/adaptive-rail`.
 

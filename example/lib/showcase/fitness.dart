@@ -19,7 +19,11 @@ class _FitnessBarState extends State<FitnessBar> {
     theme: BottomBarThemeData.pill().merge(
       const BottomBarThemeData(
         items: BottomBarItemThemeData(
-          padding: EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+          padding: EdgeInsets.symmetric(horizontal: 9, vertical: 10),
+          indicator: BottomBarIndicator.pill(
+            inset: EdgeInsets.all(3),
+            stretch: true,
+          ),
         ),
       ),
     ),

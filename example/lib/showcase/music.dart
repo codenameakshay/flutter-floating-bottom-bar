@@ -22,10 +22,14 @@ class _MusicBarState extends State<MusicBar> {
     ),
     accessory: Row(
       children: [
-        const SizedBox(width: 16),
-        const Icon(Icons.album),
-        const SizedBox(width: 12),
-        const Expanded(child: Text('Midnight Drive', maxLines: 1)),
+        const SizedBox(width: 48, child: Icon(Icons.album)),
+        const Expanded(
+          child: Text(
+            'Midnight Drive',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         IconButton(
           tooltip: _playing ? 'Pause' : 'Play',
           onPressed: () => setState(() => _playing = !_playing),

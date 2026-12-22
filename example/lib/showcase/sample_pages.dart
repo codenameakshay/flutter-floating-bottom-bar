@@ -59,7 +59,9 @@ Widget _row(IconData icon, String title, String subtitle, [String? end]) =>
       leading: CircleAvatar(child: Icon(icon)),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: end == null ? null : Text(end),
+      trailing: end == null
+          ? null
+          : Text(end, textDirection: TextDirection.ltr),
     );
 
 class MusicPage extends StatelessWidget {
@@ -259,7 +261,16 @@ class BankingPage extends StatelessWidget {
             spacing: 8,
             children: [
               Text('Everyday account'),
-              Text('\$2,480.16', style: TextStyle(fontSize: 34)),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  '\$2,480.16',
+                  maxLines: 1,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(fontSize: 34),
+                ),
+              ),
             ],
           ),
         ),
@@ -300,9 +311,17 @@ class FitnessPage extends StatelessWidget {
                 semanticsLabel: 'Daily goal',
               ),
               Center(
-                child: Text(
-                  '72%',
-                  style: Theme.of(context).textTheme.displaySmall,
+                child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '72%',
+                      maxLines: 1,
+                      textDirection: TextDirection.ltr,
+                      style: Theme.of(context).textTheme.displaySmall,
+                    ),
+                  ),
                 ),
               ),
             ],
