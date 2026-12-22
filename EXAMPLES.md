@@ -1,7 +1,8 @@
 # Examples
 
-Runnable demos live under `example/lib/demos/`. This file keeps the docs-side
-snippets short, current, and directly compilable.
+This file has the recipes, the showcase and the go_router shell. The
+[docs site](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/) has a page for every feature, and it shows these
+sections too. Runnable demos live under `example/lib/demos/`.
 
 Moving from another bottom bar? See the
 [migration guides](./docs/migrate/README.md).
@@ -261,35 +262,7 @@ The 40 lines are the bar's `State` class with its fields, callbacks and panels, 
 
 ## Minimal bar
 
-Related runnable demo: `example/lib/demos/basic_demo.dart`.
-
-```dart
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:material_ui/material_ui.dart';
-
-class MinimalBottomBarExample extends StatelessWidget {
-  const MinimalBottomBarExample({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: BottomBar(
-        layout: const BottomBarLayout.adaptive(maxWidth: 420),
-        body: BottomBarBodyPadding(
-          child: ListView.builder(
-            itemCount: 40,
-            itemBuilder: (_, index) => ListTile(title: Text('Item $index')),
-          ),
-        ),
-        child: const SizedBox(
-          height: 56,
-          child: Center(child: Text('Floating widget')),
-        ),
-      ),
-    );
-  }
-}
-```
+Moved to [Install and first bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/basic-usage/).
 
 ## Focus-aware search bar
 
@@ -300,172 +273,15 @@ To opt out, pass
 
 ## `BottomBarItems` navigation row
 
-Related runnable demo: `example/lib/demos/badges_demo.dart`.
-
-```dart
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:material_ui/material_ui.dart';
-
-class BottomBarItemsExample extends StatefulWidget {
-  const BottomBarItemsExample({super.key});
-
-  @override
-  State<BottomBarItemsExample> createState() => _BottomBarItemsExampleState();
-}
-
-class _BottomBarItemsExampleState extends State<BottomBarItemsExample> {
-  int index = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: BottomBar(
-        body: BottomBarBodyPadding(
-          child: ListView.builder(
-            itemCount: 30,
-            itemBuilder: (_, row) => ListTile(title: Text('Row $row')),
-          ),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          child: BottomBarItems(
-            children: [
-              BottomBarItem(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home_rounded),
-                label: const Text('Home'),
-                semanticLabel: 'Home tab',
-                selected: index == 0,
-                onTap: () => setState(() => index = 0),
-              ),
-              BottomBarItem(
-                icon: const Icon(Icons.inbox_outlined),
-                selectedIcon: const Icon(Icons.inbox_rounded),
-                label: const Text('Inbox'),
-                badge: const Badge(label: Text('3')),
-                tooltip: 'Inbox tab',
-                selected: index == 1,
-                onTap: () => setState(() => index = 1),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-```
-
-Here the first item uses `semanticLabel` as its explicit accessible name, while
-the second falls back to `tooltip`. If neither is provided, the item's
-descendant semantics remain visible.
+Moved to [Items](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/items/#keep-selection-in-each-item).
 
 ## Nested scroll + controller
 
-Related runnable demo: `example/lib/demos/nested_scroll_demo.dart`.
-
-```dart
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:material_ui/material_ui.dart';
-
-class NestedScrollExample extends StatefulWidget {
-  const NestedScrollExample({super.key});
-
-  @override
-  State<NestedScrollExample> createState() => _NestedScrollExampleState();
-}
-
-class _NestedScrollExampleState extends State<NestedScrollExample> {
-  final controller = BottomBarController();
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      floatingActionButton: FloatingActionButton.small(
-        onPressed: controller.scrollToStart,
-        child: const Icon(Icons.vertical_align_top_rounded),
-      ),
-      body: BottomBar(
-        controller: controller,
-        scrollBehavior: BottomBarScrollBehavior(
-          predicate: (notification) => notification.depth == 0,
-          showAtStart: true,
-          showOnScrollEnd: true,
-        ),
-        body: NestedScrollView(
-          headerSliverBuilder: (_, __) => const [
-            SliverAppBar(
-              pinned: true,
-              expandedHeight: 180,
-              flexibleSpace: FlexibleSpaceBar(title: Text('Nested scroll')),
-            ),
-          ],
-          body: ListView.builder(
-            itemCount: 100,
-            itemBuilder: (_, index) => ListTile(title: Text('Row $index')),
-          ),
-        ),
-        child: const SizedBox(
-          height: 56,
-          child: Center(child: Text('Controller-aware bar')),
-        ),
-      ),
-    );
-  }
-}
-```
+Moved to [Bottom bar with NestedScrollView](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/nested-scroll/).
 
 ## Paint-only custom transition
 
-Related runnable demo: `example/lib/demos/custom_transition_demo.dart`.
-
-```dart
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:material_ui/material_ui.dart';
-
-class CustomTransitionExample extends StatelessWidget {
-  const CustomTransitionExample({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: BottomBar(
-        motion: BottomBarMotion.motor(
-          Motion.snappySpring(),
-          transitionBuilder: (context, animation, child) {
-            final value = animation.value.clamp(0.0, 1.0);
-            return Opacity(
-              opacity: value,
-              child: Transform.scale(
-                scale: 0.92 + (0.08 * value),
-                child: child,
-              ),
-            );
-          },
-        ),
-        body: ListView.builder(
-          itemCount: 60,
-          itemBuilder: (_, index) => ListTile(title: Text('Row $index')),
-        ),
-        child: const SizedBox(
-          height: 56,
-          child: Center(child: Text('Paint-only transition')),
-        ),
-      ),
-    );
-  }
-}
-```
-
-`Motion` is re-exported by this package on purpose, so
-`BottomBarMotion.motor(Motion.snappySpring())` does not require an extra import
-from `motor`.
+Moved to [Change the hide and show animation](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/custom-transitions/#write-your-own-transition).
 
 ## go_router (StatefulShellRoute)
 
@@ -476,7 +292,7 @@ Related runnable demo: `example/lib/demos/go_router_shell_demo.dart`
 keeps visited tabs alive in an `IndexedStack`. Put the `navigationShell` in
 `BottomBar.body` and drive `BottomBarItems` from `currentIndex`. The bar
 follows the active branch and shows itself on a branch change; see
-[Tabs and pages](./README.md#tabs-and-pages) for the rule and the
+[Tabs and pages](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/tabs-and-pages/) for the rule and the
 `visibilityOnTabChange` option. Add
 `go_router` to your app's `pubspec.yaml`. This package does not depend on it.
 
@@ -661,76 +477,7 @@ your app's router.
 
 ## go_router shell with an adaptive rail
 
-`BottomBarAdaptive` takes the shell's `navigationShell` as its `body`. The
-shell keeps each branch's stack, and the rail keeps the shell's state when the
-window crosses the breakpoint.
-
-```dart
-import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
-
-final router = GoRouter(
-  initialLocation: '/home',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) => Scaffold(
-        body: BottomBarAdaptive(
-          theme: BottomBarThemeData.glass(),
-          items: BottomBarItems(
-            selectedIndex: navigationShell.currentIndex,
-            onSelected: (i) => navigationShell.goBranch(
-              i,
-              initialLocation: i == navigationShell.currentIndex,
-            ),
-            children: [
-              BottomBarItem(
-                icon: const Icon(Icons.home),
-                label: const Text('Home'),
-              ),
-              BottomBarItem(
-                icon: const Icon(Icons.search),
-                label: const Text('Search'),
-              ),
-              BottomBarItem(
-                icon: const Icon(Icons.inbox),
-                label: const Text('Inbox'),
-              ),
-              BottomBarItem(
-                icon: const Icon(Icons.person),
-                label: const Text('Profile'),
-              ),
-            ],
-          ),
-          body: navigationShell,
-        ),
-      ),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/home', builder: (_, _) => const HomePage()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/search', builder: (_, _) => const SearchPage()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/inbox', builder: (_, _) => const InboxPage()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
-          ],
-        ),
-      ],
-    ),
-  ],
-);
-```
+Moved to [Show a rail on wide screens](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/go-router/#show-a-rail-on-wide-screens).
 
 ## Contextual dock with BottomBarSwitcher
 

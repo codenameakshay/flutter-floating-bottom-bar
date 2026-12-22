@@ -88,6 +88,17 @@
   "Show code" shows and copies the exact source, and a test keeps it in
   sync. `EXAMPLES.md` lists what each bar uses.
 
+- Add a docs site at `/docs/`, next to the playground, with one page for
+  each feature, the recipes, the showcase and the migration guides. Its code
+  comes from `example/lib/docs/`, which compiles and runs in the example app's
+  tests. `make docs` builds it, and `make docs-check` fails CI on a drifted
+  quote or a dead link.
+
+- Shorten the README. The detail of each feature moved to the docs site, and
+  the feature table links to it. The API tables stay.
+
+- Bring the Claude Code skill up to 3.3, with code for every feature.
+
 - The snippets in `EXAMPLES.md` import `package:material_ui/material_ui.dart`,
   because Flutter 3.50 deprecates `package:flutter/material.dart`.
 
