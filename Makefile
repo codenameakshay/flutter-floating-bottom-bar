@@ -87,12 +87,20 @@ check: format-check analyze test gallery-check ## Format check + analyze + test 
 # Benchmark
 # ---------------------------------------------------------------------------
 
-# Xcode 27 rejects the macOS 10.15 target the example asks for.
+BENCH_APP := $(APP_DIR)/build/macos/Build/Products/Profile/floating_bottom_bar.app
+BENCH_OUT := $(APP_DIR)/build/bench
+
+# Xcode 27 rejects the macOS 10.15 target the example asks for, and its lipo
+# rejects the way Flutter 3.44 checks a universal build. `open` puts the window
+# in front, because macOS draws no frames for a covered one.
 .PHONY: bench
-bench: ## Print the bar's frame times in a macOS profile build (about 2 minutes)
+bench: ## Print the bar's frame times from a macOS profile build (2 minutes)
 	cd $(APP_DIR) && FLUTTER_XCODE_MACOSX_DEPLOYMENT_TARGET=12.0 \
+		FLUTTER_XCODE_ARCHS=$$(uname -m) \
 		$(FLUTTER) build macos --profile -t benchmark/frame_times.dart
-	$(APP_DIR)/build/macos/Build/Products/Profile/*.app/Contents/MacOS/*
+	@: > $(BENCH_OUT).txt; : > $(BENCH_OUT).err
+	open -W -n --stdout $(BENCH_OUT).txt --stderr $(BENCH_OUT).err $(BENCH_APP)
+	@grep -v '^flutter:' $(BENCH_OUT).txt || { cat $(BENCH_OUT).err; exit 1; }
 
 # ---------------------------------------------------------------------------
 # Goldens and the gallery (pinned Linux setup in Docker, see CONTRIBUTING.md)

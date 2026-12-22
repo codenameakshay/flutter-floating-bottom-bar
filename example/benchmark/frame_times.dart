@@ -1,5 +1,6 @@
 // Frame build and raster times of the bar in profile mode. Run it with
-// `make bench`; it prints a table and quits.
+// `make bench`; it prints a table and quits. Keep its window visible: macOS
+// draws no frames for a covered one, and the run then waits.
 import 'dart:io';
 import 'dart:ui';
 
@@ -58,42 +59,56 @@ final _scenarios =
     };
 
 Future<void> main() async {
+  try {
+    await _run();
+  } catch (error, stack) {
+    stderr.writeln('$error\n$stack');
+    exit(1);
+  }
+}
+
+Future<void> _run() async {
   WidgetsFlutterBinding.ensureInitialized();
   final timings = <FrameTiming>[];
   SchedulerBinding.instance.addTimingsCallback(timings.addAll);
   final results = <String, List<List<FrameTiming>>>{};
 
-  // The first round warms up and does not count.
-  for (var round = 0; round <= _rounds; round++) {
-    for (final MapEntry(key: variant, value: (theme, indicator))
-        in _variants.entries) {
-      for (final MapEntry(key: scenario, value: (scroll, run))
-          in _scenarios.entries) {
-        final bench = _Bench();
-        runApp(
-          MaterialApp(
-            key: UniqueKey(),
-            home: _Page(
-              key: bench.page,
-              bar: bench.bar,
-              theme: theme,
-              indicator: indicator,
-              scroll: scroll,
-            ),
-          ),
+  Future<List<FrameTiming>> measure(String variant, String scenario) async {
+    final (theme, indicator) = _variants[variant]!;
+    final (scroll, run) = _scenarios[scenario]!;
+    final bench = _Bench();
+    runApp(
+      MaterialApp(
+        key: UniqueKey(),
+        home: _Page(
+          key: bench.page,
+          bar: bench.bar,
+          theme: theme,
+          indicator: indicator,
+          scroll: scroll,
+        ),
+      ),
+    );
+    await bench.settle();
+    if (scenario == 'scroll, bar hidden') {
+      bench.bar.hide();
+      await bench.settle();
+    }
+    await _flush();
+    timings.clear();
+    await run(bench);
+    await _flush();
+    return [...timings];
+  }
+
+  // The app's first frames are slow, so they do not count.
+  await measure(_variants.keys.last, _scenarios.keys.first);
+  for (var round = 0; round < _rounds; round++) {
+    for (final variant in _variants.keys) {
+      for (final scenario in _scenarios.keys) {
+        (results['$variant | $scenario'] ??= []).add(
+          await measure(variant, scenario),
         );
-        await bench.settle();
-        if (scenario == 'scroll, bar hidden') {
-          bench.bar.hide();
-          await bench.settle();
-        }
-        await _flush();
-        timings.clear();
-        await run(bench);
-        await _flush();
-        if (round > 0) {
-          (results['$variant | $scenario'] ??= []).add([...timings]);
-        }
       }
     }
   }
@@ -128,9 +143,10 @@ Future<void> main() async {
   exit(0);
 }
 
-/// Waits until the engine has reported every frame drawn so far.
+/// Waits until the engine has reported every frame drawn so far. It reports
+/// them in batches, 100 ms apart.
 Future<void> _flush() =>
-    Future<void>.delayed(const Duration(milliseconds: 250));
+    Future<void>.delayed(const Duration(milliseconds: 150));
 
 double _percentile(Iterable<double> values, double p) {
   final sorted = values.toList()..sort();
