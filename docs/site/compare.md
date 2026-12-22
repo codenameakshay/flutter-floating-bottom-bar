@@ -1,6 +1,6 @@
 # Flutter bottom bar packages compared
 
-Seven bottom bar packages for Flutter, and when to pick each one. We checked every line against the source of the versions below on 22 December 2026.
+Seven bottom bar packages for Flutter, and when to pick each one. We checked every claim against the source of the versions below on 22 December 2026.
 
 We make `flutter_floating_bottom_bar`, so read this page with that in mind. If you find a mistake, [open an issue](https://github.com/codenameakshay/flutter-floating-bottom-bar/issues).
 
@@ -25,15 +25,15 @@ We make `flutter_floating_bottom_bar`, so read this page with that in mind. If y
 
 | Package | Version | Released | Needs at least | Other packages it needs | Licence |
 | --- | --- | --- | --- | --- | --- |
-| `flutter_floating_bottom_bar` | 3.3.0 | After this check. 3.2.0 is from 2026-11-26. | Flutter 3.44 | `material_ui`, `motor` | MIT |
-| `google_nav_bar` | 5.0.7 | 2024-10-28 | Dart 2.12 | None | MIT |
-| `convex_bottom_bar` | 3.2.0 | 2023-01-28 | Dart 2.12 | None | Apache 2.0 |
-| `persistent_bottom_nav_bar_v2` | 7.0.0 | 2026-11-22 | Flutter 3.47 | `material_ui`, `cupertino_ui`, `go_router` | BSD 3-Clause |
-| `curved_navigation_bar` | 1.0.6 | 2024-06-13 | Flutter 3.10 | `meta` | BSD 2-Clause |
-| `salomon_bottom_bar` | 3.3.2 | 2023-03-31 | Dart 2.12 | None | MIT |
-| `adaptive_platform_ui` | 1.1.0 | 2026-12-12 | Flutter 3.47, iOS 15 | `material_ui`, `cupertino_ui`, `foldable` | MIT |
+| flutter_floating_bottom_bar | 3.3.0 | After this check. 3.2.0 is from 2026-11-26. | Flutter 3.44 | `material_ui`, `motor` | MIT |
+| google_nav_bar | 5.0.7 | 2024-10-28 | Dart 2.12 | None | MIT |
+| convex_bottom_bar | 3.2.0 | 2023-01-28 | Dart 2.12 | None | Apache 2.0 |
+| persistent_bottom_nav_bar_v2 | 7.0.0 | 2026-11-22 | Flutter 3.47 | `material_ui`, `cupertino_ui`, `go_router` | BSD 3-Clause |
+| curved_navigation_bar | 1.0.6 | 2024-06-13 | Flutter 3.10 | `meta` | BSD 2-Clause |
+| salomon_bottom_bar | 3.3.2 | 2023-03-31 | Dart 2.12 | None | MIT |
+| adaptive_platform_ui | 1.1.0 | 2026-12-12 | Flutter 3.47, iOS 15 | `material_ui`, `cupertino_ui`, `foldable` | MIT |
 
-pub.dev lists `adaptive_platform_ui` for iOS and Android. It lists the other six for Android, iOS, web, macOS, Windows and Linux. An old release date does not mean that a package is broken. The other five Flutter-drawn bars build and run in a widget test on Flutter 3.50.4.
+pub.dev lists `adaptive_platform_ui` for iOS and Android. It lists the other six for Android, iOS, web, macOS, Windows and Linux. An old release date does not mean that a package is broken. The five other packages that draw their bar with Flutter all run in a widget test on Flutter 3.50.4.
 
 ## Scroll and layout
 
@@ -41,25 +41,25 @@ pub.dev lists `adaptive_platform_ui` for iOS and Android. It lists the other six
 
 | Package | On scroll | Styles | Centre button | Rail on wide screens |
 | --- | --- | --- | --- | --- |
-| `flutter_floating_bottom_bar` | Hides, shrinks into a pill, or follows the finger | Six presets, five indicators or your own, or any widget | Inline, raised or notched. It is an action, not a tab. | Yes |
-| `google_nav_bar` | Not found | Two: label beside the icon, or below it | Not found | Not found |
-| `convex_bottom_bar` | Not found | Seven, or your own builder | Raised middle tab, with an odd number of tabs | Not found |
-| `persistent_bottom_nav_bar_v2` | Hides in step with the scroll. Off by default. | 17, or your own widget | Raised middle tab in some styles, with an odd number of tabs. A tab can run an action instead. | Not found |
-| `curved_navigation_bar` | Not found | One | The selected tab is the raised button | Not found |
-| `salomon_bottom_bar` | Not found | One, with your own item shape | Not found | Not found |
-| `adaptive_platform_ui` | iOS 26: shrinks to 70% and fades to 50%. Other systems: not found. | The bar of each platform | Not found | Not found. On a foldable iPhone, the tabs move to a bar on the side. |
+| flutter_floating_bottom_bar | Hides, shrinks into a pill, or follows the finger | Six presets, five indicators or your own, or any widget | Inline, raised or notched. It is an action, not a tab. | Yes |
+| google_nav_bar | Not found | Two: label beside the icon, or below it | Not found | Not found |
+| convex_bottom_bar | Not found | Seven, or your own builder | Raised middle tab, with an odd number of tabs | Not found |
+| persistent_bottom_nav_bar_v2 | Hides in step with the scroll. Off by default. | 17, or your own widget | Raised middle tab in some styles, with an odd number of tabs. A tab can run an action instead. | Not found |
+| curved_navigation_bar | Not found | One | The selected tab is the raised button | Not found |
+| salomon_bottom_bar | Not found | One, with your own item shape | Not found | Not found |
+| adaptive_platform_ui | iOS 26: shrinks to 70% and fades to 50%. Other systems: not found. | The bar of each platform | Not found | Not found. On a foldable iPhone, the tabs move to a bar on the side. |
 
 ## Badges, tabs and routing
 
 | Package | Badges | Pages and routing |
 | --- | --- | --- |
-| `flutter_floating_bottom_bar` | Dot, count or text | You own the pages. The bar follows the visible list in an `IndexedStack`, `PageView` or `TabBarView`. There is a [go_router recipe](go-router.md). |
-| `google_nav_bar` | Not found. The `leading` widget of a tab can hold one. | You own the pages. |
-| `convex_bottom_bar` | Text, icon, dot or widget, through `ConvexAppBar.badge` | You own the pages. It works with a `TabController`. |
-| `persistent_bottom_nav_bar_v2` | Not found. Its README wraps the icon with the `badges` package. | A navigator for each tab, Android back, scroll to top on a second tap, and a go_router constructor. |
-| `curved_navigation_bar` | Not found. Each item is a widget, so it can hold one. | You own the pages. A callback can block a tab change. |
-| `salomon_bottom_bar` | Not found. The icon is a widget, so it can hold one. | You own the pages. |
-| `adaptive_platform_ui` | Count or text, with your own colours | You own the pages. |
+| flutter_floating_bottom_bar | Dot, count or text | You own the pages. The bar follows the visible list in an `IndexedStack`, `PageView` or `TabBarView`. There is a [go_router recipe](go-router.md). |
+| google_nav_bar | Not found. The `leading` widget of a tab can hold one. | You own the pages. |
+| convex_bottom_bar | Text, icon, dot or widget, through `ConvexAppBar.badge` | You own the pages. It works with a `TabController`. |
+| persistent_bottom_nav_bar_v2 | Not found. Its README wraps the icon with the `badges` package. | A navigator for each tab, Android back, scroll to top on a second tap, and a go_router constructor. |
+| curved_navigation_bar | Not found. Each item is a widget, so it can hold one. | You own the pages. A callback can block a tab change. |
+| salomon_bottom_bar | Not found. The icon is a widget, so it can hold one. | You own the pages. |
+| adaptive_platform_ui | Count or text, with your own colours | You own the pages. |
 
 ## Accessibility and right to left
 
@@ -67,13 +67,13 @@ We ran the six Flutter-drawn bars in a widget test with three tabs, in both read
 
 | Package | What a tab tells a screen reader | Text at 200% | Right to left |
 | --- | --- | --- | --- |
-| `flutter_floating_bottom_bar` | Button, selected state, and "Home, Tab 1 of 3" | Grows to 130%, then stops | Mirrors |
-| `google_nav_bar` | Its label. No button role or selected state. You can set a `semanticLabel`. | Grows to 200% | Mirrors |
-| `convex_bottom_bar` | No button role or selected state | The default style overflows its 50 px bar | Mirrors |
-| `persistent_bottom_nav_bar_v2` | Its label. No button role or selected state. | Grows to 200% | Mirrors |
-| `curved_navigation_bar` | No button role or selected state | It has no labels of its own | Mirrors |
-| `salomon_bottom_bar` | Its label. No button role or selected state. | Grows to 200% in a slot 20 px high, which cuts it off | Mirrors |
-| `adaptive_platform_ui` | Not tested | Not tested | Passes the direction to the iOS 26 bar |
+| flutter_floating_bottom_bar | Button, selected state, and "Home, Tab 1 of 3" | Grows to 130%, then stops | Mirrors |
+| google_nav_bar | Its label. No button role or selected state. You can set a `semanticLabel`. | Grows to 200% | Mirrors |
+| convex_bottom_bar | No button role or selected state | The default style overflows its 50 px bar | Mirrors |
+| persistent_bottom_nav_bar_v2 | Its label. No button role or selected state. | Grows to 200% | Mirrors |
+| curved_navigation_bar | No button role or selected state | It has no labels of its own | Mirrors |
+| salomon_bottom_bar | Its label. No button role or selected state. | Grows to 200% in a slot 20 px high, which cuts it off | Mirrors |
+| adaptive_platform_ui | Not tested | Not tested | Passes the direction to the iOS 26 bar |
 
 A `Semantics` widget around an item can add a missing role or state.
 
