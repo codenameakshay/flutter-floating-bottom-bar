@@ -246,6 +246,10 @@ class BottomBarMotion {
   /// Returns a copy of this motion with the given fields replaced by
   /// non-null values. Null arguments leave the corresponding field unchanged.
   ///
+  /// A [transitionBuilder] keeps its precedence: passing [transition] does not
+  /// clear it. Set [clearTransitionBuilder] to true, false by default, to go
+  /// back to [transition].
+  ///
   /// The [mode] of the returned object matches the [mode] argument (or the
   /// current mode if null), so the correct named constructor is used internally.
   BottomBarMotion copyWith({
@@ -258,14 +262,19 @@ class BottomBarMotion {
     motor.Motion? motorMotion,
     BottomBarTransition? transition,
     Widget Function(BuildContext, Animation<double>, Widget)? transitionBuilder,
+    bool clearTransitionBuilder = false,
     Offset? slideStart,
     Offset? slideEnd,
     bool? directionalSlide,
   }) {
+    assert(
+      !clearTransitionBuilder || transitionBuilder == null,
+      'transitionBuilder and clearTransitionBuilder cannot both be provided.',
+    );
     duration ??= this.duration;
     curve ??= this.curve;
     transition ??= this.transition;
-    transitionBuilder ??= this.transitionBuilder;
+    if (!clearTransitionBuilder) transitionBuilder ??= this.transitionBuilder;
     slideStart ??= this.slideStart;
     slideEnd ??= this.slideEnd;
     directionalSlide ??= this.directionalSlide;

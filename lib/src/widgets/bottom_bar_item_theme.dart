@@ -214,7 +214,13 @@ class BottomBarItemThemeData {
     );
   }
 
-  /// Returns a copy with the given non-null fields replaced.
+  /// Returns a copy with the given non-null fields replaced. Null arguments
+  /// leave the corresponding field unchanged.
+  ///
+  /// To turn a preset's detail off, pass the value that means off, such as
+  /// [BottomBarIndicator.none], [BottomBarHaptics.none] or a [pressedScale] of
+  /// 1. [badge] and [centerAction] replace the whole nested theme. [merge]
+  /// changes single fields of them.
   BottomBarItemThemeData copyWith({
     Color? color,
     Color? selectedColor,

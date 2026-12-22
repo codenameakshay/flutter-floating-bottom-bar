@@ -394,6 +394,46 @@ void main() {
     expect(both.spacing, MainAxisAlignment.end);
   });
 
+  group('copyWith clears', () {
+    test('the surfaces of a preset', () {
+      final glass = BottomBarThemeData.glass();
+      final noEdge = glass.copyWith(clearScrollEdgeSurface: true);
+      expect(noEdge.surface, glass.surface);
+      expect(noEdge.scrollEdgeSurface, isNull);
+      final decorated = glass.copyWith(clearSurface: true);
+      expect(decorated.surface, isNull);
+      expect(decorated.scrollEdgeSurface, glass.scrollEdgeSurface);
+      expect(glass.copyWith(), glass);
+      expect(
+        () => glass.copyWith(
+          surface: const BottomBarSurface(),
+          clearSurface: true,
+        ),
+        throwsAssertionError,
+      );
+    });
+
+    test('the transition builder, in every mode', () {
+      Widget builder(BuildContext _, Animation<double> _, Widget child) =>
+          child;
+      for (final motion in [
+        BottomBarMotion.cupertino(transitionBuilder: builder),
+        BottomBarMotion.curved(transitionBuilder: builder),
+        BottomBarMotion.motor(
+          const LinearMotion(Duration(seconds: 1)),
+          transitionBuilder: builder,
+        ),
+      ]) {
+        final kept = motion.copyWith(transition: BottomBarTransition.fade);
+        expect(kept.transitionBuilder, builder);
+        final cleared = kept.copyWith(clearTransitionBuilder: true);
+        expect(cleared.transitionBuilder, isNull);
+        expect(cleared.transition, BottomBarTransition.fade);
+        expect(cleared.mode, motion.mode);
+      }
+    });
+  });
+
   group('an item takes its content width', () {
     const item = BottomBarItem(icon: Icon(Icons.search), tooltip: 'Search');
 

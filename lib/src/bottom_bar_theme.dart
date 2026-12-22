@@ -279,8 +279,8 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// and shadows of [barDecoration] instead, and drops its image. Null always
   /// paints [surface].
   ///
-  /// [copyWith] and [merge] keep this field when the new value is null. To
-  /// change [surface] and keep the edge the same, set both.
+  /// The presets set it, so changing only [surface] on one still blends to the
+  /// preset's edge. Remove it with `copyWith(clearScrollEdgeSurface: true)`.
   final BottomBarSurface? scrollEdgeSurface;
 
   /// Returns a new theme where non-null fields of [other] override fields of
@@ -304,6 +304,14 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
 
   /// Returns a copy of this theme with the given fields replaced by
   /// non-null values. Null arguments leave the corresponding field unchanged.
+  ///
+  /// [items] replaces the whole item theme. To change one field of it, use
+  /// [merge].
+  ///
+  /// Set [clearSurface] to true to paint [barDecoration] again, and
+  /// [clearScrollEdgeSurface] to paint [surface] at the scroll edge too. Both
+  /// default to false. For the other fields, pass the value you want instead,
+  /// such as `const BottomBarLayout()` for the default layout.
   @override
   BottomBarThemeData copyWith({
     BoxDecoration? barDecoration,
@@ -315,8 +323,18 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
     BottomBarScrollBehavior? scrollBehavior,
     BottomBarItemThemeData? items,
     BottomBarSurface? surface,
+    bool clearSurface = false,
     BottomBarSurface? scrollEdgeSurface,
+    bool clearScrollEdgeSurface = false,
   }) {
+    assert(
+      !clearSurface || surface == null,
+      'surface and clearSurface cannot both be provided.',
+    );
+    assert(
+      !clearScrollEdgeSurface || scrollEdgeSurface == null,
+      'scrollEdgeSurface and clearScrollEdgeSurface cannot both be provided.',
+    );
     return BottomBarThemeData(
       barDecoration: barDecoration ?? this.barDecoration,
       iconDecoration: iconDecoration ?? this.iconDecoration,
@@ -326,8 +344,10 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
       motion: motion ?? this.motion,
       scrollBehavior: scrollBehavior ?? this.scrollBehavior,
       items: items ?? this.items,
-      surface: surface ?? this.surface,
-      scrollEdgeSurface: scrollEdgeSurface ?? this.scrollEdgeSurface,
+      surface: clearSurface ? null : surface ?? this.surface,
+      scrollEdgeSurface: clearScrollEdgeSurface
+          ? null
+          : scrollEdgeSurface ?? this.scrollEdgeSurface,
     );
   }
 

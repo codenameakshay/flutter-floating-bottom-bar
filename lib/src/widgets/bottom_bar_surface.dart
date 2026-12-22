@@ -123,7 +123,11 @@ class BottomBarSurface {
   /// away from the edge.
   final Color? fallbackColor;
 
-  /// Returns a copy with the given fields replaced.
+  /// Returns a copy with the given non-null fields replaced. Null arguments
+  /// leave the corresponding field unchanged.
+  ///
+  /// To turn a detail off, pass `shadows: const []`, `border: const Border()`
+  /// or `edgeHighlight: Colors.transparent`.
   BottomBarSurface copyWith({
     double? blur,
     double? saturation,

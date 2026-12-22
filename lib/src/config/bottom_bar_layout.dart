@@ -203,7 +203,8 @@ class BottomBarLayout {
   /// Null arguments leave the corresponding field unchanged. Set
   /// [clearMaxWidth] to true to remove an existing [maxWidth] cap. A
   /// directional field keeps its precedence: passing [alignment] does not
-  /// clear [directionalAlignment].
+  /// clear [directionalAlignment]. Pass a physical value as the directional
+  /// one instead, such as `directionalAlignment: Alignment.topCenter`.
   BottomBarLayout copyWith({
     double? width,
     double? maxWidth,

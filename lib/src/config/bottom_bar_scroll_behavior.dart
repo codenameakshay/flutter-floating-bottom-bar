@@ -162,6 +162,7 @@ class BottomBarScrollBehavior {
 
   /// Returns a copy of this scroll behaviour with the given fields replaced by
   /// non-null values. Null arguments leave the corresponding field unchanged.
+  /// To remove a [predicate], pass `(_) => true`.
   BottomBarScrollBehavior copyWith({
     bool? hideOnScroll,
     bool? reverse,
