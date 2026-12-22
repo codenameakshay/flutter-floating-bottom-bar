@@ -101,9 +101,12 @@ Future<T?> showBottomBarPanel<T>(
   assert(maxHeight > 0 && maxHeight <= 1);
   final anchor = PanelAnchor.of(context);
   final localizations = MaterialLocalizations.of(context);
+  final navigator = Navigator.of(anchor.context);
+  final barTheme = Theme.of(anchor.context);
   final route = BarPanelRoute<T>(
     anchor: anchor,
     builder: builder,
+    theme: barTheme == Theme.of(navigator.context) ? null : barTheme,
     maxHeight: maxHeight,
     barrierColor:
         barrierColor ??
@@ -114,7 +117,6 @@ Future<T?> showBottomBarPanel<T>(
     reduceMotion: reduceMotion(context),
     opener: FocusManager.instance.primaryFocus,
   );
-  final navigator = Navigator.of(anchor.context);
   final previous = BarPanelRoute._routesBySource[anchor.source];
   final handoff = previous?._finishForHandoff(navigator);
   if (handoff != null) {
@@ -412,6 +414,7 @@ class BarPanelRoute<T> extends PopupRoute<T> {
     required this.dismissible,
     required this.semanticLabel,
     required this.reduceMotion,
+    this.theme,
     this.opener,
   }) : super(requestFocus: true);
 
@@ -421,6 +424,10 @@ class BarPanelRoute<T> extends PopupRoute<T> {
   final bool dismissible;
   final String semanticLabel;
   final bool reduceMotion;
+
+  /// The theme around the bar, when it is not the navigator's. The panel
+  /// paints the bar's surface, so its content needs the matching colours.
+  final ThemeData? theme;
 
   /// Where focus was when the panel opened. It goes back there on close.
   final FocusNode? opener;
@@ -926,6 +933,10 @@ class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
         child: content,
       );
     }
+    content = Material(type: MaterialType.transparency, child: content);
+    if (route.theme case final theme?) {
+      content = Theme(data: theme, child: content);
+    }
     return PanelBox(
       key: _panelKey,
       anchor: route.anchor,
@@ -940,7 +951,7 @@ class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
         namesRoute: true,
         explicitChildNodes: true,
         label: route.semanticLabel,
-        child: Material(type: MaterialType.transparency, child: content),
+        child: content,
       ),
     );
   }

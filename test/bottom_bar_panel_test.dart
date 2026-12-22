@@ -1695,6 +1695,36 @@ void main() {
     expect(completed, isTrue);
   });
 
+  testWidgets('content takes the theme around the bar', (tester) async {
+    useView(tester);
+    final dark = ThemeData(brightness: Brightness.dark);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(brightness: Brightness.light),
+        home: Theme(
+          data: dark,
+          child: BottomBar(
+            body: const SizedBox.expand(),
+            child: BottomBarItems(
+              children: const [
+                BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    openPanel(tester, builder: shortPanel);
+    await tester.pumpAndSettle();
+    final text = tester.element(find.text('Short'));
+    expect(Theme.of(text).brightness, Brightness.dark);
+    expect(
+      DefaultTextStyle.of(text).style.color,
+      dark.textTheme.bodyMedium!.color,
+    );
+  });
+
   testWidgets('throws when there is no BottomBar above or below the context', (
     tester,
   ) async {
