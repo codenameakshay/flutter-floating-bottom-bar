@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:go_router/go_router.dart';
@@ -132,8 +133,6 @@ class _ScaffoldWithBottomBarState extends State<ScaffoldWithBottomBar> {
 }
 
 // Stub pages for the recipe compile test.
-// The recipe above matches EXAMPLES.md word for word, import included.
-// ignore_for_file: deprecated_member_use
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
   @override
