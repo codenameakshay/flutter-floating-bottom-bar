@@ -102,11 +102,10 @@ Future<T?> showBottomBarPanel<T>(
   final anchor = PanelAnchor.of(context);
   final localizations = MaterialLocalizations.of(context);
   final navigator = Navigator.of(anchor.context);
-  final barTheme = Theme.of(anchor.context);
   final route = BarPanelRoute<T>(
     anchor: anchor,
     builder: builder,
-    theme: barTheme == Theme.of(navigator.context) ? null : barTheme,
+    theme: _localThemeFor(anchor, navigator).theme,
     maxHeight: maxHeight,
     barrierColor:
         barrierColor ??
@@ -387,6 +386,33 @@ class PanelAnchor {
   bool get centred => group == null;
 }
 
+({bool valid, ThemeData? theme}) _localThemeFor(
+  PanelAnchor anchor,
+  NavigatorState? navigator,
+) {
+  final from = anchor.context;
+  final to = navigator?.context;
+  if (!from.mounted || to == null || !to.mounted) {
+    return (valid: false, theme: null);
+  }
+  Theme? found;
+  var reachedNavigator = false;
+  from.visitAncestorElements((ancestor) {
+    if (ancestor == to) {
+      reachedNavigator = true;
+      return false;
+    }
+    if (found == null && ancestor.widget is Theme) {
+      found = ancestor.widget as Theme;
+    }
+    return true;
+  });
+  return (
+    valid: reachedNavigator,
+    theme: reachedNavigator ? found?.data : null,
+  );
+}
+
 FlutterError _unlaidPanelAnchor(
   BuildContext context,
 ) => FlutterError.fromParts([
@@ -425,8 +451,7 @@ class BarPanelRoute<T> extends PopupRoute<T> {
   final String semanticLabel;
   final bool reduceMotion;
 
-  /// The theme around the bar, when it is not the navigator's. The panel
-  /// paints the bar's surface, so its content needs the matching colours.
+  /// The local [Theme] around the bar inside the navigator, if any.
   final ThemeData? theme;
 
   /// Where focus was when the panel opened. It goes back there on close.
@@ -711,6 +736,9 @@ class _BarPanel extends StatefulWidget {
 class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
   final _panelKey = GlobalKey();
   bool _anchorRebindScheduled = false;
+  late ThemeData? _theme = _route.theme;
+  bool _didInitDependencies = false;
+  bool _themeSyncScheduled = false;
 
   BarPanelRoute get _route => widget.route;
 
@@ -730,6 +758,31 @@ class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_theme != null && _didInitDependencies) {
+      _scheduleThemeSync();
+    }
+    _didInitDependencies = true;
+  }
+
+  void _scheduleThemeSync() {
+    if (_themeSyncScheduled) return;
+    _themeSyncScheduled = true;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      _themeSyncScheduled = false;
+      _syncLocalTheme();
+    });
+  }
+
+  void _syncLocalTheme() {
+    if (!mounted || !_route.isActive) return;
+    final lookup = _localThemeFor(_route.anchor, _route.navigator);
+    if (!lookup.valid || lookup.theme == _theme) return;
+    setState(() => _theme = lookup.theme);
+  }
+
+  @override
   void didChangeMetrics() {
     if (_route.anchor.adaptiveContext == null || _anchorRebindScheduled) return;
     _anchorRebindScheduled = true;
@@ -744,6 +797,8 @@ class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
         final next = PanelAnchor.of(context);
         if (identical(current.source, next.source)) return;
         _route.rebindAnchor(next);
+        final lookup = _localThemeFor(next, _route.navigator);
+        if (lookup.valid) _theme = lookup.theme;
         setState(() {});
       })
       ..ensureVisualUpdate();
@@ -934,7 +989,8 @@ class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
       );
     }
     content = Material(type: MaterialType.transparency, child: content);
-    if (route.theme case final theme?) {
+    if (_theme case final theme?) {
+      Theme.of(context);
       content = Theme(data: theme, child: content);
     }
     return PanelBox(

@@ -1725,6 +1725,498 @@ void main() {
     );
   });
 
+  testWidgets(
+    'without a local Theme, opening a panel leaves Navigator independent of Theme and follows app theme changes under Localizations.override',
+    (tester) async {
+      useView(tester);
+      final navKey = GlobalKey<_CountingNavigatorState>();
+      final theme = ValueNotifier(ThemeData(brightness: Brightness.light));
+      addTearDown(theme.dispose);
+      await tester.pumpWidget(
+        ValueListenableBuilder<ThemeData>(
+          valueListenable: theme,
+          builder: (_, data, _) => Directionality(
+            textDirection: TextDirection.ltr,
+            child: Localizations(
+              locale: const Locale('en', 'US'),
+              delegates: const [
+                DefaultMaterialLocalizations.delegate,
+                DefaultWidgetsLocalizations.delegate,
+              ],
+              child: Theme(
+                data: data,
+                child: _CountingNavigator(
+                  key: navKey,
+                  onGenerateRoute: (_) => PageRouteBuilder<void>(
+                    pageBuilder: (context, _, _) => Localizations.override(
+                      context: context,
+                      delegates: const [_DenseLocalizationsDelegate()],
+                      child: BottomBar(
+                        body: const SizedBox.expand(),
+                        child: BottomBarItems(
+                          children: const [
+                            BottomBarItem(
+                              icon: Icon(Icons.home),
+                              label: Text('Home'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      openPanel(tester, builder: shortPanel);
+      await tester.pumpAndSettle();
+      final depsBefore = navKey.currentState!.dependencyChanges;
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.light,
+      );
+
+      theme.value = ThemeData(brightness: Brightness.dark);
+      await tester.pumpAndSettle();
+      expect(navKey.currentState!.dependencyChanges, depsBefore);
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.dark,
+      );
+    },
+  );
+
+  testWidgets(
+    'a fixed local Theme equal to the app theme stays pinned when the app theme changes',
+    (tester) async {
+      useView(tester);
+      final light = ThemeData(brightness: Brightness.light);
+      final dark = ThemeData(brightness: Brightness.dark);
+      final appTheme = ValueNotifier(light);
+      addTearDown(appTheme.dispose);
+      await tester.pumpWidget(
+        ValueListenableBuilder<ThemeData>(
+          valueListenable: appTheme,
+          builder: (_, theme, _) => MaterialApp(
+            theme: theme,
+            home: Theme(
+              data: light,
+              child: BottomBar(
+                body: const SizedBox.expand(),
+                child: BottomBarItems(
+                  children: const [
+                    BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      openPanel(tester, builder: shortPanel);
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.light,
+      );
+
+      appTheme.value = dark;
+      await tester.pumpAndSettle();
+      final text = tester.element(find.text('Short'));
+      expect(Theme.of(text).brightness, Brightness.light);
+      expect(
+        DefaultTextStyle.of(text).style.color,
+        light.textTheme.bodyMedium!.color,
+      );
+    },
+  );
+
+  testWidgets(
+    'a local Theme derived from the app theme updates while a panel is open',
+    (tester) async {
+      useView(tester);
+      final brightness = ValueNotifier(Brightness.light);
+      addTearDown(brightness.dispose);
+      await tester.pumpWidget(
+        ValueListenableBuilder<Brightness>(
+          valueListenable: brightness,
+          builder: (_, b, _) => MaterialApp(
+            theme: ThemeData(brightness: b),
+            home: Builder(
+              builder: (context) => Theme(
+                data: ThemeData(
+                  colorSchemeSeed: const Color(0xFF1A66D9),
+                  brightness: Theme.of(context).brightness,
+                ),
+                child: BottomBar(
+                  body: const SizedBox.expand(),
+                  child: BottomBarItems(
+                    children: const [
+                      BottomBarItem(
+                        icon: Icon(Icons.home),
+                        label: Text('Home'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      openPanel(tester, builder: shortPanel);
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.light,
+      );
+
+      brightness.value = Brightness.dark;
+      await tester.pumpAndSettle();
+      final text = tester.element(find.text('Short'));
+      expect(Theme.of(text).brightness, Brightness.dark);
+    },
+  );
+
+  testWidgets(
+    'adaptive rail panel takes the local theme and keeps it across resize',
+    (tester) async {
+      useView(tester, const Size(1000, 800));
+      final dark = ThemeData(brightness: Brightness.dark);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.light),
+          home: Theme(
+            data: dark,
+            child: BottomBarAdaptive(
+              items: const BottomBarItems(
+                selectedIndex: 0,
+                onSelected: _ignoreIndex,
+                children: [
+                  BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+                  BottomBarItem(
+                    icon: Icon(Icons.search),
+                    label: Text('Search'),
+                  ),
+                ],
+              ),
+              body: const Center(child: Text('Body text')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final result = openPanel(
+        tester,
+        context: tester.element(find.text('Body text')),
+        builder: shortPanel,
+      );
+      await tester.pumpAndSettle();
+      final text = tester.element(find.text('Short'));
+      expect(Theme.of(text).brightness, Brightness.dark);
+      expect(
+        DefaultTextStyle.of(text).style.color,
+        dark.textTheme.bodyMedium!.color,
+      );
+
+      tester.view.physicalSize = const Size(400, 800);
+      await tester.pump();
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.dark,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await result, isNull);
+
+      final brightness = ValueNotifier(Brightness.light);
+      addTearDown(brightness.dispose);
+      await tester.pumpWidget(
+        ValueListenableBuilder<Brightness>(
+          valueListenable: brightness,
+          builder: (_, b, _) => MaterialApp(
+            theme: ThemeData(brightness: b),
+            home: Builder(
+              builder: (context) => Theme(
+                data: ThemeData(
+                  colorSchemeSeed: const Color(0xFF1A66D9),
+                  brightness: Theme.of(context).brightness,
+                ),
+                child: BottomBarAdaptive(
+                  items: const BottomBarItems(
+                    selectedIndex: 0,
+                    onSelected: _ignoreIndex,
+                    children: [
+                      BottomBarItem(
+                        icon: Icon(Icons.home),
+                        label: Text('Home'),
+                      ),
+                      BottomBarItem(
+                        icon: Icon(Icons.search),
+                        label: Text('Search'),
+                      ),
+                    ],
+                  ),
+                  body: const Center(child: Text('Body text')),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final resized = openPanel(
+        tester,
+        context: tester.element(find.text('Body text')),
+        builder: shortPanel,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.light,
+      );
+      tester.view.physicalSize = const Size(1000, 800);
+      await tester.pump();
+      await tester.pumpAndSettle();
+      brightness.value = Brightness.dark;
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.dark,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await resized, isNull);
+    },
+  );
+
+  testWidgets(
+    'removing or reparenting the bar under a local Theme stays safe on app theme change',
+    (tester) async {
+      useView(tester);
+      final dark = ThemeData(brightness: Brightness.dark);
+      final light = ThemeData(brightness: Brightness.light);
+      final showBar = ValueNotifier(true);
+      final appBrightness = ValueNotifier(Brightness.dark);
+      addTearDown(showBar.dispose);
+      addTearDown(appBrightness.dispose);
+
+      await tester.pumpWidget(
+        ValueListenableBuilder<Brightness>(
+          valueListenable: appBrightness,
+          builder: (_, b, _) => MaterialApp(
+            theme: ThemeData(brightness: b),
+            home: ValueListenableBuilder<bool>(
+              valueListenable: showBar,
+              builder: (_, visible, _) => visible
+                  ? Theme(
+                      data: dark,
+                      child: BottomBar(
+                        body: const SizedBox.expand(),
+                        child: BottomBarItems(
+                          children: const [
+                            BottomBarItem(
+                              icon: Icon(Icons.home),
+                              label: Text('Home'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const SizedBox.expand(),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final result = openPanel(tester, builder: shortPanel);
+      await tester.pumpAndSettle();
+      showBar.value = false;
+      await tester.pump();
+      appBrightness.value = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.dark,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await result, isNull);
+
+      final barKey = GlobalKey();
+      final movedToDark = ValueNotifier(false);
+      addTearDown(movedToDark.dispose);
+      appBrightness.value = Brightness.dark;
+      await tester.pumpWidget(
+        ValueListenableBuilder<Brightness>(
+          valueListenable: appBrightness,
+          builder: (_, b, _) => MaterialApp(
+            theme: ThemeData(brightness: b),
+            home: ValueListenableBuilder<bool>(
+              valueListenable: movedToDark,
+              builder: (_, inDark, _) {
+                final bar = BottomBar(
+                  key: barKey,
+                  body: const SizedBox.expand(),
+                  child: BottomBarItems(
+                    children: const [
+                      BottomBarItem(
+                        icon: Icon(Icons.home),
+                        label: Text('Home'),
+                      ),
+                    ],
+                  ),
+                );
+                return inDark
+                    ? Theme(data: dark, child: bar)
+                    : Theme(data: light, child: bar);
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final second = openPanel(tester, builder: shortPanel);
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.light,
+      );
+      movedToDark.value = true;
+      appBrightness.value = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.dark,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await second, isNull);
+    },
+  );
+
+  testWidgets(
+    'handoff between two panels uses the current theme around the bar',
+    (tester) async {
+      useView(tester);
+      final dark = ThemeData(brightness: Brightness.dark);
+      final seededLight = ThemeData(
+        colorSchemeSeed: const Color(0xFF00796B),
+        brightness: Brightness.light,
+      );
+      final localTheme = ValueNotifier(dark);
+      addTearDown(localTheme.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.light),
+          home: ValueListenableBuilder<ThemeData>(
+            valueListenable: localTheme,
+            builder: (_, theme, _) => Theme(
+              data: theme,
+              child: BottomBar(
+                motion: const BottomBarMotion.curved(
+                  duration: Duration(milliseconds: 400),
+                  curve: Curves.linear,
+                ),
+                body: const SizedBox.expand(),
+                child: BottomBarItems(
+                  children: const [
+                    BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final first = openPanel(
+        tester,
+        builder: (_) => const SizedBox(height: 80, child: Text('First')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('First'))).brightness,
+        Brightness.dark,
+      );
+
+      Navigator.of(tester.element(find.text('First'))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      localTheme.value = seededLight;
+      await tester.pump();
+
+      final second = openPanel(
+        tester,
+        builder: (_) => const SizedBox(height: 80, child: Text('Second')),
+      );
+      await tester.pumpAndSettle();
+      final secondTheme = Theme.of(tester.element(find.text('Second')));
+      expect(secondTheme.brightness, Brightness.light);
+      expect(secondTheme.colorScheme.primary, seededLight.colorScheme.primary);
+      expect(await first, isNull);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(await second, isNull);
+    },
+  );
+
+  testWidgets(
+    'MaterialApp.builder Theme above the navigator is inherited and updates live',
+    (tester) async {
+      useView(tester);
+      final builderBrightness = ValueNotifier(Brightness.dark);
+      addTearDown(builderBrightness.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(brightness: Brightness.light),
+          builder: (_, child) => ValueListenableBuilder<Brightness>(
+            valueListenable: builderBrightness,
+            builder: (_, b, _) => Theme(
+              data: ThemeData(brightness: b),
+              child: child!,
+            ),
+          ),
+          home: BottomBar(
+            body: const SizedBox.expand(),
+            child: BottomBarItems(
+              children: const [
+                BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      openPanel(tester, builder: shortPanel);
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.dark,
+      );
+
+      builderBrightness.value = Brightness.light;
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Short'))).brightness,
+        Brightness.light,
+      );
+    },
+  );
+
   testWidgets('throws when there is no BottomBar above or below the context', (
     tester,
   ) async {
@@ -1738,6 +2230,45 @@ void main() {
       throwsA(isA<FlutterError>()),
     );
   });
+}
+
+class _CountingNavigator extends Navigator {
+  const _CountingNavigator({super.key, super.onGenerateRoute});
+
+  @override
+  NavigatorState createState() => _CountingNavigatorState();
+}
+
+class _CountingNavigatorState extends NavigatorState {
+  int dependencyChanges = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    dependencyChanges++;
+  }
+}
+
+class _DenseMaterialLocalizations extends DefaultMaterialLocalizations {
+  const _DenseMaterialLocalizations();
+
+  @override
+  ScriptCategory get scriptCategory => ScriptCategory.dense;
+}
+
+class _DenseLocalizationsDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _DenseLocalizationsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) async =>
+      const _DenseMaterialLocalizations();
+
+  @override
+  bool shouldReload(_DenseLocalizationsDelegate old) => false;
 }
 
 void _ignoreIndex(int _) {}
