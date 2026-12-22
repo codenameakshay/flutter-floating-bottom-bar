@@ -107,7 +107,7 @@ BottomBarThemeData material3FlexiblePreset({
     // 64 tall: 6, the 32 indicator, 4, the 16 label and 6.
     padding: const EdgeInsets.only(top: 10, bottom: 6),
     iconLabelGap: (_m3IndicatorHeight - _m3IconSize) / 2 + _m3LabelGap,
-    sideLabelWidth: 600,
+    sideLabelBreakpoint: 600,
     // 64 tall: 12, the 40 indicator and 12. The indicator ends 16 past the
     // icon and the label.
     sideLabelPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
@@ -153,7 +153,7 @@ BottomBarThemeData material3ToolbarPreset({ColorScheme? vibrant}) {
       labelStyle: _m3LabelStyle,
       // 64 tall: 12, the 40 container and 12.
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 20),
-      sideLabelWidth: 0,
+      sideLabelBreakpoint: 0,
       inkBorderRadius: _capsule,
       indicator: vibrant == null
           ? const BottomBarIndicator.container(size: Size.square(40))

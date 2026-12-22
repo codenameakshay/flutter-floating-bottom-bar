@@ -99,7 +99,7 @@ sealed class BottomBarIndicator {
   /// [color]). The selected label sits outside the capsule and takes
   /// `colorScheme.onSurface`. [size] defaults to 64 by 32.
   ///
-  /// Where [BottomBarItemThemeData.sideLabelWidth] puts the label beside the
+  /// Where [BottomBarItemThemeData.sideLabelBreakpoint] puts the label beside the
   /// icon, the capsule covers both, at least 40 tall, with the side padding
   /// [size] gives the icon. The label then takes [foregroundColor] too.
   const factory BottomBarIndicator.container({

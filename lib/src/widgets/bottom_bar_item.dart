@@ -68,7 +68,7 @@ class BottomBarItem extends StatelessWidget {
   final Widget? selectedIcon;
 
   /// Optional label rendered below the icon, or beside it in a row at least
-  /// [BottomBarItemThemeData.sideLabelWidth] wide.
+  /// [BottomBarItemThemeData.sideLabelBreakpoint] wide.
   ///
   /// Styled with `textTheme.labelSmall` (or [BottomBarItemThemeData.labelStyle])
   /// tinted to [color] or [selectedColor].

@@ -248,11 +248,11 @@ class BottomBarItems extends StatelessWidget {
           BottomBarLabelBehavior.alwaysShow,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final sideLabelWidth = itemThemeOf(context).sideLabelWidth;
+          final sideLabelBreakpoint = itemThemeOf(context).sideLabelBreakpoint;
           final sideLabels =
-              sideLabelWidth != null &&
+              sideLabelBreakpoint != null &&
               constraints.hasBoundedWidth &&
-              constraints.maxWidth >= sideLabelWidth;
+              constraints.maxWidth >= sideLabelBreakpoint;
           Widget withItemHeight(Widget child) => BottomBarItemHeightScope(
             minHeight: constraints.hasTightHeight && constraints.maxHeight > 48
                 ? constraints.maxHeight
@@ -295,7 +295,7 @@ class BottomBarItems extends StatelessWidget {
                 ),
             ]),
           );
-          if (sideLabelWidth == null) return withItemHeight(expanded);
+          if (sideLabelBreakpoint == null) return withItemHeight(expanded);
           final spare =
               constraints.maxWidth -
               children.length * _sideLabelItemWidth -

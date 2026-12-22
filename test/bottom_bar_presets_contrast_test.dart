@@ -63,7 +63,7 @@ final _presets =
       'material3Flexible, side labels': (
         theme: (_) => _withItems(
           BottomBarThemeData.material3Flexible(),
-          const BottomBarItemThemeData(sideLabelWidth: 0),
+          const BottomBarItemThemeData(sideLabelBreakpoint: 0),
         ),
         selectedFill: (cs, bar) => cs.secondaryContainer,
       ),

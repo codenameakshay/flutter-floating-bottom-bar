@@ -61,7 +61,7 @@ class BottomBarItemThemeData {
     this.selectedLabelStyle,
     this.padding,
     this.iconLabelGap,
-    this.sideLabelWidth,
+    this.sideLabelBreakpoint,
     this.sideLabelPadding,
     this.inkBorderRadius,
     this.overlayColor,
@@ -127,9 +127,9 @@ class BottomBarItemThemeData {
   /// [BottomBarIndicator.container] then covers the icon and the label.
   ///
   /// A column ([Axis.vertical]) and an item outside a row ignore it.
-  final double? sideLabelWidth;
+  final double? sideLabelBreakpoint;
 
-  /// Padding around the icon and label while [sideLabelWidth] puts them side
+  /// Padding around the icon and label while [sideLabelBreakpoint] puts them side
   /// by side. Defaults to [padding].
   final EdgeInsetsGeometry? sideLabelPadding;
 
@@ -195,7 +195,7 @@ class BottomBarItemThemeData {
       selectedLabelStyle: other.selectedLabelStyle,
       padding: other.padding,
       iconLabelGap: other.iconLabelGap,
-      sideLabelWidth: other.sideLabelWidth,
+      sideLabelBreakpoint: other.sideLabelBreakpoint,
       sideLabelPadding: other.sideLabelPadding,
       inkBorderRadius: other.inkBorderRadius,
       overlayColor: other.overlayColor,
@@ -222,7 +222,7 @@ class BottomBarItemThemeData {
     TextStyle? selectedLabelStyle,
     EdgeInsetsGeometry? padding,
     double? iconLabelGap,
-    double? sideLabelWidth,
+    double? sideLabelBreakpoint,
     EdgeInsetsGeometry? sideLabelPadding,
     BorderRadius? inkBorderRadius,
     WidgetStateProperty<Color?>? overlayColor,
@@ -245,7 +245,7 @@ class BottomBarItemThemeData {
       selectedLabelStyle: selectedLabelStyle ?? this.selectedLabelStyle,
       padding: padding ?? this.padding,
       iconLabelGap: iconLabelGap ?? this.iconLabelGap,
-      sideLabelWidth: sideLabelWidth ?? this.sideLabelWidth,
+      sideLabelBreakpoint: sideLabelBreakpoint ?? this.sideLabelBreakpoint,
       sideLabelPadding: sideLabelPadding ?? this.sideLabelPadding,
       inkBorderRadius: inkBorderRadius ?? this.inkBorderRadius,
       overlayColor: overlayColor ?? this.overlayColor,
@@ -264,7 +264,7 @@ class BottomBarItemThemeData {
   ///
   /// Colours, sizes, styles, padding and radii interpolate. [badge] and
   /// [centerAction] use their own `lerp` methods. [splashFactory],
-  /// [labelBehavior], [sideLabelWidth], [motion], [indicator],
+  /// [labelBehavior], [sideLabelBreakpoint], [motion], [indicator],
   /// [indicatorMotion] and [haptics] switch at `t == 0.5`.
   static BottomBarItemThemeData? lerp(
     BottomBarItemThemeData? a,
@@ -289,7 +289,9 @@ class BottomBarItemThemeData {
       ),
       padding: EdgeInsetsGeometry.lerp(a.padding, b.padding, t),
       iconLabelGap: lerpDouble(a.iconLabelGap, b.iconLabelGap, t),
-      sideLabelWidth: first ? a.sideLabelWidth : b.sideLabelWidth,
+      sideLabelBreakpoint: first
+          ? a.sideLabelBreakpoint
+          : b.sideLabelBreakpoint,
       sideLabelPadding: EdgeInsetsGeometry.lerp(
         a.sideLabelPadding,
         b.sideLabelPadding,
@@ -334,7 +336,7 @@ class BottomBarItemThemeData {
         other.selectedLabelStyle == selectedLabelStyle &&
         other.padding == padding &&
         other.iconLabelGap == iconLabelGap &&
-        other.sideLabelWidth == sideLabelWidth &&
+        other.sideLabelBreakpoint == sideLabelBreakpoint &&
         other.sideLabelPadding == sideLabelPadding &&
         other.inkBorderRadius == inkBorderRadius &&
         other.overlayColor == overlayColor &&
@@ -359,7 +361,7 @@ class BottomBarItemThemeData {
     selectedLabelStyle,
     padding,
     iconLabelGap,
-    sideLabelWidth,
+    sideLabelBreakpoint,
     sideLabelPadding,
     inkBorderRadius,
     overlayColor,

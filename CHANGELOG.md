@@ -9,7 +9,7 @@
   standard colours or, with `vibrant: colorScheme`, the vibrant ones. Both are
   in the presets demo and the configurator.
 
-- Add `BottomBarItemThemeData.sideLabelWidth`, the row width from which labels
+- Add `BottomBarItemThemeData.sideLabelBreakpoint`, the row width from which labels
   sit beside their icons, and `sideLabelPadding`. Both default to null, which
   keeps labels below as before. `BottomBarIndicator.container` covers the icon
   and the label when they sit side by side.

@@ -110,7 +110,7 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// is 56 x 32 behind the icon. From 600 the label moves beside the icon,
   /// the stadium is 40 tall around both, and the items sit in the centre, at
   /// most 140 wide each. Change the width with
-  /// [BottomBarItemThemeData.sideLabelWidth].
+  /// [BottomBarItemThemeData.sideLabelBreakpoint].
   ///
   /// The selected icon takes `onSecondaryContainer`. The selected label takes
   /// `secondary` below the icon and `onSecondaryContainer` beside it.
@@ -123,7 +123,7 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
   /// ```dart
   /// BottomBarThemeData.material3Flexible().merge(
   ///   const BottomBarThemeData(
-  ///     items: BottomBarItemThemeData(sideLabelWidth: 840),
+  ///     items: BottomBarItemThemeData(sideLabelBreakpoint: 840),
   ///   ),
   /// )
   /// ```

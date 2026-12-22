@@ -299,10 +299,10 @@ void main() {
     });
   });
 
-  group('sideLabelWidth', () {
+  group('sideLabelBreakpoint', () {
     BottomBarThemeData side(double? width) => BottomBarThemeData(
       layout: const BottomBarLayout.adaptive(maxWidth: 560),
-      items: BottomBarItemThemeData(sideLabelWidth: width),
+      items: BottomBarItemThemeData(sideLabelBreakpoint: width),
     );
 
     testWidgets('null keeps labels below at any width', (tester) async {
@@ -384,18 +384,18 @@ void main() {
 
     test('copyWith, merge, equality and lerp cover both fields', () {
       const a = BottomBarItemThemeData(
-        sideLabelWidth: 600,
+        sideLabelBreakpoint: 600,
         sideLabelPadding: EdgeInsets.all(4),
       );
       const b = BottomBarItemThemeData(
-        sideLabelWidth: 840,
+        sideLabelBreakpoint: 840,
         sideLabelPadding: EdgeInsets.all(8),
       );
       const empty = BottomBarItemThemeData();
-      expect(empty.copyWith(sideLabelWidth: 600), isNot(empty));
+      expect(empty.copyWith(sideLabelBreakpoint: 600), isNot(empty));
       expect(
         empty.copyWith(
-          sideLabelWidth: 600,
+          sideLabelBreakpoint: 600,
           sideLabelPadding: const EdgeInsets.all(4),
         ),
         a,
@@ -407,10 +407,10 @@ void main() {
       expect(empty.merge(a), a);
       expect(a.copyWith(sideLabelPadding: EdgeInsets.zero), isNot(a));
       final early = BottomBarItemThemeData.lerp(a, b, 0.25)!;
-      expect(early.sideLabelWidth, 600);
+      expect(early.sideLabelBreakpoint, 600);
       expect(early.sideLabelPadding, const EdgeInsets.all(5));
       final late = BottomBarItemThemeData.lerp(a, b, 0.75)!;
-      expect(late.sideLabelWidth, 840);
+      expect(late.sideLabelBreakpoint, 840);
       expect(late.sideLabelPadding, const EdgeInsets.all(7));
     });
   });
