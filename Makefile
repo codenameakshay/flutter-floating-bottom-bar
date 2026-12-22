@@ -84,6 +84,14 @@ check: format-check analyze test gallery-check ## Format check + analyze + test 
 	@echo "  make goldens-update  regenerate them in Docker"
 
 # ---------------------------------------------------------------------------
+# Benchmark
+# ---------------------------------------------------------------------------
+
+.PHONY: bench
+bench: ## Print the bar's frame times from a macOS profile build (2 minutes)
+	FLUTTER="$(FLUTTER)" ./example/benchmark/run.sh
+
+# ---------------------------------------------------------------------------
 # Goldens and the gallery (pinned Linux setup in Docker, see CONTRIBUTING.md)
 # ---------------------------------------------------------------------------
 
