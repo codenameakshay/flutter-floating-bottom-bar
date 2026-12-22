@@ -38,6 +38,29 @@ jobs:
       - name: Validate pub publish archive
         run: flutter pub publish --dry-run
 
+  web:
+    # The build pages.yml deploys, so a page that does not compile to wasm
+    # fails here and not after the merge.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.4'
+          channel: stable
+          cache: true
+
+      - name: Install example dependencies
+        working-directory: example
+        run: flutter pub get
+
+      - name: Build web playground
+        working-directory: example
+        run: flutter build web --release --wasm --base-href /flutter-floating-bottom-bar/
+
   goldens:
     # Goldens render and are checked only here, on the pinned Linux image that
     # `make goldens` uses locally.

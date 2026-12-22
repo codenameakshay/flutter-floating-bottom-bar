@@ -84,6 +84,17 @@ check: format-check analyze test gallery-check ## Format check + analyze + test 
 	@echo "  make goldens-update  regenerate them in Docker"
 
 # ---------------------------------------------------------------------------
+# Benchmark
+# ---------------------------------------------------------------------------
+
+# Xcode 27 rejects the macOS 10.15 target the example asks for.
+.PHONY: bench
+bench: ## Print the bar's frame times in a macOS profile build (about 2 minutes)
+	cd $(APP_DIR) && FLUTTER_XCODE_MACOSX_DEPLOYMENT_TARGET=12.0 \
+		$(FLUTTER) build macos --profile -t benchmark/frame_times.dart
+	$(APP_DIR)/build/macos/Build/Products/Profile/*.app/Contents/MacOS/*
+
+# ---------------------------------------------------------------------------
 # Goldens and the gallery (pinned Linux setup in Docker, see CONTRIBUTING.md)
 # ---------------------------------------------------------------------------
 

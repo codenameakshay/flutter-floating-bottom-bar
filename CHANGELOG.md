@@ -1,6 +1,23 @@
 ## Unreleased
 
+### Performance
+
+- Stop a bar with side pieces from redrawing after it has settled. When the
+  bar's height follows its width, as with long labels on a narrow screen, it
+  drew 18 to 36 extra frames, and at some widths it never stopped. It now
+  settles in its first frame.
+
+- Repaint less while the bar moves. The page no longer repaints when the bar
+  hides, shows, minimizes or changes tab, and a bar without a `surface` no
+  longer repaints its content on every frame of a hide and show. With
+  `followScroll` the bar and the back-to-top button no longer rebuild on
+  every frame of the drag. No API change.
+
 ### Tooling
+
+- Add `make bench`, which prints the bar's frame build and raster times from
+  a macOS profile build, and build the playground for web with `--wasm` on
+  every pull request.
 
 - Add a golden gallery page at `/gallery/`, next to the playground. It shows
   every golden test as an image, grouped by feature. Goldens now draw real
