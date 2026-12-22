@@ -10,7 +10,9 @@ import '../internal/bottom_bar_item_height.dart';
 import '../internal/focus_ring.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/label_text_scale.dart';
+import '../internal/minimize.dart' show CompactPillButton, itemName, labelText;
 import '../internal/reduce_motion.dart';
+import '../internal/semantics_only.dart';
 import '../internal/tab_position.dart';
 import 'bottom_bar_badge.dart';
 import 'bottom_bar_indicator.dart';
@@ -408,17 +410,7 @@ class _ItemViewState extends State<_ItemView>
       }
     }
 
-    final textLabel = currentLabel is Text
-        ? currentLabel.semanticsLabel ??
-              currentLabel.data ??
-              currentLabel.textSpan?.toPlainText(includePlaceholders: false)
-        : null;
-    final name =
-        item.semanticLabel ??
-        [
-          item.tooltip,
-          textLabel,
-        ].nonNulls.where((n) => n.isNotEmpty).firstOrNull;
+    final name = itemName(item);
     final badgeLabel = badge is BottomBarBadge
         ? badgeSemanticsLabel(badge, BottomBarLocalizations.of(context))
         : null;
@@ -442,7 +434,7 @@ class _ItemViewState extends State<_ItemView>
                         currentLabel.textScaler != null &&
                         currentLabel.textScaler!.scale(100) / 100 >
                             maxLabelTextScale))
-            ? textLabel
+            ? labelText(currentLabel)
             : null);
 
     // The indicator drives colour and icon on the reveal path; the item
@@ -595,21 +587,7 @@ class _ItemViewState extends State<_ItemView>
         stack,
         // Names the item when neither it nor a Text label does.
         if (currentLabel != null && labelShown <= 0 && name == null)
-          Align(
-            widthFactor: 0,
-            heightFactor: 0,
-            child: TickerMode(
-              enabled: false,
-              child: Visibility(
-                visible: false,
-                maintainState: true,
-                maintainAnimation: true,
-                maintainSize: true,
-                maintainSemantics: true,
-                child: labelChild,
-              ),
-            ),
-          ),
+          SemanticsOnly(child: labelChild),
         if (currentLabel != null && labelShown > 0) ...[
           sideLabel
               ? SizedBox(width: _sideLabelGap * labelShown)
@@ -720,13 +698,18 @@ class _ItemViewState extends State<_ItemView>
 }
 
 /// Whether the item at [context] is a [BottomBar.leading] or
-/// [BottomBar.trailing] piece that may take the whole row's width. Such an
-/// item is as wide as its content, or the pill would get no room.
+/// [BottomBar.trailing] piece, or the [BottomBar.compactChild], that may take
+/// the whole row's width. Such an item is as wide as its content, or the bar
+/// would get no room and the pill would be as wide as the bar.
 bool _isSidePiece(BuildContext context) {
   if (BottomBarItemsScope.maybeOf(context) != null) return false;
   var sidePiece = false;
   context.visitAncestorElements((ancestor) {
     final widget = ancestor.widget;
+    if (widget is CompactPillButton) {
+      sidePiece = true;
+      return false;
+    }
     if (widget is BarSurface) {
       sidePiece =
           widget.key == const ValueKey('leading') ||

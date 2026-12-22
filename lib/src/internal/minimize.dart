@@ -10,6 +10,7 @@ import '../widgets/bottom_bar_items.dart';
 import 'bar_surface.dart';
 import 'focus_ring.dart';
 import 'item_theme_scope.dart';
+import 'semantics_only.dart';
 
 // The full bar holds on while it shrinks and the pill comes in early, so the
 // glass always shows one of them while they cross.
@@ -40,21 +41,32 @@ BottomBarItem? selectedItemOf(Widget child) {
   return parts.any((part) => part?.key is GlobalKey) ? null : item;
 }
 
-/// What a screen reader says for [item], badge included.
+/// The text of a [Text] [label], or null for any other widget.
+String? labelText(Widget? label) => label is Text
+    ? label.semanticsLabel ??
+          label.data ??
+          label.textSpan?.toPlainText(includePlaceholders: false)
+    : null;
+
+/// [item]'s accessible name, or null when only the semantics of its icon and
+/// a custom label name it.
+String? itemName(BottomBarItem item) =>
+    item.semanticLabel ??
+    [
+      item.tooltip,
+      labelText(item.label),
+    ].nonNulls.where((name) => name.isNotEmpty).firstOrNull;
+
+/// What a screen reader says for [item], badge included, or null when it has
+/// no [itemName].
 String? itemSemanticsLabel(BottomBarItem item, BottomBarLocalizations strings) {
-  final label = item.label;
-  final base =
-      item.semanticLabel ??
-      item.tooltip ??
-      (label is Text
-          ? label.semanticsLabel ?? label.data ?? label.textSpan?.toPlainText()
-          : null);
+  final name = itemName(item);
+  if (name == null) return null;
   final badge = item.badge;
   final badgeLabel = badge is BottomBarBadge
       ? badgeSemanticsLabel(badge, strings)
       : null;
-  if (base == null || badgeLabel == null) return base ?? badgeLabel;
-  return '$base, $badgeLabel';
+  return [if (name.isNotEmpty) name, ?badgeLabel].join(', ');
 }
 
 /// The selected item's icon and badge, as the default compact pill shows it.
@@ -67,6 +79,7 @@ class DefaultCompactPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = itemThemeOf(context);
     final badge = item.badge;
+    final label = item.label;
     return SizedBox.square(
       dimension: 48,
       child: Center(
@@ -83,6 +96,11 @@ class DefaultCompactPill extends StatelessWidget {
               ),
               child: item.selectedIcon ?? item.icon,
             ),
+            // The full bar keeps its own copy, which a GlobalKey forbids.
+            if (label != null &&
+                label.key is! GlobalKey &&
+                itemName(item) == null)
+              SemanticsOnly(child: label),
             if (badge is BottomBarBadge)
               Positioned.fill(child: badge)
             else if (badge != null)
