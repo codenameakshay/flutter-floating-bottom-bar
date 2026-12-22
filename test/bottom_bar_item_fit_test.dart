@@ -5,37 +5,81 @@ import 'package:material_ui/material_ui.dart';
 
 const _screen = Size(390, 844);
 
+void _setViewport(WidgetTester tester, [Size size = _screen]) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Widget _app({
+  required Widget child,
+  Widget? leading,
+  Widget? trailing,
+  Widget? accessory,
+  Widget body = const SizedBox.expand(),
+  BottomBarController? controller,
+  BottomBarLayout? layout,
+  BottomBarThemeData? theme,
+  ThemeData? appTheme,
+  EdgeInsets inset = EdgeInsets.zero,
+  double textScale = 1,
+  TextDirection direction = TextDirection.ltr,
+}) {
+  Widget home = BottomBar(
+    controller: controller,
+    layout: layout,
+    theme: theme,
+    leading: leading,
+    trailing: trailing,
+    accessory: accessory,
+    body: body,
+    child: child,
+  );
+  if (appTheme != null) {
+    home = Theme(data: appTheme, child: home);
+  }
+  return MaterialApp(
+    builder: (context, home) => MediaQuery(
+      data: MediaQuery.of(context).copyWith(
+        padding: inset,
+        viewPadding: inset,
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: Directionality(textDirection: direction, child: home!),
+    ),
+    home: home,
+  );
+}
+
 Future<void> _pump(
   WidgetTester tester, {
   required Widget child,
   Widget? leading,
   Widget? trailing,
+  Widget? accessory,
+  Widget body = const SizedBox.expand(),
+  BottomBarController? controller,
   BottomBarLayout? layout,
+  BottomBarThemeData? theme,
   EdgeInsets inset = EdgeInsets.zero,
   double textScale = 1,
   Size size = _screen,
   TextDirection direction = TextDirection.ltr,
 }) async {
-  tester.view.physicalSize = size;
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
+  _setViewport(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, home) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          padding: inset,
-          viewPadding: inset,
-          textScaler: TextScaler.linear(textScale),
-        ),
-        child: Directionality(textDirection: direction, child: home!),
-      ),
-      home: BottomBar(
-        layout: layout,
-        leading: leading,
-        trailing: trailing,
-        body: const SizedBox.expand(),
-        child: child,
-      ),
+    _app(
+      controller: controller,
+      layout: layout,
+      theme: theme,
+      leading: leading,
+      trailing: trailing,
+      accessory: accessory,
+      body: body,
+      inset: inset,
+      textScale: textScale,
+      direction: direction,
+      child: child,
     ),
   );
   await tester.pumpAndSettle();
@@ -57,11 +101,30 @@ Widget _row({
   ],
 );
 
-/// The painted rect of the row's underline or dot, on screen.
-Rect _indicatorRect(WidgetTester tester) {
-  final track = tester.allRenderObjects.firstWhere(
-    (o) => o.runtimeType.toString() == 'RenderIndicatorTrack',
-  );
+RenderBox _indicatorTrack(WidgetTester tester, {Finder? of}) {
+  if (of != null) {
+    RenderBox? found;
+    void visit(RenderObject node) {
+      if (found != null) return;
+      if (node.runtimeType.toString() == 'RenderIndicatorTrack') {
+        found = node as RenderBox;
+        return;
+      }
+      node.visitChildren(visit);
+    }
+
+    visit(tester.renderObject(of));
+    return found!;
+  }
+  return tester.allRenderObjects.firstWhere(
+        (o) => o.runtimeType.toString() == 'RenderIndicatorTrack',
+      )
+      as RenderBox;
+}
+
+/// The painted rect of the row's underline or dot, in track coordinates.
+Rect _localIndicatorRect(WidgetTester tester, {Finder? of}) {
+  final track = _indicatorTrack(tester, of: of);
   final shapes = <RRect>[];
   expect(
     track,
@@ -70,10 +133,14 @@ Rect _indicatorRect(WidgetTester tester) {
       return true;
     }),
   );
-  return shapes.first.outerRect.shift(
-    (track as RenderBox).localToGlobal(Offset.zero),
-  );
+  return shapes.first.outerRect;
 }
+
+/// The painted rect of the row's underline or dot, on screen.
+Rect _indicatorRect(WidgetTester tester, {Finder? of}) => _localIndicatorRect(
+  tester,
+  of: of,
+).shift(_indicatorTrack(tester, of: of).localToGlobal(Offset.zero));
 
 void main() {
   group('an item beside the pill', () {
@@ -127,11 +194,72 @@ void main() {
           ),
           80.0,
         ),
+        (
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 120, maxWidth: 120),
+            child: const Align(child: BottomBarItem(icon: bag)),
+          ),
+          120.0,
+        ),
+        (
+          const SizedBox(
+            width: 120,
+            child: Align(child: BottomBarItem(icon: bag)),
+          ),
+          120.0,
+        ),
       ]) {
         await _pump(tester, trailing: piece, child: _row());
         expect(tester.getSize(find.byType(BottomBarItem).last).width, width);
       }
     });
+
+    for (final direction in TextDirection.values) {
+      testWidgets(
+        'aligns label within a fixed SizedBox width like ConstrainedBox, '
+        '${direction.name}',
+        (tester) async {
+          for (final label in const <Widget>[
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text('Bag'),
+            ),
+            Text('Bag', textAlign: TextAlign.start),
+          ]) {
+            final item = BottomBarItem(icon: bag, label: label);
+            await _pump(
+              tester,
+              direction: direction,
+              trailing: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 120, maxWidth: 120),
+                child: item,
+              ),
+              child: _row(),
+            );
+            final reference = tester.getRect(find.text('Bag'));
+            final refItem = tester.getRect(find.byType(BottomBarItem).last);
+
+            await _pump(
+              tester,
+              direction: direction,
+              trailing: SizedBox(width: 120, child: item),
+              child: _row(),
+            );
+            final actual = tester.getRect(find.text('Bag'));
+            final actualItem = tester.getRect(find.byType(BottomBarItem).last);
+
+            expect(actual.width, closeTo(reference.width, 0.01));
+            if (direction == TextDirection.ltr) {
+              expect(actual.left, closeTo(actualItem.left + 8, 0.01));
+              expect(reference.left, closeTo(refItem.left + 8, 0.01));
+            } else {
+              expect(actual.right, closeTo(actualItem.right - 8, 0.01));
+              expect(reference.right, closeTo(refItem.right - 8, 0.01));
+            }
+          }
+        },
+      );
+    }
   });
 
   testWidgets('an item outside a row still fills the width it gets', (
@@ -290,5 +418,215 @@ void main() {
         }
       }
     });
+
+    const toggleIndicators = {
+      'underline': BottomBarIndicator.underline(),
+      'dot': BottomBarIndicator.dot(),
+    };
+
+    for (final MapEntry(key: name, value: indicator)
+        in toggleIndicators.entries) {
+      testWidgets(
+        '$name updates immediately when BottomBar.layout toggles docked',
+        (tester) async {
+          _setViewport(tester);
+          const docked = BottomBarLayout.docked();
+          final pairs = [
+            (
+              const BottomBarLayout(width: double.infinity, offset: 0),
+              docked,
+              null,
+            ),
+            (
+              docked.copyWith(docked: false),
+              docked,
+              const BottomBarThemeData(
+                barDecoration: BoxDecoration(color: Color(0xFFFFFFFF)),
+              ),
+            ),
+          ];
+          for (final (floating, dockedLayout, barTheme) in pairs) {
+            final row = _row(indicator: indicator);
+            for (final layout in [floating, dockedLayout, floating]) {
+              await tester.pumpWidget(
+                _app(layout: layout, theme: barTheme, child: row),
+              );
+              final item = tester.getRect(find.byType(BottomBarItem).first);
+              final rect = _indicatorRect(tester);
+              if (layout.docked) {
+                expect(rect.bottom, lessThanOrEqualTo(_screen.height));
+              } else {
+                expect(rect.top, closeTo(item.bottom, 0.01));
+              }
+            }
+          }
+        },
+      );
+
+      testWidgets(
+        '$name updates immediately when BottomBar.theme toggles docked',
+        (tester) async {
+          _setViewport(tester);
+          const floating = BottomBarThemeData(
+            layout: BottomBarLayout(width: double.infinity, offset: 0),
+          );
+          const docked = BottomBarThemeData(layout: BottomBarLayout.docked());
+          final row = _row(indicator: indicator);
+          for (final barTheme in [floating, docked, floating]) {
+            await tester.pumpWidget(_app(theme: barTheme, child: row));
+            final item = tester.getRect(find.byType(BottomBarItem).first);
+            final rect = _indicatorRect(tester);
+            if (barTheme.layout!.docked) {
+              expect(rect.bottom, lessThanOrEqualTo(_screen.height));
+            } else {
+              expect(rect.top, closeTo(item.bottom, 0.01));
+            }
+          }
+        },
+      );
+
+      testWidgets(
+        '$name updates from ThemeData extension and across a nested Theme',
+        (tester) async {
+          _setViewport(tester);
+          const floating = BottomBarLayout(width: double.infinity, offset: 0);
+          const docked = BottomBarLayout.docked();
+          final row = _row(indicator: indicator);
+          for (final layout in [floating, docked, floating]) {
+            await tester.pumpWidget(
+              _app(
+                appTheme: ThemeData(
+                  extensions: [BottomBarThemeData(layout: layout)],
+                ),
+                child: row,
+              ),
+            );
+            final item = tester.getRect(find.byType(BottomBarItem).first);
+            final rect = _indicatorRect(tester);
+            if (layout.docked) {
+              expect(rect.bottom, lessThanOrEqualTo(_screen.height));
+            } else {
+              expect(rect.top, closeTo(item.bottom, 0.01));
+            }
+          }
+
+          final nested = Theme(
+            data: ThemeData(),
+            child: _row(indicator: indicator),
+          );
+          for (final layout in [docked, floating, docked]) {
+            await tester.pumpWidget(
+              _app(
+                appTheme: ThemeData(
+                  extensions: [BottomBarThemeData(layout: layout)],
+                ),
+                child: nested,
+              ),
+            );
+            final item = tester.getRect(find.byType(BottomBarItem).first);
+            final rect = _indicatorRect(tester);
+            if (layout.docked) {
+              expect(rect.bottom, lessThanOrEqualTo(_screen.height));
+            } else {
+              expect(rect.top, closeTo(item.bottom, 0.01));
+            }
+          }
+        },
+      );
+    }
+
+    for (final MapEntry(key: name, value: indicator)
+        in toggleIndicators.entries) {
+      testWidgets('$name keeps its local floor while minimizing', (
+        tester,
+      ) async {
+        final controller = BottomBarController();
+        addTearDown(controller.dispose);
+        await _pump(
+          tester,
+          controller: controller,
+          layout: const BottomBarLayout.docked(),
+          child: _row(indicator: indicator),
+        );
+        final restingTop = _localIndicatorRect(tester).top;
+
+        controller.minimize();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+
+        expect(_localIndicatorRect(tester).top, closeTo(restingTop, 0.01));
+      });
+
+      testWidgets(
+        '$name keeps its local floor during BottomBarSwitcher morph',
+        (tester) async {
+          await _pump(
+            tester,
+            layout: const BottomBarLayout.docked(),
+            child: BottomBarSwitcher(child: _row(indicator: indicator)),
+          );
+          final restingTop = _localIndicatorRect(tester).top;
+
+          await tester.pumpWidget(
+            _app(
+              layout: const BottomBarLayout.docked(),
+              child: const BottomBarSwitcher(
+                child: SizedBox(height: 32, width: 390),
+              ),
+            ),
+          );
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 80));
+          expect(_localIndicatorRect(tester).top, closeTo(restingTop, 0.01));
+
+          await tester.pump(const Duration(milliseconds: 40));
+          expect(_localIndicatorRect(tester).top, closeTo(restingTop, 0.01));
+        },
+      );
+
+      testWidgets('$name floor survives a singular transform', (tester) async {
+        await _pump(
+          tester,
+          layout: const BottomBarLayout.docked(),
+          child: Transform.scale(scale: 0, child: _row(indicator: indicator)),
+        );
+        expect(_localIndicatorRect(tester).top, greaterThanOrEqualTo(0));
+      });
+    }
+
+    testWidgets(
+      'dot in a vertical BottomBarItems is not clamped in a docked bar',
+      (tester) async {
+        await _pump(
+          tester,
+          layout: const BottomBarLayout.docked(),
+          child: SizedBox(
+            height: 120,
+            child: BottomBarItems(
+              direction: Axis.vertical,
+              selectedIndex: 4,
+              onSelected: (_) {},
+              indicator: const BottomBarIndicator.dot(),
+              children: [
+                for (var i = 0; i < 5; i++)
+                  BottomBarItem(
+                    icon: const Icon(Icons.circle),
+                    label: Text('Tab $i'),
+                  ),
+              ],
+            ),
+          ),
+        );
+        final track = _indicatorTrack(tester);
+        final item = tester.renderObject<RenderBox>(
+          find.byType(BottomBarItem).at(4),
+        );
+        final itemRect = MatrixUtils.transformRect(
+          item.getTransformTo(track),
+          Offset.zero & item.size,
+        );
+        expect(_localIndicatorRect(tester).top, closeTo(itemRect.bottom, 0.01));
+      },
+    );
   });
 }

@@ -3,7 +3,7 @@
 ### Fixes
 
 - Read an item with a custom (non-`Text`) label before its `BottomBarBadge`,
-  as in "Inbox, 3 new". The label names the item while it is hidden too.
+  also while the label is hidden.
 
 - Keep item content centred in a bar shorter than it, such as 24, instead
   of overflowing.

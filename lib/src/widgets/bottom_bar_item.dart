@@ -264,6 +264,7 @@ class _ItemViewState extends State<_ItemView>
   Widget build(BuildContext context) {
     final theme = itemThemeOf(context);
     final selection = BottomBarItemSelectionScope.maybeOf(context);
+    final sidePiece = _isSidePiece(context);
     final pressedScale = theme.pressedScale ?? 1;
     return ListenableBuilder(
       listenable: Listenable.merge([_selection, _press]),
@@ -272,6 +273,7 @@ class _ItemViewState extends State<_ItemView>
         theme: theme,
         selection: selection,
         selected: _selected,
+        sidePiece: sidePiece,
         t: _settledValue(_selection!, _selectionTarget!).clamp(0, 1),
         scale: pressedScale == 1 ? null : _settledValue(_press!, _pressTarget!),
       ),
@@ -285,6 +287,7 @@ class _ItemViewState extends State<_ItemView>
     required BottomBarItemThemeData theme,
     required BottomBarItemSelectionScope? selection,
     required bool selected,
+    required bool sidePiece,
     required double t,
     required double? scale,
   }) {
@@ -380,9 +383,14 @@ class _ItemViewState extends State<_ItemView>
     final textLabel = currentLabel is Text
         ? currentLabel.semanticsLabel ??
               currentLabel.data ??
-              currentLabel.textSpan?.toPlainText()
+              currentLabel.textSpan?.toPlainText(includePlaceholders: false)
         : null;
-    final name = item.semanticLabel ?? item.tooltip ?? textLabel;
+    final name =
+        item.semanticLabel ??
+        [
+          item.tooltip,
+          textLabel,
+        ].nonNulls.where((n) => n.isNotEmpty).firstOrNull;
     final badgeLabel = badge is BottomBarBadge
         ? badgeSemanticsLabel(badge, BottomBarLocalizations.of(context))
         : null;
@@ -397,7 +405,7 @@ class _ItemViewState extends State<_ItemView>
               .tabLabel(tabIndex: position.index + 1, tabCount: position.count);
     final accessibleLabel = name == null
         ? null
-        : [name, ?badgeLabel, ?tabLabel].join(', ');
+        : [if (name.isNotEmpty) name, ?badgeLabel, ?tabLabel].join(', ');
     final tooltip =
         item.tooltip ??
         (showLabel &&
@@ -446,6 +454,7 @@ class _ItemViewState extends State<_ItemView>
             heightFactor: labelShown,
             child: Opacity(
               opacity: labelShown,
+              alwaysIncludeSemantics: true,
               child: Transform.scale(scale: labelShown, child: child),
             ),
           );
@@ -484,11 +493,19 @@ class _ItemViewState extends State<_ItemView>
         children: [
           ExcludeSemantics(
             excluding: selected,
-            child: Opacity(opacity: 1 - t, child: icon),
+            child: Opacity(
+              opacity: 1 - t,
+              alwaysIncludeSemantics: true,
+              child: icon,
+            ),
           ),
           ExcludeSemantics(
             excluding: !selected,
-            child: Opacity(opacity: t, child: selectedIcon),
+            child: Opacity(
+              opacity: t,
+              alwaysIncludeSemantics: true,
+              child: selectedIcon,
+            ),
           ),
         ],
       );
@@ -514,7 +531,11 @@ class _ItemViewState extends State<_ItemView>
         if (badge is BottomBarBadge)
           Positioned.fill(child: ExcludeSemantics(child: badge))
         else if (badge != null)
-          PositionedDirectional(top: -4, end: -4, child: badge),
+          PositionedDirectional(
+            top: -4,
+            end: -4,
+            child: ExcludeSemantics(child: badge),
+          ),
       ],
     );
 
@@ -547,7 +568,6 @@ class _ItemViewState extends State<_ItemView>
           : labelChild,
     );
 
-    final sidePiece = _isSidePiece(context);
     Widget labelSlot(Widget child) =>
         sidePiece ? child : _FillBoundedWidth(child: child);
     final column = Column(
@@ -690,7 +710,8 @@ bool _isSidePiece(BuildContext context) {
           widget.key == const ValueKey('trailing');
       return false;
     }
-    return !(widget is ConstrainedBox && widget.constraints.hasBoundedWidth);
+    return !(widget is SizedBox && widget.width != null ||
+        widget is ConstrainedBox && widget.constraints.hasBoundedWidth);
   });
   return sidePiece;
 }
