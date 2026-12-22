@@ -1557,7 +1557,9 @@ scrollable is eligible, it still shows the bar.
 Use `BottomBarLayout.adaptive(maxWidth: ...)` to fill available width up to a
 hard cap. Use `BottomBarLayout.docked()` for a full-width bar on the bottom
 edge. When deriving layouts, `copyWith(clearMaxWidth: true)` explicitly
-removes an existing cap.
+removes an existing cap. `effectiveAlignment`, `effectiveBorderRadius` and
+`resolveIconOffset(textDirection)` return the directional value when it is
+set, else the physical one.
 
 ### `copyWith` and null
 
@@ -1581,6 +1583,9 @@ For any other field, pass the value that means off, such as
 | `duration` | `Duration` | `500ms` in default Cupertino mode | Used for curved motion and scroll-to-boundary animation timing. |
 | `curve` | `Curve` | `Curves.easeOutCubic` | Used by curved motion and controller boundary scrolling. |
 | `cupertinoPreset` | `BottomBarCupertinoMotion` | `snappy` | Default Cupertino preset. |
+| `extraBounce` | `double` | `0` | Bounce added to the Cupertino preset, such as `0.04`. |
+| `snapToEnd` | `bool` | `true` | Lands a Cupertino spring exactly on its target when it settles. |
+| `motorMotion` | `Motion?` | `null` | The motion passed to `BottomBarMotion.motor()`. |
 | `transition` | `BottomBarTransition` | `slide` | Built-in transition when `transitionBuilder` is null. |
 | `transitionBuilder` | `Widget Function(BuildContext, Animation<double>, Widget)?` | `null` | Overrides the enum. Must preserve layout footprint and stay paint-only. |
 | `slideStart` | `Offset` | `Offset(0, 2)` | Hidden offset in bar sizes. For `slide`, measured from the owning `BottomBar` edge the bar slides toward, so `Offset(0, 1)` just hides the bar. For `slideAndFade`, measured from the bar's resting position. |
@@ -1645,6 +1650,10 @@ binding.
 - `visibility`: `shown`, `minimized` or `hidden`.
 - `visibleHeight`: what the bar covers in its current state: `barHeight`
   when shown, the pill's footprint when minimized, 0 when hidden.
+
+Its `bottomInset` is a plain number: the bottom safe-area inset that
+`barHeight` includes. Read the scope with `BottomBarScope.of(context)`, or
+`maybeOf` where there may be no bar.
 
 Use `BottomBarBodyPadding` when you want the common "reserve the bottom
 footprint for me" behavior without wiring your own `ValueListenableBuilder`.
