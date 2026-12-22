@@ -47,41 +47,12 @@ String? labelText(Widget? label) => label is Text
           label.textSpan?.toPlainText(includePlaceholders: false)
     : null;
 
-String _spanText(InlineSpan span) {
-  final parts = <String>[];
-  final buffer = StringBuffer();
-  void flush() {
-    if (buffer.isEmpty) return;
-    parts.add(buffer.toString());
-    buffer.clear();
-  }
-
-  void visit(InlineSpan span) {
-    switch (span) {
-      case TextSpan(:final semanticsLabel, :final text, :final children):
-        if (semanticsLabel ?? text case final String value) {
-          buffer.write(value);
-        }
-        children?.forEach(visit);
-      case WidgetSpan(:final child):
-        flush();
-        final text = customLabelText(child);
-        if (text.isNotEmpty) parts.add(text);
-    }
-  }
-
-  visit(span);
-  flush();
-  return parts.join('\n');
-}
-
 /// The text a custom [label] shows, one line for each piece, found without
 /// building it: the full bar has it mounted, and it may hold a [GlobalKey].
 /// Empty for a widget that builds its text itself.
 String customLabelText(Widget? label) => switch (label) {
-  Text(:final semanticsLabel, :final data, :final textSpan) =>
-    semanticsLabel ?? data ?? (textSpan == null ? '' : _spanText(textSpan)),
-  RichText(:final text) => _spanText(text),
+  Text() => labelText(label) ?? '',
+  RichText(:final text) => text.toPlainText(includePlaceholders: false),
   Icon(:final semanticLabel) => semanticLabel ?? '',
   ExcludeSemantics(excluding: true) => '',
   Offstage(offstage: true) => '',
@@ -92,18 +63,6 @@ String customLabelText(Widget? label) => switch (label) {
       text,
     if (!excludeSemantics) customLabelText(child),
   ].where((text) => text.isNotEmpty).join('\n'),
-  Visibility(
-    :final visible,
-    :final maintainState,
-    :final maintainSemantics,
-    :final child,
-    :final replacement,
-  ) =>
-    visible || maintainSemantics
-        ? customLabelText(child)
-        : maintainState
-        ? ''
-        : customLabelText(replacement),
   SingleChildRenderObjectWidget(:final child) => customLabelText(child),
   ProxyWidget(:final child) => customLabelText(child),
   MultiChildRenderObjectWidget(:final children) =>

@@ -414,72 +414,21 @@ void main() {
       );
     });
 
-    testWidgets('reads RichText, WidgetSpan, Icon and Visibility labels', (
-      tester,
-    ) async {
+    testWidgets('reads RichText and an icon with a label', (tester) async {
       expect(
         await pillLabel(
           tester,
           _items(
-            label: RichText(
-              text: const TextSpan(
-                text: 'Post',
-                children: [WidgetSpan(child: Text('box'))],
-              ),
-            ),
-          ),
-        ),
-        'Post, box',
-      );
-      expect(
-        await pillLabel(
-          tester,
-          _items(
-            label: const Text.rich(
-              TextSpan(children: [WidgetSpan(child: Text('Inbox'))]),
-            ),
-          ),
-        ),
-        'Inbox',
-      );
-      expect(
-        await pillLabel(
-          tester,
-          _items(
-            label: const Row(
+            label: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text.rich(
-                  TextSpan(
-                    text: 'Post',
-                    children: [WidgetSpan(child: Text('box'))],
-                  ),
-                ),
-                Icon(Icons.star, semanticLabel: 'Star'),
-                Visibility(child: Text('Shown')),
-                Visibility(
-                  visible: false,
-                  replacement: Text('Alt'),
-                  child: Text('Hidden'),
-                ),
-                Visibility(
-                  visible: false,
-                  maintainState: true,
-                  child: Text('Off'),
-                ),
-                Visibility(
-                  visible: false,
-                  maintainState: true,
-                  maintainAnimation: true,
-                  maintainSize: true,
-                  maintainSemantics: true,
-                  child: Text('Kept'),
-                ),
+                RichText(text: const TextSpan(text: 'Post')),
+                const Icon(Icons.star, semanticLabel: 'Star'),
               ],
             ),
           ),
         ),
-        'Post, box, Star, Shown, Alt, Kept',
+        'Post, Star',
       );
     });
   });
