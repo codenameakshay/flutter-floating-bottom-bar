@@ -202,7 +202,8 @@ class BottomBarLayout {
   /// safe-area inset. Set by [BottomBarLayout.docked], false otherwise.
   ///
   /// `BottomBarLayout.docked().copyWith(alignment: Alignment.topCenter)` docks
-  /// it to the top edge, clear of the top inset instead.
+  /// it to the top edge, clear of the top inset instead. A top docked bar does
+  /// not keep a `BottomBar.accessory` clear of that inset.
   final bool docked;
 
   /// [directionalAlignment], or [alignment] when it is null.

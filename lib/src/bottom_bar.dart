@@ -156,11 +156,10 @@ class BottomBar extends StatefulWidget {
   /// second time. With neither, the bar has no pill, and minimizing hides it
   /// instead.
   ///
-  /// The pill is named like its item. An item named only by a custom
-  /// (non-[Text]) label has that label built a second time, unseen, for its
-  /// name, unless the label has a [GlobalKey]. Give such an item a
-  /// [BottomBarItem.semanticLabel] when its label holds a [GlobalKey] or
-  /// cannot be built twice.
+  /// The pill is named like its item. For a custom (non-[Text]) label it reads
+  /// the [Text] widgets inside, such as those in a [Row]. It cannot see into a
+  /// widget class of your own: give that item a
+  /// [BottomBarItem.semanticLabel].
   ///
   /// The pill sits at the bar's leading edge (the right edge in RTL),
   /// vertically centred and inset from that edge as far as from the bar's
@@ -263,7 +262,8 @@ class BottomBar extends StatefulWidget {
 
   /// Accessibility label for the hidden action.
   ///
-  /// Passed to [Semantics.label]. Defaults to the direction-aware tooltip text:
+  /// Passed to [Semantics.label]. Defaults to [iconTooltip], then to the
+  /// direction-aware text:
   /// [BottomBarLocalizations.scrollToTop] or
   /// [BottomBarLocalizations.scrollToBottom].
   final String? iconSemanticLabel;

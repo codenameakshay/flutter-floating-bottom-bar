@@ -10,7 +10,6 @@ import '../widgets/bottom_bar_items.dart';
 import 'bar_surface.dart';
 import 'focus_ring.dart';
 import 'item_theme_scope.dart';
-import 'semantics_only.dart';
 
 // The full bar holds on while it shrinks and the pill comes in early, so the
 // glass always shows one of them while they cross.
@@ -48,6 +47,21 @@ String? labelText(Widget? label) => label is Text
           label.textSpan?.toPlainText(includePlaceholders: false)
     : null;
 
+/// The text a custom [label] shows, one line for each piece, found without
+/// building it: the full bar has it mounted, and it may hold a [GlobalKey].
+/// Empty for a widget that builds its text itself.
+String customLabelText(Widget? label) => switch (label) {
+  Text() => labelText(label) ?? '',
+  ExcludeSemantics() => '',
+  Semantics(:final properties) when properties.label != null =>
+    properties.label!,
+  SingleChildRenderObjectWidget(:final child) => customLabelText(child),
+  ProxyWidget(:final child) => customLabelText(child),
+  MultiChildRenderObjectWidget(:final children) =>
+    children.map(customLabelText).where((text) => text.isNotEmpty).join('\n'),
+  _ => '',
+};
+
 /// [item]'s accessible name, or null when only the semantics of its icon and
 /// a custom label name it.
 String? itemName(BottomBarItem item) =>
@@ -79,7 +93,6 @@ class DefaultCompactPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = itemThemeOf(context);
     final badge = item.badge;
-    final label = item.label;
     return SizedBox.square(
       dimension: 48,
       child: Center(
@@ -96,11 +109,8 @@ class DefaultCompactPill extends StatelessWidget {
               ),
               child: item.selectedIcon ?? item.icon,
             ),
-            // The full bar keeps its own copy, which a GlobalKey forbids.
-            if (label != null &&
-                label.key is! GlobalKey &&
-                itemName(item) == null)
-              SemanticsOnly(child: label),
+            if (itemName(item) == null)
+              Semantics(label: customLabelText(item.label)),
             if (badge is BottomBarBadge)
               Positioned.fill(child: badge)
             else if (badge != null)

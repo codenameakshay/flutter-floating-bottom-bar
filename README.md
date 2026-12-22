@@ -1634,7 +1634,8 @@ they choose the list that laid out last. Disposed lists, scrollables hidden by
 `Visibility` or disabled `TickerMode`, and pages of a `PageView` or
 `TabBarView` that are not in view are skipped. See
 [Tabs and pages](#tabs-and-pages). The controller methods do nothing,
-including leaving bar visibility unchanged, when there is no such list.
+including leaving bar visibility unchanged, when there is no such list. Only a
+bar that a `followScroll` drag left midway settles as shown.
 
 `hide()` does not lock visibility. Later accepted scroll notifications can show
 the bar again, including when scrolling settles at the start unless `reverse`.

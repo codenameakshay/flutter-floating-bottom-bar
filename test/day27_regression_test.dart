@@ -352,18 +352,41 @@ void main() {
       );
     });
 
-    testWidgets('does not mount a label with a GlobalKey twice', (
+    testWidgets('reads a label with a GlobalKey without mounting it twice', (
+      tester,
+    ) async {
+      const badge = BottomBarBadge.count(3);
+      for (final label in [
+        SizedBox(key: GlobalKey(), child: custom),
+        Padding(
+          padding: EdgeInsets.zero,
+          child: SizedBox(key: GlobalKey(), child: custom),
+        ),
+      ]) {
+        expect(
+          await pillLabel(tester, _items(label: label, badge: badge)),
+          'Post, box, 3 new',
+        );
+      }
+    });
+
+    testWidgets('reads only what a screen reader reads in the label', (
       tester,
     ) async {
       expect(
         await pillLabel(
           tester,
           _items(
-            label: SizedBox(key: GlobalKey(), child: custom),
-            badge: const BottomBarBadge.count(3),
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(label: 'Mail', child: const SizedBox()),
+                const ExcludeSemantics(child: Text('beta')),
+              ],
+            ),
           ),
         ),
-        '3 new',
+        'Mail',
       );
     });
   });
