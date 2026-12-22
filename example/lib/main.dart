@@ -211,7 +211,11 @@ class _DeviceFrame extends StatelessWidget {
   const _DeviceFrame({required this.child});
 
   static const _phoneBreakpoint = 600.0;
-  static const _framelessRoutes = {'/adaptive-rail', '/configurator'};
+  static const _framelessRoutes = {
+    '/adaptive-rail',
+    '/configurator',
+    '/presets',
+  };
   static const _frameSize = Size(430, 932);
   static const _radius = BorderRadius.all(Radius.circular(44));
 

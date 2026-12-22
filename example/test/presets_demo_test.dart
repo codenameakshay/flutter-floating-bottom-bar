@@ -3,8 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_floating_bottom_bar_example/main.dart';
 
-Future<void> _openPresets(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(390, 844);
+Future<void> _openPresets(
+  WidgetTester tester, {
+  Size size = const Size(390, 844),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   tester.binding.platformDispatcher.defaultRouteNameTestValue = '/presets';
@@ -79,6 +82,20 @@ void main() {
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a wide window shows the flexible bar with side labels', (
+    tester,
+  ) async {
+    await _openPresets(tester, size: const Size(900, 700));
+    await tester.ensureVisible(find.text('M3 flexible'));
+    await tester.tap(find.text('M3 flexible'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getRect(find.text('Explore')).left,
+      greaterThan(tester.getRect(find.byIcon(Icons.explore_outlined)).right),
+    );
     expect(tester.takeException(), isNull);
   });
 }
