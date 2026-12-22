@@ -10,7 +10,9 @@ import '../internal/bottom_bar_item_height.dart';
 import '../internal/focus_ring.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/label_text_scale.dart';
+import '../internal/minimize.dart' show CompactPillButton, itemName, labelText;
 import '../internal/reduce_motion.dart';
+import '../internal/semantics_only.dart';
 import '../internal/tab_position.dart';
 import 'bottom_bar_badge.dart';
 import 'bottom_bar_indicator.dart';
@@ -44,6 +46,8 @@ const _sideLabelGap = 4.0;
 /// indicator that reveals the selected look (pill, tint, underline) drives
 /// the colour and icon instead.
 class BottomBarItem extends StatelessWidget {
+  /// Creates an item. Give it a [label], a [tooltip] or a [semanticLabel] so
+  /// screen readers can name it.
   const BottomBarItem({
     super.key,
     required this.icon,
@@ -98,7 +102,8 @@ class BottomBarItem extends StatelessWidget {
   /// [BottomBarItems.selectedIndex], which decides selection instead.
   final bool selected;
 
-  /// Called when the item is tapped.
+  /// Called when the item is tapped. Null, with no row selection and no
+  /// long-press, disables it for screen readers.
   ///
   /// Inside a [BottomBarItems] with a [BottomBarItems.selectedIndex], this
   /// runs first and [BottomBarItems.onSelected] runs after it.
@@ -204,9 +209,23 @@ class _ItemViewState extends State<_ItemView>
     super.dispose();
   }
 
-  bool get _selected =>
-      BottomBarItemSelectionScope.maybeOf(context)?.selected ??
-      widget.item.selected;
+  // The reveal mounts the icon and label twice, which a GlobalKey forbids.
+  bool _ink(BottomBarItemSelectionScope? selection) =>
+      (selection?.ink ?? false) &&
+      ![
+        widget.item.icon,
+        widget.item.selectedIcon,
+        widget.item.label,
+      ].any((part) => part?.key is GlobalKey);
+
+  // The indicator reveals the selected look, so with ink the selection
+  // spring shows only in a growing label or a selected size or style.
+  bool _springs(BottomBarItemThemeData theme, bool ink) =>
+      !ink ||
+      BottomBarItemsScope.maybeOf(context) ==
+          BottomBarLabelBehavior.onlySelected ||
+      theme.selectedIconSize != null ||
+      theme.selectedLabelStyle != null;
 
   /// Moves both springs toward their targets, or jumps under reduced motion
   /// so no ticker outlives the change.
@@ -214,7 +233,11 @@ class _ItemViewState extends State<_ItemView>
     final theme = itemThemeOf(context);
     final motion = theme.motion ?? _defaultMotion;
     final reduced = reduceMotion(context);
-    final selectionTarget = _selected ? 1.0 : 0.0;
+    final selectionScope = BottomBarItemSelectionScope.maybeOf(context);
+    final selectionTarget = (selectionScope?.selected ?? widget.item.selected)
+        ? 1.0
+        : 0.0;
+    final springs = _springs(theme, _ink(selectionScope));
     final pressTarget = _pressed ? theme.pressedScale ?? 1 : 1.0;
     final selection = _selection ??= SingleMotionController(
       motion: motion,
@@ -232,7 +255,7 @@ class _ItemViewState extends State<_ItemView>
       selection,
       _selectionTarget,
       selectionTarget,
-      reduced,
+      reduced || !springs,
     );
     _pressTarget = _drive(press, _pressTarget, pressTarget, reduced);
   }
@@ -271,13 +294,16 @@ class _ItemViewState extends State<_ItemView>
     final selection = BottomBarItemSelectionScope.maybeOf(context);
     final sidePiece = _isSidePiece(context);
     final pressedScale = theme.pressedScale ?? 1;
+    final ink = _ink(selection);
+    final springs = _springs(theme, ink);
     return ListenableBuilder(
-      listenable: Listenable.merge([_selection, _press]),
+      listenable: Listenable.merge([if (springs) _selection, _press]),
       builder: (context, _) => _build(
         context,
         theme: theme,
         selection: selection,
-        selected: _selected,
+        ink: ink,
+        selected: selection?.selected ?? widget.item.selected,
         sidePiece: sidePiece,
         t: _settledValue(_selection!, _selectionTarget!).clamp(0, 1),
         scale: pressedScale == 1 ? null : _settledValue(_press!, _pressTarget!),
@@ -291,6 +317,7 @@ class _ItemViewState extends State<_ItemView>
     BuildContext context, {
     required BottomBarItemThemeData theme,
     required BottomBarItemSelectionScope? selection,
+    required bool ink,
     required bool selected,
     required bool sidePiece,
     required double t,
@@ -386,17 +413,7 @@ class _ItemViewState extends State<_ItemView>
       }
     }
 
-    final textLabel = currentLabel is Text
-        ? currentLabel.semanticsLabel ??
-              currentLabel.data ??
-              currentLabel.textSpan?.toPlainText(includePlaceholders: false)
-        : null;
-    final name =
-        item.semanticLabel ??
-        [
-          item.tooltip,
-          textLabel,
-        ].nonNulls.where((n) => n.isNotEmpty).firstOrNull;
+    final name = itemName(item);
     final badgeLabel = badge is BottomBarBadge
         ? badgeSemanticsLabel(badge, BottomBarLocalizations.of(context))
         : null;
@@ -420,17 +437,8 @@ class _ItemViewState extends State<_ItemView>
                         currentLabel.textScaler != null &&
                         currentLabel.textScaler!.scale(100) / 100 >
                             maxLabelTextScale))
-            ? textLabel
+            ? labelText(currentLabel)
             : null);
-
-    // The reveal mounts the icon and label twice, which a GlobalKey forbids.
-    final ink =
-        (selection?.ink ?? false) &&
-        ![
-          icon,
-          selectedIcon,
-          currentLabel,
-        ].any((part) => part?.key is GlobalKey);
 
     // The indicator drives colour and icon on the reveal path; the item
     // animates them itself everywhere else.
@@ -582,21 +590,7 @@ class _ItemViewState extends State<_ItemView>
         stack,
         // Names the item when neither it nor a Text label does.
         if (currentLabel != null && labelShown <= 0 && name == null)
-          Align(
-            widthFactor: 0,
-            heightFactor: 0,
-            child: TickerMode(
-              enabled: false,
-              child: Visibility(
-                visible: false,
-                maintainState: true,
-                maintainAnimation: true,
-                maintainSize: true,
-                maintainSemantics: true,
-                child: labelChild,
-              ),
-            ),
-          ),
+          SemanticsOnly(child: labelChild),
         if (currentLabel != null && labelShown > 0) ...[
           sideLabel
               ? SizedBox(width: _sideLabelGap * labelShown)
@@ -707,13 +701,18 @@ class _ItemViewState extends State<_ItemView>
 }
 
 /// Whether the item at [context] is a [BottomBar.leading] or
-/// [BottomBar.trailing] piece that may take the whole row's width. Such an
-/// item is as wide as its content, or the pill would get no room.
+/// [BottomBar.trailing] piece, or the [BottomBar.compactChild], that may take
+/// the whole row's width. Such an item is as wide as its content, or the bar
+/// would get no room and the pill would be as wide as the bar.
 bool _isSidePiece(BuildContext context) {
   if (BottomBarItemsScope.maybeOf(context) != null) return false;
   var sidePiece = false;
   context.visitAncestorElements((ancestor) {
     final widget = ancestor.widget;
+    if (widget is CompactPillButton) {
+      sidePiece = true;
+      return false;
+    }
     if (widget is BarSurface) {
       sidePiece =
           widget.key == const ValueKey('leading') ||

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
 
 /// Where a [BottomBar.accessory] sits, like SwiftUI's
@@ -34,6 +35,7 @@ enum BottomBarAccessoryPlacement {
 }
 
 /// Provides [BottomBarAccessoryPlacement.of] to an accessory.
+@internal
 class AccessoryPlacementScope extends InheritedWidget {
   const AccessoryPlacementScope({
     super.key,

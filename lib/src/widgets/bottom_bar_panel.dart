@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -128,6 +129,7 @@ Future<T?> showBottomBarPanel<T>(
 }
 
 /// The bar a panel grows out of and back into.
+@internal
 class PanelAnchor {
   PanelAnchor._({
     required this.context,
@@ -428,6 +430,7 @@ FlutterError _unlaidPanelAnchor(
 /// The route [showBottomBarPanel] pushes. Its animation is the morph: 0 is
 /// the bar, 1 the open panel. It runs on the bar's spring, from wherever it
 /// is, so open and close can interrupt each other.
+@internal
 class BarPanelRoute<T> extends PopupRoute<T> {
   static final _routesBySource = Expando<BarPanelRoute<dynamic>>();
 
@@ -1014,6 +1017,7 @@ class _BarPanelState extends State<_BarPanel> with WidgetsBindingObserver {
 }
 
 /// Lays the panel's content out at the panel's size and paints the morph.
+@internal
 class PanelBox extends SingleChildRenderObjectWidget {
   const PanelBox({
     super.key,
@@ -1099,6 +1103,7 @@ class _BarPlace {
   int get hashCode => Object.hash(root, group);
 }
 
+@internal
 class RenderBarPanel extends RenderBox
     with RenderObjectWithChildMixin<RenderBox> {
   RenderBarPanel({

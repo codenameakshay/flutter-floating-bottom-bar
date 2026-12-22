@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +35,7 @@ enum BottomBarLabelBehavior {
 
 /// A thin row layout helper for [BottomBarItem]s (or any other widgets).
 ///
-/// Arranges [children] horizontally with [spacing] as the main-axis alignment.
+/// Arranges [children] horizontally, aligned by [mainAxisAlignment].
 /// In bounded rows wide enough for each child's 48px minimum target, each
 /// child is wrapped in [Expanded] so all items share the available width
 /// equally. Narrow bounded rows use a horizontal [SingleChildScrollView] to
@@ -84,7 +85,12 @@ class BottomBarItems extends StatelessWidget {
   const BottomBarItems({
     super.key,
     required this.children,
-    this.spacing = MainAxisAlignment.spaceAround,
+    @Deprecated(
+      'Use mainAxisAlignment instead. It takes the same values. '
+      'spacing will be removed in 4.0.',
+    )
+    MainAxisAlignment spacing = MainAxisAlignment.spaceAround,
+    MainAxisAlignment? mainAxisAlignment,
     this._labelBehavior,
     this.selectedIndex,
     this.onSelected,
@@ -96,17 +102,27 @@ class BottomBarItems extends StatelessWidget {
     this.dragToSelect = false,
     this.centerAction,
     this.direction = Axis.horizontal,
-  });
+  }) : mainAxisAlignment = mainAxisAlignment ?? spacing;
 
   /// The widgets to display in the row — typically [BottomBarItem] instances.
   final List<Widget> children;
 
-  /// Main-axis alignment applied to the [Row].
+  /// The [Row.mainAxisAlignment] of the row.
   ///
-  /// Defaults to [MainAxisAlignment.spaceAround]. In wide bounded rows, this
-  /// only affects layout when [children] is empty because each child is
-  /// expanded. A vertical column ignores it: it is as tall as its items.
-  final MainAxisAlignment spacing;
+  /// Defaults to [MainAxisAlignment.spaceAround]. It rarely shows: inside a
+  /// bar the [children] share the full width and leave nothing to align, and
+  /// a row that scrolls or a vertical column is only as long as its items. It
+  /// places a [centerAction] that has no [children] beside it. To move the
+  /// items closer together, make the bar narrower with
+  /// [BottomBarLayout.maxWidth].
+  final MainAxisAlignment mainAxisAlignment;
+
+  /// The old name of [mainAxisAlignment].
+  @Deprecated(
+    'Use mainAxisAlignment instead. It takes the same values. '
+    'spacing will be removed in 4.0.',
+  )
+  MainAxisAlignment get spacing => mainAxisAlignment;
 
   /// The label behavior configured for this row, or
   /// [BottomBarLabelBehavior.alwaysShow] if the constructor argument was
@@ -234,6 +250,8 @@ class BottomBarItems extends StatelessWidget {
     }
     Widget row(List<Widget> rowChildren, {bool reveal = false}) {
       final row = Row(
+        // A subclass may still override the old getter.
+        // ignore: deprecated_member_use_from_same_package
         mainAxisAlignment: spacing,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: rowChildren,
@@ -747,6 +765,7 @@ class BottomBarItemSelectionScope extends InheritedWidget {
 
 /// Tells a [BottomBarItem] whether its row puts labels beside the icons.
 /// Hidden from the package's public API.
+@internal
 class SideLabelScope extends InheritedWidget {
   const SideLabelScope({
     super.key,

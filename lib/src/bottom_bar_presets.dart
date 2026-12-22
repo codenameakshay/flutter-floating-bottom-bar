@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
@@ -14,6 +15,7 @@ const _capsule = BorderRadius.all(Radius.circular(100));
 // Only the container indicator has value equality, so the other defaults stay
 // const and two calls to one preset compare equal.
 
+@internal
 BottomBarThemeData glassPreset({
   Color? accent,
   BottomBarIndicator? indicator,
@@ -68,6 +70,7 @@ const _m3LabelStyle = TextStyle(
   letterSpacing: 0.5,
 );
 
+@internal
 BottomBarThemeData material3Preset({
   Color? backgroundColor,
   Color? indicatorColor,
@@ -93,6 +96,7 @@ BottomBarThemeData material3Preset({
 /// Every size is from the tokens and diagrams on
 /// https://m3.material.io/components/navigation-bar/specs. The 600 is the
 /// medium breakpoint: https://m3.material.io/foundations/layout/breakpoints
+@internal
 BottomBarThemeData material3FlexiblePreset({
   Color? backgroundColor,
   Color? indicatorColor,
@@ -130,6 +134,7 @@ BottomBarThemeData material3FlexiblePreset({
 /// Every size is from the tokens and diagrams on
 /// https://m3.material.io/components/toolbars/specs. The 40 container is the
 /// small button of https://m3.material.io/components/icon-buttons/specs.
+@internal
 BottomBarThemeData material3ToolbarPreset({ColorScheme? vibrant}) {
   final surface = BottomBarSurface.solid(
     color: vibrant?.primaryContainer,
@@ -179,6 +184,7 @@ BottomBarThemeData material3ToolbarPreset({ColorScheme? vibrant}) {
   );
 }
 
+@internal
 BottomBarThemeData pillPreset({
   Color? accent,
   BottomBarIndicator? indicator,
@@ -222,6 +228,7 @@ BottomBarThemeData pillPreset({
   ),
 );
 
+@internal
 BottomBarThemeData minimalPreset({
   Color? accent,
   BottomBarIndicator? indicator,

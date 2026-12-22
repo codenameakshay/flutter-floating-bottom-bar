@@ -161,11 +161,12 @@ class BottomBarItemThemeData {
 
   /// The indicator for a [BottomBarItems] row with no `indicator` argument.
   ///
-  /// A row opts out with [BottomBarIndicator.none].
+  /// Defaults to null, which draws none. A row opts out with
+  /// [BottomBarIndicator.none].
   final BottomBarIndicator? indicator;
 
   /// The indicator spring for a [BottomBarItems] row with no
-  /// `indicatorMotion` argument.
+  /// `indicatorMotion` argument. Defaults to a snappy Cupertino spring.
   final Motion? indicatorMotion;
 
   /// Defaults for every [BottomBarBadge] on these items.
@@ -214,7 +215,13 @@ class BottomBarItemThemeData {
     );
   }
 
-  /// Returns a copy with the given non-null fields replaced.
+  /// Returns a copy with the given non-null fields replaced. Null arguments
+  /// leave the corresponding field unchanged.
+  ///
+  /// To turn a preset's detail off, pass the value that means off, such as
+  /// [BottomBarIndicator.none], [BottomBarHaptics.none] or a [pressedScale] of
+  /// 1. [badge] and [centerAction] replace the whole nested theme. [merge]
+  /// changes single fields of them.
   BottomBarItemThemeData copyWith({
     Color? color,
     Color? selectedColor,

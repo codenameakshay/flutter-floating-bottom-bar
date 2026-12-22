@@ -197,9 +197,12 @@ your app, moves you from another bar, and helps you fix problems.
 | --- | --- | --- | --- |
 | `child` | `Widget` | required | Floating content shown above the body. |
 | `body` | `Widget` | required | Descendant scrollables here drive hide/show via notifications. |
+| `leading` | `Widget?` | `null` | A detached piece before the bar. See [Groups](#groups). |
+| `trailing` | `Widget?` | `null` | A detached piece after the bar. See [Groups](#groups). |
+| `compactChild` | `Widget?` | `null` | What the minimized pill shows. Defaults to the selected item's icon and badge when `child` is a `BottomBarItems` with a `selectedIndex`. See [Minimize on scroll](#minimize-on-scroll). |
 | `accessory` | `Widget?` | `null` | A mini player or dock above the bar. See [Accessory](#accessory). |
 | `controller` | `BottomBarController?` | `null` | Imperative show/hide/scroll API. |
-| `layout` | `BottomBarLayout?` | `null` | Falls back to theme layout, then `const BottomBarLayout()`. |
+| `layout` | `BottomBarLayout?` | `null` | Falls back to theme layout, then `const BottomBarLayout()`. Any layout also sets the corners. See [`BottomBarLayout`](#bottombarlayout). |
 | `motion` | `BottomBarMotion?` | `null` | Falls back to theme motion, then `const BottomBarMotion()`. |
 | `scrollBehavior` | `BottomBarScrollBehavior?` | `null` | Falls back to theme scroll behavior, then `const BottomBarScrollBehavior()`. |
 | `theme` | `BottomBarThemeData?` | `null` | Per-instance theme overrides. |
@@ -207,20 +210,52 @@ your app, moves you from another bar, and helps you fix problems.
 | `showIcon` | `bool` | `true` | Enables or removes the built-in hidden action. |
 | `iconSemanticLabel` | `String?` | `null` | Defaults to the direction-aware tooltip text. |
 | `iconTooltip` | `String?` | `null` | Defaults to `Scroll to top` or `Scroll to bottom`. |
+| `onVisibilityChanged` | `ValueChanged<bool>?` | `null` | Called with `true` when the bar shows and `false` when it hides. |
+| `onBottomBarShown` | `VoidCallback?` | `null` | Called when a hidden bar shows. |
+| `onBottomBarHidden` | `VoidCallback?` | `null` | Called when a visible bar hides. |
 
 The hidden action is only interactive while the bar is hidden. While the bar is
 visible it is ignored for hit testing and removed from the semantics tree.
 Tapping it scrolls the newest eligible scrollable, then shows the bar. If no
 scrollable is eligible, it still shows the bar.
 
+### `BottomBarItems`
+
+| Parameter | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `children` | `List<Widget>` | required | The items, usually `BottomBarItem`s. |
+| `selectedIndex` | `int?` | `null` | The selected child. Null leaves selection to each item's `selected`. |
+| `onSelected` | `ValueChanged<int>?` | `null` | Called when an item is tapped, also when it is already selected. |
+| `onReselected` | `ValueChanged<int>?` | `null` | Called when the selected item is tapped again. |
+| `onLongPressed` | `ValueChanged<int>?` | `null` | Called when an item is long-pressed. |
+| `scrollToStartOnReselect` | `bool` | `false` | Tapping the selected item scrolls the visible list to its start. |
+| `dragToSelect` | `bool` | `false` | Sliding along the row picks an item. |
+| `labelBehavior` | `BottomBarLabelBehavior?` | `null` | Falls back to the item theme, then `alwaysShow`. |
+| `indicator` | `BottomBarIndicator?` | `null` | Falls back to the item theme. See [Indicators](#indicators). |
+| `indicatorMotion` | `Motion?` | `null` | Falls back to the item theme, then a snappy spring. |
+| `centerAction` | `BottomBarCenterAction?` | `null` | See [Centre action](#centre-action). |
+| `direction` | `Axis` | `Axis.horizontal` | `Axis.vertical` stacks the items, as in a rail. |
+| `mainAxisAlignment` | `MainAxisAlignment` | `spaceAround` | The row's alignment. Items inside a bar share its full width, so it rarely shows. |
+| `spacing` | `MainAxisAlignment` | `spaceAround` | Deprecated. The old name of `mainAxisAlignment`, removed in 4.0. |
+
+`onSelected`, `onReselected`, `onLongPressed`, `scrollToStartOnReselect`,
+`dragToSelect`, `indicator` and `indicatorMotion` do nothing while
+`selectedIndex` is null. `dragToSelect` also needs an indicator.
+
 ### `BottomBarLayout`
+
+> **A layout sets the bar's corners.** Its `borderRadius` replaces
+> `barDecoration.borderRadius`, even when you leave it out:
+> `BottomBarLayout(width: 340)` over a decoration with a radius of 8 gives
+> corners of 28. Repeat the radius in the layout to keep it. The decoration's
+> radius counts only when neither the bar nor the theme sets a layout.
 
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `width` | `double` | `300` | Requested bar width before viewport/max-width clamping. |
 | `maxWidth` | `double?` | `null` | Optional explicit width cap after host constraints. |
 | `offset` | `double` | `10` | Outer padding applied around the bar or hidden action. |
-| `borderRadius` | `BorderRadius` | `BorderRadius.circular(28)` | Matches the default Material 3 bar decoration; pass `BorderRadius.zero` for a square bar. |
+| `borderRadius` | `BorderRadius` | `BorderRadius.circular(28)` | Replaces `barDecoration.borderRadius`, also when left out. `BorderRadius.zero` when docked. |
 | `iconOffset` | `Offset` | `Offset.zero` | Extra translation applied only to the hidden action. |
 | `alignment` | `Alignment` | `Alignment.bottomCenter` | Shared alignment for the bar and hidden action. |
 | `fit` | `StackFit` | `StackFit.loose` | Host stack fit. |
@@ -230,12 +265,29 @@ scrollable is eligible, it still shows the bar.
 | `directionalAlignment` | `AlignmentGeometry?` | `null` | Reading-direction alignment, such as `AlignmentDirectional.bottomStart`. Replaces `alignment` when set. |
 | `directionalBorderRadius` | `BorderRadiusGeometry?` | `null` | Reading-direction corners, such as `BorderRadiusDirectional`. Replaces `borderRadius` when set. |
 | `directionalIconOffset` | `Offset?` | `null` | Like `iconOffset`, but `dx` points to the end side. Replaces `iconOffset` when set. |
+| `groupSpacing` | `double` | `8` | Gap between the bar and its side pieces, and below the accessory. |
 | `docked` | `bool` | `false` | Set by `BottomBarLayout.docked()`. The surface reaches the bottom edge under the inset. |
 
 Use `BottomBarLayout.adaptive(maxWidth: ...)` to fill available width up to a
 hard cap. Use `BottomBarLayout.docked()` for a full-width bar on the bottom
 edge. When deriving layouts, `copyWith(clearMaxWidth: true)` explicitly
-removes an existing cap.
+removes an existing cap. `effectiveAlignment`, `effectiveBorderRadius` and
+`resolveIconOffset(textDirection)` return the directional value when it is
+set, else the physical one.
+
+### `copyWith` and null
+
+In every `copyWith`, null keeps the current value. These flags remove one:
+
+| Class | Flag | Effect |
+| --- | --- | --- |
+| `BottomBarLayout` | `clearMaxWidth` | No width cap. |
+| `BottomBarThemeData` | `clearSurface` | Paints `barDecoration` again. |
+| `BottomBarThemeData` | `clearScrollEdgeSurface` | Paints `surface` at the scroll edge too. |
+| `BottomBarMotion` | `clearTransitionBuilder` | Uses `transition` again. |
+
+For any other field, pass the value that means off, such as
+`BottomBarIndicator.none()` or `shadows: const []`.
 
 ### `BottomBarMotion`
 
@@ -245,6 +297,9 @@ removes an existing cap.
 | `duration` | `Duration` | `500ms` in default Cupertino mode | Used for curved motion and scroll-to-boundary animation timing. |
 | `curve` | `Curve` | `Curves.easeOutCubic` | Used by curved motion and controller boundary scrolling. |
 | `cupertinoPreset` | `BottomBarCupertinoMotion` | `snappy` | Default Cupertino preset. |
+| `extraBounce` | `double` | `0` | Bounce added to the Cupertino preset, such as `0.04`. |
+| `snapToEnd` | `bool` | `true` | Lands a Cupertino spring exactly on its target when it settles. |
+| `motorMotion` | `Motion?` | `null` | The motion passed to `BottomBarMotion.motor()`. |
 | `transition` | `BottomBarTransition` | `slide` | Built-in transition when `transitionBuilder` is null. |
 | `transitionBuilder` | `Widget Function(BuildContext, Animation<double>, Widget)?` | `null` | Overrides the enum. Must preserve layout footprint and stay paint-only. |
 | `slideStart` | `Offset` | `Offset(0, 2)` | Hidden offset in bar sizes. For `slide`, measured from the owning `BottomBar` edge the bar slides toward, so `Offset(0, 1)` just hides the bar. For `slideAndFade`, measured from the bar's resting position. |
@@ -289,7 +344,8 @@ they choose the list that laid out last. Disposed lists, scrollables hidden by
 `Visibility` or disabled `TickerMode`, and pages of a `PageView` or
 `TabBarView` that are not in view are skipped. See
 [Tabs and pages](#tabs-and-pages). The controller methods do nothing,
-including leaving bar visibility unchanged, when there is no such list.
+including leaving bar visibility unchanged, when there is no such list. Only a
+bar that a `followScroll` drag left midway settles as shown.
 
 `hide()` does not lock visibility. Later accepted scroll notifications can show
 the bar again, including when scrolling settles at the start unless `reverse`.
@@ -309,6 +365,10 @@ binding.
 - `visibility`: `shown`, `minimized` or `hidden`.
 - `visibleHeight`: what the bar covers in its current state: `barHeight`
   when shown, the pill's footprint when minimized, 0 when hidden.
+
+Its `bottomInset` is a plain number: the bottom safe-area inset that
+`barHeight` includes. Read the scope with `BottomBarScope.of(context)`, or
+`maybeOf` where there may be no bar.
 
 Use `BottomBarBodyPadding` when you want the common "reserve the bottom
 footprint for me" behavior without wiring your own `ValueListenableBuilder`.

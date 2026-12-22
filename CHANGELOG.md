@@ -14,7 +14,41 @@
   keeps labels below as before. `BottomBarIndicator.container` covers the icon
   and the label when they sit side by side.
 
+### API
+
+- Deprecate `BottomBarItems.spacing`. It is a `MainAxisAlignment`, not a gap
+  in pixels. Use `mainAxisAlignment`, which takes the same values. `spacing`
+  keeps working until 4.0.
+
+- `copyWith` can remove three more fields. `clearSurface` and
+  `clearScrollEdgeSurface` on `BottomBarThemeData` drop a preset's surfaces,
+  and `clearTransitionBuilder` on `BottomBarMotion` goes back to `transition`.
+  Null still keeps the current value.
+
+- Document every public member, with its default, and check it with the
+  `public_member_api_docs` lint. The docs now say that a layout's
+  `borderRadius` replaces the one in `barDecoration`, even when you leave it
+  out.
+
 ### Fixes
+
+- Keep an opaque bar colour in high contrast. Without a `fallbackColor`, a
+  dark solid bar turned to the light `surfaceContainer` under its white
+  icons. See-through surfaces still turn to `surfaceContainer`. A see-through
+  `scrollEdgeSurface` now turns to the same fill as the rest of the bar.
+
+- Focus an `autofocus` text field in a `BottomBarSwitcher` when a focused
+  button in the same bar opens it. Focus stayed on the button.
+
+- Read the name of a minimized pill whose item has a custom (non-`Text`)
+  label. It read only the badge, such as "3 new". An empty tooltip no longer
+  adds a stray comma.
+
+- Keep a docked bar at the top of the screen clear of the status bar. It kept
+  clear of the bottom inset instead.
+
+- Size a `BottomBarItem` used as `BottomBar.compactChild` to its content. It
+  made the pill as wide as the bar.
 
 - Read an item with a custom (non-`Text`) label before its `BottomBarBadge`,
   also while the label is hidden.
@@ -48,10 +82,17 @@
   settles in its first frame.
 
 - Repaint less while the bar moves. The page no longer repaints when the bar
-  hides, shows, minimizes or changes tab, and a bar without a `surface` or
-  an indicator no longer repaints its content on every frame of a hide and
-  show. With `followScroll`, the bar's visibility wrapper and the back-to-top
-  action no longer rebuild on every frame of the drag. No API change.
+  hides, shows, minimizes or changes tab, and a bar without a `surface` no
+  longer repaints its content on every frame of a hide and show. With
+  `followScroll`, the bar's visibility wrapper and the back-to-top action no
+  longer rebuild on every frame of the drag. No API change.
+
+- Leave a bar with a pill, tint, underline or builder indicator alone until
+  an item moves. It was laid out and repainted on every frame of anything on
+  screen, such as a scroll under it. With a pill, tint or underline, items
+  also no longer rebuild on every frame of a tab change, unless the theme
+  sets a selected icon size or label style, or labels show only when
+  selected. No API change.
 
 ### Tooling
 

@@ -62,7 +62,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.pumpWidget(_app(2, reduced: true, widePadding: true));
       await tester.pump();
-      expect(tester.binding.transientCallbackCount, 1);
+      expect(tester.binding.transientCallbackCount, 0);
       await tester.pump();
       expect(tester.binding.hasScheduledFrame, isFalse);
     },
@@ -74,7 +74,7 @@ void main() {
     await tester.pumpWidget(_app(0, reduced: true));
     await tester.pumpWidget(_app(2, reduced: true));
     await tester.pump();
-    expect(tester.binding.transientCallbackCount, 1);
+    expect(tester.binding.transientCallbackCount, 0);
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
@@ -88,7 +88,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pumpWidget(_app(2, reduced: true));
     await tester.pump();
-    expect(tester.binding.transientCallbackCount, 1);
+    expect(tester.binding.transientCallbackCount, 0);
     await tester.pump();
     expect(tester.binding.hasScheduledFrame, isFalse);
   });

@@ -16,8 +16,11 @@ import 'package:flutter/painting.dart';
 /// one class, so [lerp] blends between them: blur grows from 0 and the fill
 /// opacity moves smoothly.
 ///
-/// When the platform asks for high contrast, the bar paints no blur. It fills
-/// with [fallbackColor] and keeps the outline, [border] and [shadows].
+/// When the platform asks for high contrast, the bar paints no blur and an
+/// opaque fill, and keeps the outline, [border] and [shadows]. The fill is
+/// [fallbackColor] when that is set. Without one, a surface that nothing
+/// shows through keeps its own [tint] and [gradient], and any other one
+/// fills with the `ColorScheme.surfaceContainer`.
 @immutable
 class BottomBarSurface {
   /// Creates a surface. Every field defaults to a plain, opaque bar.
@@ -82,40 +85,54 @@ class BottomBarSurface {
          fallbackColor: fallbackColor,
        );
 
-  /// Gaussian blur sigma for the content behind the bar. `0` reads no
-  /// backdrop at all.
+  /// Gaussian blur sigma for the content behind the bar. Defaults to `0`,
+  /// which reads no backdrop at all, and to 16 for [BottomBarSurface.glass].
   final double blur;
 
   /// Saturation of the blurred backdrop. `1` leaves it unchanged, above `1`
-  /// makes colours richer. Ignored when [blur] is `0`.
+  /// makes colours richer. Ignored when [blur] is `0`. Defaults to 1, and 1.6
+  /// for [BottomBarSurface.glass].
   final double saturation;
 
   /// Fill colour, drawn at [fillOpacity]. Defaults to the
   /// `ColorScheme.surfaceContainer`.
   final Color? tint;
 
-  /// Opacity of the fill: [tint] and [gradient]. `1` is opaque.
+  /// Opacity of the fill: [tint] and [gradient]. `1`, the default, is opaque.
+  /// [BottomBarSurface.glass] defaults to 0.8.
   final double fillOpacity;
 
-  /// Gradient drawn over [tint], at [fillOpacity].
+  /// Gradient drawn over [tint], at [fillOpacity]. Defaults to none.
   final Gradient? gradient;
 
-  /// Border drawn along the outline, notch included.
+  /// Border drawn along the outline, notch included. Defaults to none.
   final BoxBorder? border;
 
   /// Colour of a 1px line along the inside of the top edge. It fades out
-  /// down the sides. Null draws none.
+  /// down the sides. Null, the default, draws none. [BottomBarSurface.glass]
+  /// has a white one.
   final Color? edgeHighlight;
 
   /// Shadows cast outside the outline. They never show through a translucent
-  /// fill.
+  /// fill. Defaults to none, and to one soft shadow for
+  /// [BottomBarSurface.glass].
   final List<BoxShadow>? shadows;
 
-  /// Fill used instead of the glass when the platform asks for high contrast.
-  /// Defaults to the opaque `ColorScheme.surfaceContainer`.
+  /// Opaque fill for when the platform asks for high contrast.
+  ///
+  /// Defaults to [tint] and [gradient] when both [tint] and [fillOpacity] are
+  /// opaque, else to the `ColorScheme.surfaceContainer`. Set it when you give
+  /// a glass bar its own [tint] and item colours to match: white icons on
+  /// dark glass need a dark [fallbackColor]. A see-through
+  /// `BottomBarThemeData.scrollEdgeSurface` defaults to the fill the bar has
+  /// away from the edge.
   final Color? fallbackColor;
 
-  /// Returns a copy with the given fields replaced.
+  /// Returns a copy with the given non-null fields replaced. Null arguments
+  /// leave the corresponding field unchanged.
+  ///
+  /// To turn a detail off, pass `shadows: const []`, `border: const Border()`
+  /// or `edgeHighlight: Colors.transparent`.
   BottomBarSurface copyWith({
     double? blur,
     double? saturation,
