@@ -78,7 +78,7 @@ test-app:
 	cd $(APP_DIR) && $(FLUTTER) test
 
 .PHONY: check
-check: format-check analyze test gallery-check ## Format check + analyze + test (goldens run with make goldens)
+check: format-check analyze test gallery-check docs-check ## Format check + analyze + test (goldens run with make goldens)
 	@echo "Goldens are not part of make check. They render only on the pinned Linux setup:"
 	@echo "  make goldens         check them in Docker"
 	@echo "  make goldens-update  regenerate them in Docker"
@@ -92,7 +92,8 @@ bench: ## Print the bar's frame times from a macOS profile build (2 minutes)
 	FLUTTER="$(FLUTTER)" ./example/benchmark/run.sh
 
 # ---------------------------------------------------------------------------
-# Goldens and the gallery (pinned Linux setup in Docker, see CONTRIBUTING.md)
+# Goldens, the gallery and the docs site (goldens: pinned Linux setup in
+# Docker, see CONTRIBUTING.md)
 # ---------------------------------------------------------------------------
 
 .PHONY: goldens
@@ -111,6 +112,15 @@ gallery: ## Build the golden gallery page into build/gallery
 .PHONY: gallery-check
 gallery-check: ## Fail if the gallery is out of date with the goldens
 	$(DART) run tool/gallery.dart --check
+
+.PHONY: docs
+docs: ## Build the docs site and the gallery into build/site
+	$(DART) run tool/gallery.dart --out build/site/gallery
+	$(DART) run tool/docs.dart --out build/site/docs
+
+.PHONY: docs-check
+docs-check: ## Fail on a drifted code quote or a dead link in the docs
+	$(DART) run tool/docs.dart --check
 
 .PHONY: goldens-tooling
 goldens-tooling: ## Test the golden runner and the playground gallery link (bash, node)
