@@ -990,6 +990,9 @@ class _RenderIndicatorLayer extends RenderProxyBox {
       super.markNeedsPaint();
     }
   }
+
+  @override
+  void markNeedsSemanticsUpdate() {}
 }
 
 /// Calls [onLayout] on every frame, after its parent's layout and before any
@@ -1160,7 +1163,7 @@ class RenderIndicatorTrack extends RenderBox
   ({int index, Rect rect})? _revealedSlot;
   int _revealGeneration = 0;
   int? _builderFrameCallback;
-  late final _LayoutObserver _layoutObserver = _LayoutObserver(_checkInk);
+  late final _LayoutObserver _layoutObserver = _LayoutObserver(_checkGeometry);
 
   /// The items as last painted, or null while a layout is pending.
   List<IndicatorGeometry>? _painted;
@@ -1188,9 +1191,19 @@ class RenderIndicatorTrack extends RenderBox
   }
 
   // A transform or a layout inside an item can move it without dirtying this
-  // track, so both kinds of indicator look for moved items on every frame. The
-  // ink does so once all layout is done. The builder has to during layout.
-  void _checkInk() {
+  // track. Once all layout finishes, repaint ink or schedule a builder
+  // relayout if a deeper relayout boundary moved an item after layer layout.
+  void _checkGeometry() {
+    if (_usesBuilder) {
+      if (!hasSize) return;
+      final layer = _layer as _RenderIndicatorLayer;
+      if (layer._frame != null && _layerFrame(size) != layer._frame) {
+        SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (attached && _usesBuilder) _layer.markNeedsLayout();
+        });
+      }
+      return;
+    }
     final painted = _painted;
     if (painted == null || !indicatorInks(_indicator)) return;
     if (listEquals(_geometries(), painted)) return;
@@ -1424,6 +1437,11 @@ class RenderIndicatorTrack extends RenderBox
       );
     }
     defaultPaint(context, offset);
+  }
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) {
+    visitor(_row);
   }
 
   @override

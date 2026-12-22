@@ -204,9 +204,23 @@ class _ItemViewState extends State<_ItemView>
     super.dispose();
   }
 
-  bool get _selected =>
-      BottomBarItemSelectionScope.maybeOf(context)?.selected ??
-      widget.item.selected;
+  // The reveal mounts the icon and label twice, which a GlobalKey forbids.
+  bool _ink(BottomBarItemSelectionScope? selection) =>
+      (selection?.ink ?? false) &&
+      ![
+        widget.item.icon,
+        widget.item.selectedIcon,
+        widget.item.label,
+      ].any((part) => part?.key is GlobalKey);
+
+  // The indicator reveals the selected look, so with ink the selection
+  // spring shows only in a growing label or a selected size or style.
+  bool _springs(BottomBarItemThemeData theme, bool ink) =>
+      !ink ||
+      BottomBarItemsScope.maybeOf(context) ==
+          BottomBarLabelBehavior.onlySelected ||
+      theme.selectedIconSize != null ||
+      theme.selectedLabelStyle != null;
 
   /// Moves both springs toward their targets, or jumps under reduced motion
   /// so no ticker outlives the change.
@@ -214,7 +228,11 @@ class _ItemViewState extends State<_ItemView>
     final theme = itemThemeOf(context);
     final motion = theme.motion ?? _defaultMotion;
     final reduced = reduceMotion(context);
-    final selectionTarget = _selected ? 1.0 : 0.0;
+    final selectionScope = BottomBarItemSelectionScope.maybeOf(context);
+    final selectionTarget = (selectionScope?.selected ?? widget.item.selected)
+        ? 1.0
+        : 0.0;
+    final springs = _springs(theme, _ink(selectionScope));
     final pressTarget = _pressed ? theme.pressedScale ?? 1 : 1.0;
     final selection = _selection ??= SingleMotionController(
       motion: motion,
@@ -232,7 +250,7 @@ class _ItemViewState extends State<_ItemView>
       selection,
       _selectionTarget,
       selectionTarget,
-      reduced,
+      reduced || !springs,
     );
     _pressTarget = _drive(press, _pressTarget, pressTarget, reduced);
   }
@@ -271,23 +289,8 @@ class _ItemViewState extends State<_ItemView>
     final selection = BottomBarItemSelectionScope.maybeOf(context);
     final sidePiece = _isSidePiece(context);
     final pressedScale = theme.pressedScale ?? 1;
-    final item = widget.item;
-    // The reveal mounts the icon and label twice, which a GlobalKey forbids.
-    final ink =
-        (selection?.ink ?? false) &&
-        ![
-          item.icon,
-          item.selectedIcon,
-          item.label,
-        ].any((part) => part?.key is GlobalKey);
-    // The indicator reveals the selected look, so with ink the selection
-    // spring shows only in a growing label or a selected size or style.
-    final springs =
-        !ink ||
-        BottomBarItemsScope.maybeOf(context) ==
-            BottomBarLabelBehavior.onlySelected ||
-        theme.selectedIconSize != null ||
-        theme.selectedLabelStyle != null;
+    final ink = _ink(selection);
+    final springs = _springs(theme, ink);
     return ListenableBuilder(
       listenable: Listenable.merge([if (springs) _selection, _press]),
       builder: (context, _) => _build(
@@ -295,7 +298,7 @@ class _ItemViewState extends State<_ItemView>
         theme: theme,
         selection: selection,
         ink: ink,
-        selected: _selected,
+        selected: selection?.selected ?? widget.item.selected,
         sidePiece: sidePiece,
         t: _settledValue(_selection!, _selectionTarget!).clamp(0, 1),
         scale: pressedScale == 1 ? null : _settledValue(_press!, _pressTarget!),
