@@ -16,12 +16,8 @@
 
 ### Fixes
 
-- `showBottomBarPanel` gives its content the theme around the bar. A bar
-  under its own `Theme`, such as a dark bar in a light app, had a dark panel
-  with the app's dark text on it.
-
 - Read an item with a custom (non-`Text`) label before its `BottomBarBadge`,
-  as in "Inbox, 3 new". The label names the item while it is hidden too.
+  also while the label is hidden.
 
 - Keep item content centred in a bar shorter than it, such as 24, instead
   of overflowing.
@@ -35,6 +31,10 @@
 
 - Keep the underline and dot indicators inside a docked bar. Without a bottom
   inset they were cut off at the screen's edge. Other bars look the same.
+
+- `showBottomBarPanel` gives its content the theme around the bar. A bar
+  under its own `Theme`, such as a dark bar in a light app, had a dark panel
+  with the app's dark text on it.
 
 ### Tooling
 

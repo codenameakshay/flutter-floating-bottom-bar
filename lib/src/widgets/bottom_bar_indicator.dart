@@ -5,9 +5,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
-import '../bottom_bar.dart';
-import '../bottom_bar_theme.dart';
-import '../internal/bar_group.dart';
+import '../internal/bar_surface.dart';
+import '../internal/item_theme_scope.dart';
+import 'bottom_bar_switcher.dart';
 
 /// Builds a custom selection indicator at [rect].
 ///
@@ -887,16 +887,6 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
   /// Whether selecting an item scrolls it into view.
   final bool reveal;
 
-  static bool _inDockedBar(BuildContext context) {
-    final bar = context.findAncestorWidgetOfExactType<BottomBar>();
-    if (bar == null) return false;
-    final layout =
-        bar.layout ??
-        bar.theme?.layout ??
-        Theme.of(context).extension<BottomBarThemeData>()?.layout;
-    return layout?.docked ?? false;
-  }
-
   static Widget _layer(BottomBarIndicator indicator) => IgnorePointer(
     child: ExcludeSemantics(
       child: LayoutBuilder(
@@ -927,7 +917,7 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
         motion: motion,
         indicator: indicator,
         reveal: reveal,
-        docked: _inDockedBar(context),
+        docked: inDockedBar(context),
         colors: Theme.of(context).colorScheme,
         textDirection: Directionality.of(context),
       );
@@ -941,7 +931,7 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
       ..motion = motion
       ..indicator = indicator
       ..reveal = reveal
-      ..docked = _inDockedBar(context)
+      ..docked = inDockedBar(context)
       ..colors = Theme.of(context).colorScheme
       ..textDirection = Directionality.of(context);
   }
@@ -1186,17 +1176,26 @@ class RenderIndicatorTrack extends RenderBox
 
   /// The bottom of the docked bar around this row, or infinity. Only read
   /// while painting, once the bar has its size.
+  ///
+  /// Adds up layout offsets, not transforms, so a bar that shrinks into its
+  /// pill or morphs to another height does not move the indicator.
   double _floor() {
-    if (!_docked || _usesBuilder) return double.infinity;
-    RenderObject? ancestor = parent;
-    while (ancestor != null && ancestor is! RenderBarGroup) {
-      ancestor = ancestor.parent;
+    if (!_docked || _usesBuilder || _motion.axis == Axis.vertical) {
+      return double.infinity;
     }
-    if (ancestor is! RenderBarGroup) return double.infinity;
-    return globalToLocal(
-      ancestor.size.bottomLeft(Offset.zero),
-      ancestor: ancestor,
-    ).dy;
+    var floor = size.height;
+    RenderBox box = this;
+    while (box is! RenderBarSurface) {
+      final parent = box.parent;
+      if (parent is! RenderBox) return double.infinity;
+      if (parent is! RenderBottomBarSwitcher) {
+        final data = box.parentData;
+        final top = data is BoxParentData ? data.offset.dy : 0.0;
+        floor += parent.size.height - top - box.size.height;
+      }
+      box = parent;
+    }
+    return floor;
   }
 
   IndicatorGeometry _geometry(RenderIndicatorAnchor slot, double floor) {
