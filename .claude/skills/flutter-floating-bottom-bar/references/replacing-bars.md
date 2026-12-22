@@ -2,9 +2,9 @@
 
 Recipes for converting common bottom-bar patterns to `flutter_floating_bottom_bar`. Each recipe shows the **before** (what the user typically has) and the **after** (what to ship).
 
-**Full guides with a property-by-property mapping live in the repo at [`docs/migrate/`](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/README.md):** `BottomNavigationBar`, `NavigationBar`, `google_nav_bar`, `convex_bottom_bar`, `salomon_bottom_bar`, `persistent_bottom_nav_bar_v2` and `animated_bottom_navigation_bar`. Each guide's after code is a compiled file in `example/lib/migrate/`. Prefer those guides over the short notes below when the user is on one of those bars.
+**Full guides with a property-by-property mapping live in the repo at [the docs site](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/):** `BottomNavigationBar`, `NavigationBar`, `google_nav_bar`, `convex_bottom_bar`, `salomon_bottom_bar`, `persistent_bottom_nav_bar_v2` and `animated_bottom_navigation_bar`. Each guide's after code is a compiled file in `example/lib/migrate/`. Prefer those guides over the short notes below when the user is on one of those bars.
 
-**Version check first.** `selectedIndex`/`onSelected`, indicators, badges, the item theme, the centre action and `BottomBarSurface` are since 3.1.0. Check the user's resolved version in `pubspec.lock`. On 3.0.1, drive selection with `selected:` + `onTap:` on each `BottomBarItem` instead.
+**Version check first.** `selectedIndex`/`onSelected`, indicators, badges, the item theme, the centre action and `BottomBarSurface` are since 3.1.0. The four presets, groups, docked, minimize, accessory, switcher, panel and rail are since 3.2.0. `material3Flexible()`, `material3Toolbar()` and `sideLabelBreakpoint` are since 3.3.0. Check the user's resolved version in `pubspec.lock`. On 3.0.1, drive selection with `selected:` + `onTap:` on each `BottomBarItem` instead.
 
 The general transformation is:
 1. Find the `Scaffold` and its `body` + `bottomNavigationBar` (or equivalent).
@@ -61,7 +61,7 @@ Scaffold(
 );
 ```
 
-**Mapping notes** (full table: [bottom-navigation-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/bottom-navigation-bar.md)):
+**Mapping notes** (full table: [bottom-navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/bottom-navigation-bar/)):
 - `BottomNavigationBarItem.icon` → `BottomBarItem.icon`; `activeIcon` → `selectedIcon`. If the user only had a single icon, keep it that way — `selectedIcon` is optional.
 - `BottomNavigationBarItem.label` (String) → `Text(label)` widget.
 - `currentIndex` + `onTap` → `BottomBarItems.selectedIndex` + `onSelected` (since 3.1.0). On 3.0.1: `selected: _index == N` + `onTap: () => setState(() => _index = N)` on each item. **Keep the user's existing `_index` field** — don't rename to `_currentIndex` or vice versa.
@@ -95,7 +95,7 @@ Scaffold(
 
 ### After
 
-Same shape as the `BottomNavigationBar` recipe — `NavigationDestination` already gives you `icon` + `selectedIcon`, so the mapping is direct. Add `indicator: const BottomBarIndicator.pill()` (since 3.1.0) to `BottomBarItems` for the M3 indicator. Full table: [navigation-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/navigation-bar.md).
+Same shape as the `BottomNavigationBar` recipe — `NavigationDestination` already gives you `icon` + `selectedIcon`, so the mapping is direct. Add `indicator: const BottomBarIndicator.pill()` (since 3.1.0) to `BottomBarItems` for the M3 indicator. Full table: [navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/navigation-bar/).
 
 ```dart
 BottomBarItem(
@@ -105,7 +105,9 @@ BottomBarItem(
 ),
 ```
 
-**Material 3 hint:** the default `borderRadius` is already 28 — it matches the M3 expressive shape language. The default `BottomBarThemeData` already uses `colorScheme.surfaceContainer`, so M3 theming is automatic.
+**Closest look in one line:** `theme: BottomBarThemeData.material3()` (since 3.2.0) matches the size, type and indicator of `NavigationBar`. `material3Flexible()` (since 3.3.0) is the 64 tall Material 3 Expressive bar. With a preset, drop `layout:`, `indicator:` and the `Padding` around the items.
+
+To keep the bar on screen as `NavigationBar` does, set `scrollBehavior: const BottomBarScrollBehavior(hideOnScroll: false)`.
 
 ## 3. `BottomAppBar` (with FAB notch)
 
@@ -172,7 +174,7 @@ Scaffold(
 );
 ```
 
-**Drop `Scaffold.floatingActionButton` and `floatingActionButtonLocation`** — the action now lives in the bar. Otherwise you'll have two FABs. The action takes slot `children.length ~/ 2`, so use an even number of items to centre it. It is a button, not a tab: it does not count toward `selectedIndex`. If the old row used plain `IconButton`s with no selection, keep that row as-is instead of converting to tabs. Same pattern for `animated_bottom_navigation_bar`: [animated-bottom-navigation-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/animated-bottom-navigation-bar.md).
+**Drop `Scaffold.floatingActionButton` and `floatingActionButtonLocation`** — the action now lives in the bar. Otherwise you'll have two FABs. The action takes slot `children.length ~/ 2`, so use an even number of items to centre it. It is a button, not a tab: it does not count toward `selectedIndex`. If the old row used plain `IconButton`s with no selection, keep that row as-is instead of converting to tabs. Same pattern for `animated_bottom_navigation_bar`: [animated-bottom-navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/).
 
 ## 4. Hand-rolled custom bars
 
@@ -250,11 +252,11 @@ Each has a full guide with before/after code and a property table. Follow it:
 
 | Package | Guide | Closest look |
 | --- | --- | --- |
-| `salomon_bottom_bar` | [salomon-bottom-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/salomon-bottom-bar.md) | `labelBehavior: BottomBarLabelBehavior.onlySelected` + `BottomBarIndicator.tint()`, per-item `selectedColor` |
-| `google_nav_bar` | [google-nav-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/google-nav-bar.md) | Same as salomon. `GButton(icon: Icons.home)` takes `IconData`; ours takes `Icon(Icons.home)`. |
-| `convex_bottom_bar` | [convex-bottom-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/convex-bottom-bar.md) | `TabStyle.fixed`/`fixedCircle` → `centerAction` with `raised`. The centre becomes a button, not a tab. |
-| `persistent_bottom_nav_bar_v2` | [persistent-bottom-nav-bar-v2.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/persistent-bottom-nav-bar-v2.md) | `IndexedStack` of per-tab `Navigator`s + `PopScope` + `onReselected`. With go_router, use the `StatefulShellRoute` recipe in `EXAMPLES.md`. |
-| `animated_bottom_navigation_bar` | [animated-bottom-navigation-bar.md](https://github.com/codenameakshay/flutter-floating-bottom-bar/blob/main/docs/migrate/animated-bottom-navigation-bar.md) | Docked FAB + `GapLocation.center` → `centerAction` with `notched` |
+| `salomon_bottom_bar` | [salomon-bottom-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/salomon-bottom-bar/) | `labelBehavior: BottomBarLabelBehavior.onlySelected` + `BottomBarIndicator.tint()`, per-item `selectedColor` |
+| `google_nav_bar` | [google-nav-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/google-nav-bar/) | Same as salomon. `GButton(icon: Icons.home)` takes `IconData`; ours takes `Icon(Icons.home)`. |
+| `convex_bottom_bar` | [convex-bottom-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/convex-bottom-bar/) | `TabStyle.fixed`/`fixedCircle` → `centerAction` with `raised`. The centre becomes a button, not a tab. |
+| `persistent_bottom_nav_bar_v2` | [persistent-bottom-nav-bar-v2](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/persistent-bottom-nav-bar-v2/) | `IndexedStack` of per-tab `Navigator`s + `PopScope` + `onReselected`. With go_router, use the [`StatefulShellRoute` recipe](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/go-router/). |
+| `animated_bottom_navigation_bar` | [animated-bottom-navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/) | Docked FAB + `GapLocation.center` → `centerAction` with `notched` |
 
 Flag what does not carry over: salomon/GNav put the label beside the icon (ours is under it), convex's bump and `react`/`flip` styles, animated_bottom_navigation_bar's tap bubble and `GapLocation.end`.
 
@@ -262,43 +264,30 @@ Flag what does not carry over: salomon/GNav put the label beside the icon (ours 
 
 ## TabBar (with `TabBarView`) as the floating child
 
-This isn't replacing a *bottom* bar so much as making a *tab* bar float — but it's a common request.
+This makes a *tab* bar float. The bar follows the page in view.
 
 ```dart
 DefaultTabController(
   length: tabs.length,
   child: Scaffold(
     body: BottomBar(
-      layout: BottomBarLayout(
-        width: MediaQuery.of(context).size.width * 0.8,
-        borderRadius: BorderRadius.circular(500),
-        fit: StackFit.expand,
-        clip: Clip.none,
+      layout: const BottomBarLayout.adaptive(
+        maxWidth: 420,
+        borderRadius: BorderRadius.all(Radius.circular(999)),
       ),
-      motion: const BottomBarMotion.cupertino(
-        preset: BottomBarCupertinoMotion.snappy,
-        slideStart: Offset(0, 3), // slides further to feel fully offscreen
-      ),
-      theme: BottomBarThemeData(
-        barDecoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(500),
-        ),
-      ),
-      body: TabBarView(children: pages),
+      body: BottomBarBodyPadding(child: TabBarView(children: pages)),
       child: TabBar(tabs: tabs),
     ),
   ),
 );
 ```
 
-`TabBarView` provides its own scrollables; the bar reacts to whichever tab is currently scrolling. No `predicate` typically needed.
-
 ## After any replacement
 
 1. **Add the import** at the top of the file:
    ```dart
    import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+   import 'package:material_ui/material_ui.dart'; // replaces flutter/material.dart
    ```
 2. **Update `pubspec.yaml`** — `flutter pub add flutter_floating_bottom_bar` (3.x needs Flutter `>=3.44.0` and imports Material from `package:material_ui/material_ui.dart`).
 3. **Remove old imports** for any third-party bar package being replaced. Also remove its line from `pubspec.yaml`.

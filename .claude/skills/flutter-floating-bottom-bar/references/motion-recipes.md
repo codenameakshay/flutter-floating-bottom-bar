@@ -1,5 +1,7 @@
 # Motion recipes
 
+A preset such as `BottomBarThemeData.glass()` already sets a motion that fits it. A `motion:` argument on the `BottomBar` replaces it.
+
 Dialing in motion that feels right is the package's most opinion-laden surface. This file is a decision tree + a small catalogue of presets for common app feels.
 
 ## How to think about motion choice

@@ -2,8 +2,8 @@
 //   - "Bar flickers/inverts when it shows on a NestedScrollView page"
 //   - "Last list item is always hidden behind the bar"
 //   - "Bar reacts to the SliverAppBar collapsing instead of the inner list scroll"
-import 'package:flutter/material.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BuggyPage extends StatelessWidget {
   const BuggyPage({super.key});
@@ -31,7 +31,7 @@ class BuggyPage extends StatelessWidget {
           },
         ),
         body: NestedScrollView(
-          headerSliverBuilder: (_, __) => const [
+          headerSliverBuilder: (_, _) => const [
             SliverAppBar(
               expandedHeight: 220,
               pinned: true,
