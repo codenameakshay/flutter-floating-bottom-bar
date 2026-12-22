@@ -15,8 +15,6 @@ topics:
 screenshots:
   - description: A frosted glass tab bar with a mini player above it. Both shrink into one row on scroll.
     path: screenshots/pub/1-music-glass.webp
-  - description: An issues list with a floating dock that hides on scroll.
-    path: screenshots/pub/2-issues-dock-scroll.webp
   - description: A chat app with a sliding pill, a count badge and a button beside the bar.
     path: screenshots/pub/3-chat-pill.webp
   - description: A travel app with a button on each side of the bar.
