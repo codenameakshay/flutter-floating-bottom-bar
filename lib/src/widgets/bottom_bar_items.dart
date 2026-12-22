@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +13,11 @@ import '../internal/tab_position.dart';
 import 'bottom_bar_center_action.dart';
 import 'bottom_bar_indicator.dart';
 import 'bottom_bar_item_theme.dart';
+
+/// The most a [BottomBarItem] takes with its label beside its icon. Material 3
+/// gives these items a fixed width without a number, and its diagram measures
+/// 140: https://m3.material.io/components/navigation-bar/specs
+const _sideLabelItemWidth = 140.0;
 
 /// Controls when a [BottomBarItem]'s label is visible when it is placed
 /// inside a [BottomBarItems] row.
@@ -241,11 +248,16 @@ class BottomBarItems extends StatelessWidget {
           BottomBarLabelBehavior.alwaysShow,
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final sideLabelWidth = itemThemeOf(context).sideLabelWidth;
+          final sideLabels =
+              sideLabelWidth != null &&
+              constraints.hasBoundedWidth &&
+              constraints.maxWidth >= sideLabelWidth;
           Widget withItemHeight(Widget child) => BottomBarItemHeightScope(
             minHeight: constraints.hasTightHeight && constraints.maxHeight > 48
                 ? constraints.maxHeight
                 : 48,
-            child: child,
+            child: SideLabelScope(sideLabels: sideLabels, child: child),
           );
 
           List<Widget> withAction(List<Widget> items, {bool inline = false}) {
@@ -274,15 +286,26 @@ class BottomBarItems extends StatelessWidget {
               ),
             );
           }
+          final expanded = row(
+            withAction([
+              for (final child in children)
+                Expanded(
+                  key: child.key != null ? ValueKey<Key>(child.key!) : null,
+                  child: child,
+                ),
+            ]),
+          );
+          if (sideLabelWidth == null) return withItemHeight(expanded);
+          final spare =
+              constraints.maxWidth -
+              children.length * _sideLabelItemWidth -
+              actionWidth;
           return withItemHeight(
-            row(
-              withAction([
-                for (final child in children)
-                  Expanded(
-                    key: child.key != null ? ValueKey<Key>(child.key!) : null,
-                    child: child,
-                  ),
-              ]),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: sideLabels ? math.max(0, spare / 2) : 0,
+              ),
+              child: expanded,
             ),
           );
         },
@@ -700,6 +723,28 @@ class BottomBarItemSelectionScope extends InheritedWidget {
         selectedLabelColor != oldWidget.selectedLabelColor ||
         ink != oldWidget.ink;
   }
+}
+
+/// Tells a [BottomBarItem] whether its row puts labels beside the icons.
+/// Hidden from the package's public API.
+class SideLabelScope extends InheritedWidget {
+  const SideLabelScope({
+    super.key,
+    required this.sideLabels,
+    required super.child,
+  });
+
+  final bool sideLabels;
+
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<SideLabelScope>()
+          ?.sideLabels ??
+      false;
+
+  @override
+  bool updateShouldNotify(SideLabelScope oldWidget) =>
+      sideLabels != oldWidget.sideLabels;
 }
 
 /// The row's behavior before theme fallback. If the constructor argument is

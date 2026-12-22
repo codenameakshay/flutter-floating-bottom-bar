@@ -17,6 +17,10 @@ import 'bottom_bar_indicator.dart';
 import 'bottom_bar_item_theme.dart';
 import 'bottom_bar_items.dart';
 
+/// The gap between an icon and a label beside it:
+/// https://m3.material.io/components/navigation-bar/specs
+const _sideLabelGap = 4.0;
+
 /// A simple, opinionated nav-item widget for use inside [BottomBar.child].
 ///
 /// Renders an [icon] (or [selectedIcon] when [selected]), an optional [label]
@@ -63,7 +67,8 @@ class BottomBarItem extends StatelessWidget {
   /// Falls back to [icon] when null.
   final Widget? selectedIcon;
 
-  /// Optional label rendered below the icon.
+  /// Optional label rendered below the icon, or beside it in a row at least
+  /// [BottomBarItemThemeData.sideLabelWidth] wide.
   ///
   /// Styled with `textTheme.labelSmall` (or [BottomBarItemThemeData.labelStyle])
   /// tinted to [color] or [selectedColor].
@@ -323,9 +328,10 @@ class _ItemViewState extends State<_ItemView>
         selection?.selectedForegroundColor ??
         theme.selectedColor ??
         cs.primary;
+    final sideLabel = SideLabelScope.of(context);
     final selectedLabelLookColor =
         item.selectedColor ??
-        selection?.selectedLabelColor ??
+        (sideLabel ? null : selection?.selectedLabelColor) ??
         selectedLookColor;
     final minHeight = BottomBarItemHeightScope.maybeOf(context) ?? 48;
 
@@ -548,9 +554,13 @@ class _ItemViewState extends State<_ItemView>
     );
 
     final sidePiece = _isSidePiece(context);
-    Widget labelSlot(Widget child) =>
-        sidePiece ? child : _FillBoundedWidth(child: child);
-    final column = Column(
+    Widget labelSlot(Widget child) => sideLabel
+        ? Flexible(child: child)
+        : sidePiece
+        ? child
+        : _FillBoundedWidth(child: child);
+    final content = Flex(
+      direction: sideLabel ? Axis.horizontal : Axis.vertical,
       mainAxisSize: MainAxisSize.min,
       children: [
         stack,
@@ -572,7 +582,9 @@ class _ItemViewState extends State<_ItemView>
             ),
           ),
         if (currentLabel != null && labelShown > 0) ...[
-          SizedBox(height: (theme.iconLabelGap ?? 2) * labelShown),
+          sideLabel
+              ? SizedBox(width: _sideLabelGap * labelShown)
+              : SizedBox(height: (theme.iconLabelGap ?? 2) * labelShown),
           labelSlot(
             MediaQuery.withClampedTextScaling(
               maxScaleFactor: maxLabelTextScale,
@@ -585,6 +597,7 @@ class _ItemViewState extends State<_ItemView>
                 child: selection == null
                     ? grown(label)
                     : Center(
+                        widthFactor: sideLabel ? 1 : null,
                         heightFactor: 1,
                         child: anchors
                             ? IndicatorAnchor(
@@ -611,6 +624,7 @@ class _ItemViewState extends State<_ItemView>
         constraints: BoxConstraints(minWidth: 48, minHeight: minHeight),
         child: Padding(
           padding:
+              (sideLabel ? theme.sideLabelPadding : null) ??
               theme.padding ??
               const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           // heightFactor keeps the item content-tall when the bar hands it
@@ -623,7 +637,7 @@ class _ItemViewState extends State<_ItemView>
               minHeight: 0,
               maxHeight: double.infinity,
               fit: OverflowBoxFit.deferToChild,
-              child: column,
+              child: content,
             ),
           ),
         ),

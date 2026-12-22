@@ -19,6 +19,8 @@ const _backdropColors = <Color>[
   Colors.purple,
 ];
 
+const _expressive = [Shot.light, Shot.dark, Shot.rtl, Shot.text2x];
+
 final presetsFeature = GoldenFeature(
   'Presets',
   readme: 'presets',
@@ -27,28 +29,53 @@ final presetsFeature = GoldenFeature(
     _presetCase(
       'preset_glass',
       'Glass preset in light and dark',
-      () => BottomBarThemeData.glass(),
+      (_) => BottomBarThemeData.glass(),
     ),
     _presetCase(
       'preset_material3',
       'Material 3 preset in light and dark',
-      () => BottomBarThemeData.material3(),
+      (_) => BottomBarThemeData.material3(),
+    ),
+    _presetCase(
+      'preset_material3_flexible',
+      'Material 3 flexible navigation bar, labels below the icons',
+      (_) => BottomBarThemeData.material3Flexible(),
+      shots: _expressive,
+    ),
+    _presetCase(
+      'preset_material3_flexible_wide',
+      'Material 3 flexible navigation bar from 600, labels beside the icons',
+      (_) => BottomBarThemeData.material3Flexible(),
+      shots: _expressive,
+      width: 700,
+    ),
+    _presetCase(
+      'preset_material3_toolbar',
+      'Material 3 floating toolbar in its standard colours',
+      (_) => BottomBarThemeData.material3Toolbar(),
+      shots: _expressive,
+    ),
+    _presetCase(
+      'preset_material3_toolbar_vibrant',
+      'Material 3 floating toolbar in its vibrant colours',
+      (colors) => BottomBarThemeData.material3Toolbar(vibrant: colors),
+      shots: _expressive,
     ),
     _presetCase(
       'preset_pill',
       'Pill preset in light, dark and right to left',
-      () => BottomBarThemeData.pill(),
+      (_) => BottomBarThemeData.pill(),
       shots: themedRtl,
     ),
     _presetCase(
       'preset_minimal',
       'Minimal preset in light and dark',
-      () => BottomBarThemeData.minimal(),
+      (_) => BottomBarThemeData.minimal(),
     ),
     _presetCase(
       'preset_glass_notched_badges',
       'Glass preset with a notched centre action and badges',
-      () => BottomBarThemeData.glass(),
+      (_) => BottomBarThemeData.glass(),
       shots: const [Shot.light],
       notched: true,
       badged: true,
@@ -101,8 +128,9 @@ final presetsFeature = GoldenFeature(
 GoldenCase _presetCase(
   String id,
   String caption,
-  BottomBarThemeData Function() preset, {
+  BottomBarThemeData Function(ColorScheme colors) preset, {
   List<Shot> shots = themed,
+  double width = 390,
   bool notched = false,
   bool badged = false,
 }) {
@@ -110,25 +138,27 @@ GoldenCase _presetCase(
     id,
     caption: caption,
     shots: shots,
-    size: Size(390, notched ? 260 : 220),
+    size: Size(width, notched ? 260 : 220),
     build: (shot) => goldenApp(
       shot,
-      BottomBar(
-        theme: preset(),
-        showIcon: false,
-        body: _backdrop(),
-        child: BottomBarItems(
-          selectedIndex: 1,
-          onSelected: (_) {},
-          centerAction: notched
-              ? BottomBarCenterAction(
-                  icon: const Icon(Icons.add),
-                  tooltip: 'Create',
-                  style: BottomBarCenterActionStyle.notched,
-                  onPressed: () {},
-                )
-              : null,
-          children: _items(badged: badged),
+      Builder(
+        builder: (context) => BottomBar(
+          theme: preset(Theme.of(context).colorScheme),
+          showIcon: false,
+          body: _backdrop(),
+          child: BottomBarItems(
+            selectedIndex: 1,
+            onSelected: (_) {},
+            centerAction: notched
+                ? BottomBarCenterAction(
+                    icon: const Icon(Icons.add),
+                    tooltip: 'Create',
+                    style: BottomBarCenterActionStyle.notched,
+                    onPressed: () {},
+                  )
+                : null,
+            children: _items(badged: badged),
+          ),
         ),
       ),
     ),

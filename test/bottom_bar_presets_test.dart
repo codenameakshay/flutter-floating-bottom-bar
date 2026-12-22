@@ -1,11 +1,14 @@
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_floating_bottom_bar/src/internal/bar_surface.dart';
+import 'package:flutter_floating_bottom_bar/src/widgets/bottom_bar_indicator.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 final presets = <String, BottomBarThemeData Function()>{
   'glass': BottomBarThemeData.glass,
   'material3': BottomBarThemeData.material3,
+  'material3Flexible': BottomBarThemeData.material3Flexible,
+  'material3Toolbar': BottomBarThemeData.material3Toolbar,
   'pill': BottomBarThemeData.pill,
   'minimal': BottomBarThemeData.minimal,
 };
@@ -258,8 +261,59 @@ void main() {
     }
   });
 
-  test('only material3 is docked', () {
+  testWidgets('vibrant toolbar fills from the scheme it gets', (tester) async {
+    for (final brightness in _brightnesses) {
+      for (final highContrast in [false, true]) {
+        final colors = ColorScheme.fromSeed(
+          seedColor: Colors.teal,
+          brightness: brightness,
+        );
+        final surface = (await _pump(
+          tester,
+          theme: BottomBarThemeData.material3Toolbar(vibrant: colors),
+          brightness: brightness,
+          highContrast: highContrast,
+        )).single;
+        expect(surface.surface!.tint, colors.primaryContainer);
+        expect(surface.edgeSurface!.tint, colors.primaryContainer);
+        Color? iconColor(IconData icon) =>
+            IconTheme.of(tester.element(find.byIcon(icon))).color;
+        expect(iconColor(Icons.search), colors.onPrimaryContainer);
+        expect(iconColor(Icons.home), colors.onSurface);
+        expect(
+          tester.renderObject(find.byType(IndicatorTrack)),
+          paints..rrect(color: colors.surfaceContainer),
+        );
+      }
+    }
+  });
+
+  test('vibrant toolbars from one scheme compare equal', () {
+    ColorScheme scheme(Color seed) => ColorScheme.fromSeed(seedColor: seed);
+    BottomBarThemeData toolbar(Color seed) =>
+        BottomBarThemeData.material3Toolbar(vibrant: scheme(seed));
+    expect(toolbar(Colors.teal), toolbar(Colors.teal));
+    expect(toolbar(Colors.teal).hashCode, toolbar(Colors.teal).hashCode);
+    expect(toolbar(Colors.teal), isNot(toolbar(Colors.pink)));
+  });
+
+  test('flexible colours replace the bar and indicator fills', () {
+    final theme = BottomBarThemeData.material3Flexible(
+      backgroundColor: Colors.black,
+      indicatorColor: Colors.amber,
+    );
+    expect(theme.surface!.tint, Colors.black);
+    expect(theme.scrollEdgeSurface!.tint, Colors.black);
+    expect(
+      theme.items!.indicator,
+      isNot(BottomBarThemeData.material3Flexible().items!.indicator),
+    );
+  });
+
+  test('only the navigation bar presets are docked', () {
     expect(BottomBarThemeData.material3().layout!.docked, isTrue);
+    expect(BottomBarThemeData.material3Flexible().layout!.docked, isTrue);
+    expect(BottomBarThemeData.material3Toolbar().layout!.docked, isFalse);
     expect(BottomBarThemeData.glass().layout!.docked, isFalse);
     expect(BottomBarThemeData.pill().layout!.docked, isFalse);
     expect(BottomBarThemeData.minimal().layout!.docked, isFalse);
@@ -330,6 +384,8 @@ void main() {
 
   final nonGlassPresets = {
     'material3': BottomBarThemeData.material3,
+    'material3Flexible': BottomBarThemeData.material3Flexible,
+    'material3Toolbar': BottomBarThemeData.material3Toolbar,
     'pill': BottomBarThemeData.pill,
     'minimal': BottomBarThemeData.minimal,
   };

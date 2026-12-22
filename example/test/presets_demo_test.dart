@@ -37,11 +37,34 @@ void main() {
       selectedColor,
     );
 
+    for (final (label, code) in [
+      ('M3 flexible', 'BottomBarThemeData.material3Flexible()'),
+      ('M3 toolbar', 'BottomBarThemeData.material3Toolbar()'),
+      (
+        'M3 toolbar vibrant',
+        'BottomBarThemeData\n  .material3Toolbar(vibrant: colorScheme)',
+      ),
+    ]) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text(code), findsOneWidget);
+      expect(find.byIcon(Icons.explore_rounded), findsOneWidget);
+    }
+    expect(
+      IconTheme.of(tester.element(find.byIcon(Icons.home_outlined))).color,
+      Theme.of(
+        tester.element(find.byType(BottomBar)),
+      ).colorScheme.onPrimaryContainer,
+    );
+
+    await tester.ensureVisible(find.text('Pill'));
     await tester.tap(find.text('Pill'));
     await tester.pumpAndSettle();
     expect(find.text('BottomBarThemeData.pill()'), findsOneWidget);
     expect(find.byIcon(Icons.explore_rounded), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Minimal'));
     await tester.tap(find.text('Minimal'));
     await tester.pumpAndSettle();
     expect(find.text('BottomBarThemeData.minimal()'), findsOneWidget);

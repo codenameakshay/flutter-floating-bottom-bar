@@ -98,6 +98,10 @@ sealed class BottomBarIndicator {
   /// `colorScheme.onSecondaryContainer` (or black or white over a custom
   /// [color]). The selected label sits outside the capsule and takes
   /// `colorScheme.onSurface`. [size] defaults to 64 by 32.
+  ///
+  /// Where [BottomBarItemThemeData.sideLabelWidth] puts the label beside the
+  /// icon, the capsule covers both, at least 40 tall, with the side padding
+  /// [size] gives the icon. The label then takes [foregroundColor] too.
   const factory BottomBarIndicator.container({
     Color? color,
     Color? foregroundColor,
@@ -326,27 +330,49 @@ final class _DotIndicator extends BottomBarIndicator {
   Color _fill(ColorScheme colors) => color ?? colors.primary;
 }
 
+/// The height of Material 3's indicator around an icon and a label beside it:
+/// https://m3.material.io/components/navigation-bar/specs
+const _sideLabelHeight = 40.0;
+
+/// The indicator of Material 3's flexible navigation bar. The selected label
+/// takes `colorScheme.secondary`. Hidden from the package's public API.
+BottomBarIndicator flexibleIndicator(Color? color) => color == null
+    ? const _ContainerIndicator(size: Size(56, 32), secondaryLabel: true)
+    : _ContainerIndicator(
+        color: color,
+        size: const Size(56, 32),
+        secondaryLabel: true,
+      );
+
 final class _ContainerIndicator extends BottomBarIndicator {
   const _ContainerIndicator({
     this.color,
     this.foregroundColor,
     this.size = const Size(64, 32),
+    this.secondaryLabel = false,
   }) : super._();
 
   final Color? color;
   final Color? foregroundColor;
   final Size size;
+  final bool secondaryLabel;
 
   @override
   Rect _target(
     IndicatorGeometry geometry,
     TextDirection direction,
     Axis axis,
-  ) => Rect.fromCenter(
-    center: geometry.icon.center,
-    width: size.width,
-    height: size.height,
-  );
+  ) => geometry.sideLabel
+      ? Rect.fromCenter(
+          center: geometry.content.center,
+          width: geometry.content.width + size.width - geometry.icon.width,
+          height: math.max(size.height, _sideLabelHeight),
+        )
+      : Rect.fromCenter(
+          center: geometry.icon.center,
+          width: size.width,
+          height: size.height,
+        );
 
   @override
   RRect _shape(Rect rect, TextDirection direction) =>
@@ -364,7 +390,19 @@ final class _ContainerIndicator extends BottomBarIndicator {
       };
 
   @override
-  Color _labelForeground(ColorScheme colors) => colors.onSurface;
+  Color _labelForeground(ColorScheme colors) =>
+      secondaryLabel ? colors.secondary : colors.onSurface;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ContainerIndicator &&
+      other.color == color &&
+      other.foregroundColor == foregroundColor &&
+      other.size == size &&
+      other.secondaryLabel == secondaryLabel;
+
+  @override
+  int get hashCode => Object.hash(color, foregroundColor, size, secondaryLabel);
 }
 
 final class _NoIndicator extends BottomBarIndicator {
@@ -395,10 +433,12 @@ final class _BuilderIndicator extends BottomBarIndicator {
 ///
 /// `floor` is the lowest edge an indicator below the content can use: a
 /// docked bar's bottom, which may be the screen's. Infinite otherwise.
+/// `sideLabel` is whether a label sits beside the icon, not below it.
 typedef IndicatorGeometry = ({
   Rect slot,
   Rect content,
   Rect icon,
+  bool sideLabel,
   double floor,
 });
 
@@ -1179,12 +1219,14 @@ class RenderIndicatorTrack extends RenderBox
     slot.visitChildren(visit);
     final slotRect = _rectOf(slot);
     final iconRect = icon == null ? slotRect : _rectOf(icon!);
+    final labelRect = label == null ? null : _rectOf(label!);
     return (
       slot: slotRect,
       icon: iconRect,
-      content: label == null
+      content: labelRect == null
           ? iconRect
-          : iconRect.expandToInclude(_rectOf(label!)),
+          : iconRect.expandToInclude(labelRect),
+      sideLabel: labelRect != null && labelRect.top < iconRect.center.dy,
       floor: floor,
     );
   }

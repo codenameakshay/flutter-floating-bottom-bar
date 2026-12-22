@@ -102,6 +102,75 @@ class BottomBarThemeData extends ThemeExtension<BottomBarThemeData> {
     indicatorColor: indicatorColor,
   );
 
+  /// Material 3 Expressive's flexible navigation bar: docked full width on a
+  /// solid `surfaceContainer`, 64 tall, with a stadium in
+  /// `secondaryContainer`.
+  ///
+  /// In a bar narrower than 600, labels sit below the icons and the stadium
+  /// is 56 x 32 behind the icon. From 600 the label moves beside the icon,
+  /// the stadium is 40 tall around both, and the items sit in the centre, at
+  /// most 140 wide each. Change the width with
+  /// [BottomBarItemThemeData.sideLabelWidth].
+  ///
+  /// The selected icon takes `onSecondaryContainer`. The selected label takes
+  /// `secondary` below the icon and `onSecondaryContainer` beside it.
+  ///
+  /// [backgroundColor] and [indicatorColor] replace the two fills. Null
+  /// colours fill from the [ColorScheme] when the bar builds. Pass the preset
+  /// as `theme:` or a `ThemeData` extension, and change the rest with
+  /// [copyWith] or [merge]:
+  ///
+  /// ```dart
+  /// BottomBarThemeData.material3Flexible().merge(
+  ///   const BottomBarThemeData(
+  ///     items: BottomBarItemThemeData(sideLabelWidth: 840),
+  ///   ),
+  /// )
+  /// ```
+  factory BottomBarThemeData.material3Flexible({
+    Color? backgroundColor,
+    Color? indicatorColor,
+  }) => material3FlexiblePreset(
+    backgroundColor: backgroundColor,
+    indicatorColor: indicatorColor,
+  );
+
+  /// Material 3 Expressive's floating toolbar: a 64 tall capsule with a
+  /// shadow, 16 from the screen's edges, with icons only and a 40 round
+  /// container behind the selected one.
+  ///
+  /// The default is the standard colours: `surfaceContainer`, icons in
+  /// `onSurfaceVariant` and the selected icon in `onSecondaryContainer` on
+  /// `secondaryContainer`. They fill from the [ColorScheme] when the bar
+  /// builds.
+  ///
+  /// Pass a [ColorScheme] as [vibrant] for the vibrant colours:
+  /// `primaryContainer`, icons in `onPrimaryContainer` and the selected icon
+  /// in `onSurface` on `surfaceContainer`. These are fixed when you create the
+  /// preset, so create it where you read the scheme:
+  ///
+  /// ```dart
+  /// BottomBar(
+  ///   theme: BottomBarThemeData.material3Toolbar(
+  ///     vibrant: Theme.of(context).colorScheme,
+  ///   ),
+  ///   body: body,
+  ///   child: items,
+  /// )
+  /// ```
+  ///
+  /// The bar is at most 272 wide, which fits five items. Set
+  /// [BottomBarLayout.maxWidth] to 16 plus 52 for each item to fit another
+  /// count. Labels are hidden and still name the items for screen readers.
+  /// With another [BottomBarItemThemeData.labelBehavior] they show beside the
+  /// icons, which needs a wider bar.
+  ///
+  /// To put a [BottomBarIndicator.tint] on the vibrant colours, give it
+  /// `foregroundColor: colorScheme.onPrimaryContainer`. Its default,
+  /// `primary`, is too close to the bar's fill for a label.
+  factory BottomBarThemeData.material3Toolbar({ColorScheme? vibrant}) =>
+      material3ToolbarPreset(vibrant: vibrant);
+
   /// A floating, fully rounded solid bar with a soft shadow, a sliding pill
   /// behind the selected item, a small press scale and the selection haptic.
   ///

@@ -6,6 +6,9 @@ enum BarPreset {
   none('None'),
   glass('Glass'),
   material3('M3'),
+  material3Flexible('M3 flexible'),
+  material3Toolbar('M3 toolbar'),
+  material3ToolbarVibrant('M3 toolbar vibrant'),
   pill('Pill'),
   minimal('Minimal');
 
@@ -34,13 +37,22 @@ enum BarPreset {
       16,
       MotionStyle.smooth,
     ),
-    material3 => _styling(
+    material3 || material3Flexible => _styling(
       IndicatorStyle.container,
       SurfaceStyle.solid,
       false,
       LayoutStyle.docked,
       0,
       10,
+      MotionStyle.curved,
+    ),
+    material3Toolbar || material3ToolbarVibrant => _styling(
+      IndicatorStyle.container,
+      SurfaceStyle.solid,
+      false,
+      LayoutStyle.adaptive,
+      100,
+      16,
       MotionStyle.curved,
     ),
     pill => _styling(
@@ -67,7 +79,8 @@ enum BarPreset {
   double get maxWidth => switch (this) {
     pill => 420,
     minimal => 360,
-    none || glass || material3 => 440,
+    material3Toolbar || material3ToolbarVibrant => 272,
+    none || glass || material3 || material3Flexible => 440,
   };
 }
 
@@ -378,9 +391,13 @@ class BarConfig {
   String? disabledReason(Knob knob) {
     final docked = get(Knob.layout) == LayoutStyle.docked;
     final minimizes = get(Knob.minimize) != BottomBarMinimizeBehavior.never;
+    final toolbar =
+        preset == BarPreset.material3Toolbar ||
+        preset == BarPreset.material3ToolbarVibrant;
     return switch (knob) {
       Knob.blur when get(Knob.surface) != SurfaceStyle.glass =>
         'Blur needs the glass surface.',
+      Knob.labels when toolbar => 'The toolbar shows icons only.',
       Knob.offset when docked => 'A docked bar sits on the bottom edge.',
       Knob.leading ||
       Knob.trailing when docked => 'A docked bar has no side buttons.',

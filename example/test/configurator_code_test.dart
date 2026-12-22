@@ -62,6 +62,22 @@ void main() {
     }
   });
 
+  test('the vibrant toolbar reads the scheme and disables the labels', () {
+    final config = BarConfig.defaults.set(
+      Knob.preset,
+      BarPreset.material3ToolbarVibrant,
+    );
+    expect(
+      _normalize(generateCode(config)),
+      contains(
+        'theme:BottomBarThemeData.material3Toolbar('
+        'vibrant:Theme.of(context).colorScheme),',
+      ),
+    );
+    expect(config.disabledReason(Knob.labels), isNotNull);
+    expect(generateCode(config.set(Knob.labels, false)), generateCode(config));
+  });
+
   test('a changed knob adds only its own field', () {
     final code = generateCode(
       BarConfig.defaults.set(Knob.motion, MotionStyle.bouncy),

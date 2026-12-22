@@ -47,8 +47,9 @@ const badgeIndex = 1;
 const badgeCount = 3;
 
 /// The theme for [config]: its preset, plus `copyWith` for each part that
-/// differs from the preset. Null when the bar needs no theme.
-Part<BottomBarThemeData>? buildTheme(BarConfig config) {
+/// differs from the preset. Null when the bar needs no theme. The value of a
+/// vibrant preset takes its colours from [colors].
+Part<BottomBarThemeData>? buildTheme(BarConfig config, {ColorScheme? colors}) {
   final layout = _layout(config);
   final motion = _motion(config);
   final (surface, scrollEdge) = _surfaces(config);
@@ -64,6 +65,11 @@ Part<BottomBarThemeData>? buildTheme(BarConfig config) {
     BarPreset.none => null,
     BarPreset.glass => BottomBarThemeData.glass(),
     BarPreset.material3 => BottomBarThemeData.material3(),
+    BarPreset.material3Flexible => BottomBarThemeData.material3Flexible(),
+    BarPreset.material3Toolbar => BottomBarThemeData.material3Toolbar(),
+    BarPreset.material3ToolbarVibrant => BottomBarThemeData.material3Toolbar(
+      vibrant: colors,
+    ),
     BarPreset.pill => BottomBarThemeData.pill(),
     BarPreset.minimal => BottomBarThemeData.minimal(),
   };
@@ -80,10 +86,15 @@ Part<BottomBarThemeData>? buildTheme(BarConfig config) {
       code: Call('BottomBarThemeData', named: overrides),
     );
   }
-  final presetCode = Call(
-    'BottomBarThemeData.${config.preset.name}',
-    constructor: false,
-  );
+  final presetCode = config.preset == BarPreset.material3ToolbarVibrant
+      ? const Call(
+          'BottomBarThemeData.material3Toolbar',
+          named: {
+            'vibrant': Raw('Theme.of(context).colorScheme', isConst: false),
+          },
+          constructor: false,
+        )
+      : Call('BottomBarThemeData.${config.preset.name}', constructor: false);
   return (
     value: preset.copyWith(
       layout: layout?.value,
@@ -333,7 +344,7 @@ Code barCode(BarConfig config) {
             '(i) => setState(() => _index = i)',
             isConst: false,
           ),
-          if (!config.get(Knob.labels))
+          if (!config.effective(Knob.labels))
             'labelBehavior': const Raw('BottomBarLabelBehavior.alwaysHide'),
           'indicator': ?buildIndicator(config)?.code,
           if (center != CenterStyle.none)
