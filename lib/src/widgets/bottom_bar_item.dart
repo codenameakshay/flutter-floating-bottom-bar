@@ -271,12 +271,31 @@ class _ItemViewState extends State<_ItemView>
     final selection = BottomBarItemSelectionScope.maybeOf(context);
     final sidePiece = _isSidePiece(context);
     final pressedScale = theme.pressedScale ?? 1;
+    final item = widget.item;
+    // The reveal mounts the icon and label twice, which a GlobalKey forbids.
+    final ink =
+        (selection?.ink ?? false) &&
+        ![
+          item.icon,
+          item.selectedIcon,
+          item.label,
+        ].any((part) => part?.key is GlobalKey);
+    // The indicator reveals the selected look, so with ink the selection
+    // spring shows only in a growing label or a themed size or style.
+    final springs =
+        !ink ||
+        BottomBarItemsScope.maybeOf(context) ==
+            BottomBarLabelBehavior.onlySelected ||
+        theme.iconSize != null ||
+        theme.selectedIconSize != null ||
+        theme.selectedLabelStyle != null;
     return ListenableBuilder(
-      listenable: Listenable.merge([_selection, _press]),
+      listenable: Listenable.merge([if (springs) _selection, _press]),
       builder: (context, _) => _build(
         context,
         theme: theme,
         selection: selection,
+        ink: ink,
         selected: _selected,
         sidePiece: sidePiece,
         t: _settledValue(_selection!, _selectionTarget!).clamp(0, 1),
@@ -291,6 +310,7 @@ class _ItemViewState extends State<_ItemView>
     BuildContext context, {
     required BottomBarItemThemeData theme,
     required BottomBarItemSelectionScope? selection,
+    required bool ink,
     required bool selected,
     required bool sidePiece,
     required double t,
@@ -422,15 +442,6 @@ class _ItemViewState extends State<_ItemView>
                             maxLabelTextScale))
             ? textLabel
             : null);
-
-    // The reveal mounts the icon and label twice, which a GlobalKey forbids.
-    final ink =
-        (selection?.ink ?? false) &&
-        ![
-          icon,
-          selectedIcon,
-          currentLabel,
-        ].any((part) => part?.key is GlobalKey);
 
     // The indicator drives colour and icon on the reveal path; the item
     // animates them itself everywhere else.

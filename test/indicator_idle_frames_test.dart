@@ -69,30 +69,88 @@ Future<Color> _pixelAt(WidgetTester tester, Offset position) async {
 
 void main() {
   for (final MapEntry(key: name, value: indicator) in _indicators.entries) {
-    testWidgets('a scroll under a resting bar with a $name indicator lays out '
-        'and paints no part of the bar', (tester) async {
-      var layouts = 0;
-      var paints = 0;
-      final scroll = ScrollController();
-      addTearDown(scroll.dispose);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: BottomBar(
-            scrollBehavior: const BottomBarScrollBehavior(hideOnScroll: false),
-            body: ListView(
-              controller: scroll,
-              children: [
-                for (var i = 0; i < 100; i++)
-                  SizedBox(height: 50, child: Text('Row $i')),
-              ],
+    testWidgets(
+      'a scroll, a hide and a show lay out and paint no part of a bar '
+      'with a $name indicator',
+      (tester) async {
+        var layouts = 0;
+        var paints = 0;
+        final scroll = ScrollController();
+        final bar = BottomBarController();
+        addTearDown(scroll.dispose);
+        addTearDown(bar.dispose);
+        await tester.pumpWidget(
+          MaterialApp(
+            home: BottomBar(
+              controller: bar,
+              scrollBehavior: const BottomBarScrollBehavior(
+                hideOnScroll: false,
+              ),
+              body: ListView(
+                controller: scroll,
+                children: [
+                  for (var i = 0; i < 100; i++)
+                    SizedBox(height: 50, child: Text('Row $i')),
+                ],
+              ),
+              child: _Probe(
+                onLayout: () => layouts++,
+                onPaint: () => paints++,
+                child: BottomBarItems(
+                  selectedIndex: 0,
+                  onSelected: (_) {},
+                  indicator: indicator,
+                  children: const [
+                    BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+                    BottomBarItem(
+                      icon: Icon(Icons.search),
+                      label: Text('Find'),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            child: _Probe(
-              onLayout: () => layouts++,
-              onPaint: () => paints++,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(layouts, greaterThan(0));
+        expect(paints, greaterThan(0));
+        layouts = paints = 0;
+
+        for (var i = 1; i <= 10; i++) {
+          scroll.jumpTo(i * 20);
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+
+        expect(scroll.offset, 200);
+        expect((layouts, paints), (0, 0));
+
+        bar.hide();
+        expect(await tester.pumpAndSettle(), greaterThan(3));
+        bar.show();
+        expect(await tester.pumpAndSettle(), greaterThan(3));
+        expect((layouts, paints), (0, 0));
+      },
+    );
+  }
+
+  group('a tab change with ink', () {
+    Future<void> pumpBar(
+      WidgetTester tester,
+      int selected, {
+      BottomBarItemThemeData theme = const BottomBarItemThemeData(),
+      BottomBarLabelBehavior? labels,
+    }) => tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: [BottomBarThemeData(items: theme)]),
+        home: Material(
+          child: Center(
+            child: SizedBox(
+              width: 300,
               child: BottomBarItems(
-                selectedIndex: 0,
-                onSelected: (_) {},
-                indicator: indicator,
+                selectedIndex: selected,
+                indicator: const BottomBarIndicator.pill(),
+                labelBehavior: labels,
                 children: const [
                   BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
                   BottomBarItem(icon: Icon(Icons.search), label: Text('Find')),
@@ -101,22 +159,77 @@ void main() {
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
-      expect(layouts, greaterThan(0));
-      expect(paints, greaterThan(0));
-      layouts = paints = 0;
+      ),
+    );
 
-      for (var i = 1; i <= 10; i++) {
-        scroll.jumpTo(i * 20);
-        await tester.pump(const Duration(milliseconds: 16));
+    testWidgets('builds no item again while the indicator moves', (
+      tester,
+    ) async {
+      await pumpBar(tester, 0);
+      await tester.pumpAndSettle();
+      await pumpBar(tester, 1);
+      var builds = 0;
+      debugOnRebuildDirtyWidget = (element, _) => builds++;
+      addTearDown(() => debugOnRebuildDirtyWidget = null);
+      final frames = await tester.pumpAndSettle();
+      debugOnRebuildDirtyWidget = null;
+      expect(frames, greaterThan(3));
+      expect(builds, 0);
+    });
+
+    testWidgets('still animates what the theme and the label behavior ask '
+        'for', (tester) async {
+      Future<(double, double)> midAndEnd(
+        double Function() measure, {
+        BottomBarItemThemeData theme = const BottomBarItemThemeData(),
+        BottomBarLabelBehavior? labels,
+      }) async {
+        await pumpBar(tester, 0, theme: theme, labels: labels);
+        await tester.pumpAndSettle();
+        await pumpBar(tester, 1, theme: theme, labels: labels);
+        await tester.pump(const Duration(milliseconds: 80));
+        final mid = measure();
+        await tester.pumpAndSettle();
+        return (mid, measure());
       }
 
-      expect(scroll.offset, 200);
-      expect(layouts, 0);
-      expect(paints, 0);
+      double icon() => tester.getSize(find.byIcon(Icons.search).first).width;
+      double label() => tester.getSize(find.text('Find').first).height;
+
+      final (midIcon, endIcon) = await midAndEnd(
+        icon,
+        theme: const BottomBarItemThemeData(iconSize: 20, selectedIconSize: 32),
+      );
+      expect(midIcon, allOf(greaterThan(20), lessThan(32)));
+      expect(endIcon, 32);
+
+      final (midLabel, endLabel) = await midAndEnd(
+        label,
+        theme: const BottomBarItemThemeData(
+          labelStyle: TextStyle(fontSize: 10, height: 1),
+          selectedLabelStyle: TextStyle(fontSize: 14, height: 1),
+        ),
+      );
+      expect(midLabel, allOf(greaterThan(10), lessThan(14)));
+      expect(endLabel, 14);
+
+      double shown() => tester
+          .widgetList<Opacity>(
+            find.ancestor(
+              of: find.text('Find').first,
+              matching: find.byType(Opacity),
+            ),
+          )
+          .first
+          .opacity;
+      final (midShown, endShown) = await midAndEnd(
+        shown,
+        labels: BottomBarLabelBehavior.onlySelected,
+      );
+      expect(midShown, allOf(greaterThan(0), lessThan(1)));
+      expect(endShown, 1);
     });
-  }
+  });
 
   group('an item moved out of sight of the row', () {
     Future<void> pumpBar(
