@@ -5,6 +5,10 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:motor/motor.dart';
 
+import '../bottom_bar.dart';
+import '../bottom_bar_theme.dart';
+import '../internal/bar_group.dart';
+
 /// Builds a custom selection indicator at [rect].
 ///
 /// [rect] is the animated indicator rect in the coordinates of the
@@ -267,7 +271,7 @@ final class _UnderlineIndicator extends BottomBarIndicator {
     final w = width ?? content.width;
     return Rect.fromLTWH(
       content.center.dx - w / 2,
-      content.bottom + 4,
+      math.min(content.bottom + 4, geometry.floor - thickness),
       w,
       thickness,
     );
@@ -308,7 +312,7 @@ final class _DotIndicator extends BottomBarIndicator {
   ) => Rect.fromCenter(
     center: Offset(
       geometry.icon.center.dx,
-      geometry.content.bottom + 4 + size / 2,
+      math.min(geometry.content.bottom + 4, geometry.floor - size) + size / 2,
     ),
     width: size,
     height: size,
@@ -388,7 +392,15 @@ final class _BuilderIndicator extends BottomBarIndicator {
 }
 
 /// Where one item sits in the row, in the row's coordinates.
-typedef IndicatorGeometry = ({Rect slot, Rect content, Rect icon});
+///
+/// `floor` is the lowest edge an indicator below the content can use: a
+/// docked bar's bottom, which may be the screen's. Infinite otherwise.
+typedef IndicatorGeometry = ({
+  Rect slot,
+  Rect content,
+  Rect icon,
+  double floor,
+});
 
 /// What an [IndicatorAnchor] marks inside a [BottomBarItems] row.
 enum IndicatorAnchorRole { slot, icon, label }
@@ -835,6 +847,16 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
   /// Whether selecting an item scrolls it into view.
   final bool reveal;
 
+  static bool _inDockedBar(BuildContext context) {
+    final bar = context.findAncestorWidgetOfExactType<BottomBar>();
+    if (bar == null) return false;
+    final layout =
+        bar.layout ??
+        bar.theme?.layout ??
+        Theme.of(context).extension<BottomBarThemeData>()?.layout;
+    return layout?.docked ?? false;
+  }
+
   static Widget _layer(BottomBarIndicator indicator) => IgnorePointer(
     child: ExcludeSemantics(
       child: LayoutBuilder(
@@ -865,6 +887,7 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
         motion: motion,
         indicator: indicator,
         reveal: reveal,
+        docked: _inDockedBar(context),
         colors: Theme.of(context).colorScheme,
         textDirection: Directionality.of(context),
       );
@@ -878,6 +901,7 @@ class IndicatorTrack extends MultiChildRenderObjectWidget {
       ..motion = motion
       ..indicator = indicator
       ..reveal = reveal
+      ..docked = _inDockedBar(context)
       ..colors = Theme.of(context).colorScheme
       ..textDirection = Directionality.of(context);
   }
@@ -964,6 +988,7 @@ class RenderIndicatorTrack extends RenderBox
     required this._motion,
     required this._indicator,
     required this._reveal,
+    required this._docked,
     required this._colors,
     required this._textDirection,
   });
@@ -998,6 +1023,14 @@ class RenderIndicatorTrack extends RenderBox
     _needsInitialReveal = true;
     _revealGeneration++;
     markNeedsLayout();
+  }
+
+  bool _docked;
+  set docked(bool value) {
+    if (value == _docked) return;
+    _docked = value;
+    _invalidateInk();
+    markNeedsPaint();
   }
 
   ColorScheme _colors;
@@ -1111,7 +1144,22 @@ class RenderIndicatorTrack extends RenderBox
     return slots;
   }
 
-  IndicatorGeometry _geometry(RenderIndicatorAnchor slot) {
+  /// The bottom of the docked bar around this row, or infinity. Only read
+  /// while painting, once the bar has its size.
+  double _floor() {
+    if (!_docked || _usesBuilder) return double.infinity;
+    RenderObject? ancestor = parent;
+    while (ancestor != null && ancestor is! RenderBarGroup) {
+      ancestor = ancestor.parent;
+    }
+    if (ancestor is! RenderBarGroup) return double.infinity;
+    return globalToLocal(
+      ancestor.size.bottomLeft(Offset.zero),
+      ancestor: ancestor,
+    ).dy;
+  }
+
+  IndicatorGeometry _geometry(RenderIndicatorAnchor slot, double floor) {
     RenderIndicatorAnchor? icon;
     RenderIndicatorAnchor? label;
     void visit(RenderObject node) {
@@ -1137,13 +1185,21 @@ class RenderIndicatorTrack extends RenderBox
       content: label == null
           ? iconRect
           : iconRect.expandToInclude(_rectOf(label!)),
+      floor: floor,
     );
   }
 
-  Rect? _resolve() => _motion.resolve([
-    for (final slot in _slots)
-      _indicator._target(_geometry(slot), _textDirection, _motion.axis),
-  ]);
+  Rect? _resolve() {
+    final floor = _floor();
+    return _motion.resolve([
+      for (final slot in _slots)
+        _indicator._target(
+          _geometry(slot, floor),
+          _textDirection,
+          _motion.axis,
+        ),
+    ]);
+  }
 
   @override
   void performLayout() {
