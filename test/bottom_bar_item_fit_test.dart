@@ -254,6 +254,23 @@ void main() {
       }
     }
 
+    testWidgets('move up when the bottom inset goes away', (tester) async {
+      final row = _row(indicator: const BottomBarIndicator.dot());
+      for (final inset in [34.0, 0.0, 34.0]) {
+        await _pump(
+          tester,
+          layout: const BottomBarLayout.docked(),
+          inset: EdgeInsets.only(bottom: inset),
+          child: row,
+        );
+        final item = tester.getRect(find.byType(BottomBarItem).first);
+        expect(
+          _indicatorRect(tester).top,
+          closeTo(item.bottom - (inset == 0 ? 6 : 0), 0.01),
+        );
+      }
+    });
+
     testWidgets('keep their gap where there is room below', (tester) async {
       for (final (layout, inset) in const [
         (BottomBarLayout.docked(), EdgeInsets.only(bottom: 34)),
