@@ -68,7 +68,7 @@ class MusicPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Page([
     _heading(context, 'Made for tonight'),
-    for (var i = 0; i < 5; i++)
+    for (var i = 0; i < 10; i++)
       Row(
         spacing: 12,
         children: [
@@ -324,7 +324,7 @@ class ReadingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Page([
     _heading(context, 'The lighthouse keeper'),
-    for (var i = 0; i < 5; i++)
+    for (var i = 0; i < 10; i++)
       for (final text in const [
         'The lamp went out a little after three. Nobody on the island saw it, '
             'because nobody on the island was awake, and the sea did not mind.',
