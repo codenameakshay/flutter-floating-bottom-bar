@@ -212,7 +212,7 @@ your app, moves you from another bar, and helps you fix problems.
 | `theme` | `BottomBarThemeData?` | `null` | Per-instance theme overrides. |
 | `icon` | `BackToTopIconBuilder?` | `null` | Custom hidden action visual. |
 | `showIcon` | `bool` | `true` | Enables or removes the built-in hidden action. |
-| `iconSemanticLabel` | `String?` | `null` | Defaults to the direction-aware tooltip text. |
+| `iconSemanticLabel` | `String?` | `null` | Defaults to `iconTooltip`, else the direction-aware tooltip text. |
 | `iconTooltip` | `String?` | `null` | Defaults to `Scroll to top` or `Scroll to bottom`. |
 | `onVisibilityChanged` | `ValueChanged<bool>?` | `null` | Called with `true` when the bar shows and `false` when it hides. |
 | `onBottomBarShown` | `VoidCallback?` | `null` | Called when a hidden bar shows. |
@@ -298,7 +298,7 @@ For any other field, pass the value that means off, such as
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `mode` | `BottomBarMotionMode` | `cupertino` | `BottomBarMotion()` defaults to Cupertino spring mode. |
-| `duration` | `Duration` | `500ms` in default Cupertino mode | Used for curved motion and scroll-to-boundary animation timing. |
+| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in curved and motor modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
 | `curve` | `Curve` | `Curves.easeOutCubic` | Used by curved motion and controller boundary scrolling. |
 | `cupertinoPreset` | `BottomBarCupertinoMotion` | `snappy` | Default Cupertino preset. |
 | `extraBounce` | `double` | `0` | Bounce added to the Cupertino preset, such as `0.04`. |

@@ -36,7 +36,7 @@ Read what's actually in the user's project before touching anything.
 - **The page that hosts the bar** — find the scrollable (`ListView`, `CustomScrollView`, `NestedScrollView`, `TabBarView`, `PageView`+inner scrollables). The new `BottomBar` will wrap this scrollable as its `body`.
 - **Theme signals** — `MaterialApp.theme`, `useMaterial3`, custom `ThemeData`. These drive your preset + theme choice.
 - **The Material import** — `flutter/material.dart` or `material_ui`. See rule 1.
-- **The package version in `pubspec.lock`** — some APIs need 3.1.0, 3.2.0 or 3.3.0. Four APIs are `3.3.0`-only (not in `3.2.0`): `BottomBarThemeData.material3Flexible()`, `BottomBarThemeData.material3Toolbar()`, `BottomBarItemThemeData.sideLabelBreakpoint`, and `BottomBarItemThemeData.sideLabelPadding`. Check `pubspec.lock` and do not emit those four in an app pinned to `3.2.0` unless upgrading to `3.3.0` (run `flutter pub upgrade flutter_floating_bottom_bar` if older).
+- **The package version in `pubspec.lock`** — some APIs need 3.1.0, 3.2.0 or 3.3.0. Eight APIs are `3.3.0`-only (not in `3.2.0`): `BottomBarThemeData.material3Flexible()`, `BottomBarThemeData.material3Toolbar()`, `BottomBarItemThemeData.sideLabelBreakpoint`, `BottomBarItemThemeData.sideLabelPadding`, `BottomBarItems.mainAxisAlignment`, `BottomBarThemeData.copyWith(clearSurface:, clearScrollEdgeSurface:)`, and `BottomBarMotion.copyWith(clearTransitionBuilder:)`. Check `pubspec.lock` and do not emit those in an app pinned to `3.2.0` unless upgrading to `3.3.0` (run `flutter pub upgrade flutter_floating_bottom_bar` if older).
 
 If the user pasted a snippet rather than pointing at a file, work from the snippet — but mention what you'd want to see (their `pubspec.yaml`, the surrounding scaffold) if it would change the answer.
 
@@ -130,7 +130,7 @@ Don't pad with explanations they didn't ask for. The user wants the change to la
 - **Don't** add `motor` to the app. `Motion` is exported, and 3.x stays on `motor ^1.1.0`.
 - **Don't** give a `BottomBar` with a `Positioned` body unbounded height. It needs a bounded host, such as `Scaffold.body`.
 - **Don't** call `setState` inside `onVisibilityChanged` to drive the bar's visibility — that creates a feedback loop. Use a `BottomBarController` if you need imperative control.
-- **Don't** reach for `BottomBarMotion.motor(...)` unless the user explicitly wants a Motor motion the four built-in modes don't cover. Cupertino + curved cover ~95% of cases.
+- **Don't** reach for `BottomBarMotion.motor(...)` unless the user explicitly wants a Motor motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
 - **Don't** invent parameters that don't exist. The API reference is the source of truth — if a field isn't there, it isn't a thing.
 
 ## Quick reference: the smallest useful integration

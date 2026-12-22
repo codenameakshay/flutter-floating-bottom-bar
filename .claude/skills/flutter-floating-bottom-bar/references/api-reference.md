@@ -13,6 +13,7 @@ Compact reference for `flutter_floating_bottom_bar` 3.3. For a class that is not
 - [`BottomBarController`](#bottombarcontroller) — imperative `show`/`hide`/`scrollToStart`
 - [`BottomBarScope`](#bottombarscope) — `InheritedWidget` exposing `barHeight` + `isVisible`
 - [`BottomBarBodyPadding`](#bottombarbodypadding) — reserves the bar's footprint inside `body`
+- [`BottomBarAccessoryPlacement`](#bottombaraccessoryplacement) — `expanded` vs `inline` placement for `accessory`
 - [`BottomBarItem` / `BottomBarItems`](#bottombaritem--bottombaritems) — nav-item helpers
 - [Other constructors](#other-constructors) — rail, centre action, badge, indicator, surface, switcher, panel
 
@@ -113,8 +114,8 @@ const BottomBarLayout.adaptive({
 | `borderRadius` | `BorderRadius.circular(28)` | Matches the built-in M3 decoration. Pass `BorderRadius.zero` for a square bar, `999` for pill. |
 | `iconOffset` | `Offset.zero` | Additional translation applied only to the built-in hidden action, without moving the bar. |
 | `alignment` | `Alignment.bottomCenter` | The `Stack` alignment. |
-| `fit` | `StackFit.loose` | Pass `StackFit.expand` when the bar's child uses `Stack` + `Positioned` (e.g. FAB notch). |
-| `clip` | `Clip.hardEdge` | **Set `Clip.none` when overlapping a FAB out of bounds.** |
+| `fit` | `StackFit.loose` | Host `Stack.fit`. Pass `StackFit.expand` to stretch a `body` that does not fill the screen. |
+| `clip` | `Clip.hardEdge` | Host `Stack.clipBehavior` (the whole `BottomBar`). Does not clip `BottomBar.child` to its corners; for an overhanging custom `Stack` child, set `clipBehavior: Clip.none` on that inner `Stack`. |
 | `groupSpacing` | `8` | Gap between the bar and `leading`, `trailing` or `accessory`. |
 | `directionalAlignment`, `directionalBorderRadius`, `directionalIconOffset` | `null` | Follow the reading direction. Each one wins over its physical field. |
 | `respectSafeArea` | `true` | Avoids iOS home indicator. |
@@ -162,8 +163,8 @@ const BottomBarMotion.motor(Motion motorMotion, { ... });
 
 **`extraBounce`** — additional bounce on top of the preset (e.g. `0.04` makes `bouncy` bouncier).
 **`snapToEnd`** — when the spring settles, snap exactly to the target value (avoids tiny perpetual oscillation).
-**`slideStart` / `slideEnd`** — `Offset`s in `SlideTransition` units (multiples of child size). Default `(0, 2)` → `(0, 0)` slides up from below.
-**`transitionBuilder`** — when non-null, **overrides `transition`**. Receives the `Animation<double>` (0 hidden → 1 shown). **Spring progress can overshoot**, so clamp opacity/size: `final v = anim.value.clamp(0.0, 1.0);`.
+**`slideStart` / `slideEnd`** — `Offset`s in multiples of bar size. Default `(0, 2)` → `(0, 0)` slides up from below. For `slide`, `slideStart` is measured from flush against the host edge it slides toward (`Offset(0, 1)` clears it); for `slideAndFade`, from the resting position as in `SlideTransition`.
+**`transitionBuilder`** — when non-null, **overrides `transition`**. Receives the `Animation<double>` (0 hidden → 1 shown). **Spring progress can overshoot**, so clamp opacity/size: `final v = anim.value.clamp(0.0, 1.0);`. Pass `clearTransitionBuilder: true` to `copyWith` (3.3.0+) to go back to `transition`.
 
 ## `BottomBarTransition`
 
@@ -171,7 +172,7 @@ Enum values:
 
 | Value | Effect |
 |---|---|
-| `slide` | `SlideTransition` from `slideStart` to `slideEnd`. |
+| `slide` | Edge-relative slide from `slideStart` to `slideEnd` (`Offset(0, 1)` clears the bottom edge). |
 | `fade` | `FadeTransition`. |
 | `scale` | `ScaleTransition`. |
 | `slideAndFade` | `SlideTransition` composed with `FadeTransition`. |
@@ -263,7 +264,7 @@ Extends `ChangeNotifier`.
 | `ValueListenable<BottomBarVisibility> visibility` | `shown`, `minimized` or `hidden`. |
 | `bool isAttached` | Whether attached to a live `BottomBar`. |
 | `void minimize()` / `void expand()` | Shrink into the compact pill / expand back. A bar with no pill hides instead. `show()` also expands. |
-| `void show()` | Show. Fires `onBottomBarShown`. |
+| `void show()` | Show, or expand a minimized bar. Fires `onBottomBarShown` when transitioning from `hidden`. |
 | `void hide()` | Hide. Fires `onBottomBarHidden`. Bypasses `hideOnScroll: false`. |
 | `void toggle()` | Toggle. |
 | `void reportScroll({required double delta})` | Drives visibility from non-`ScrollNotification` sources such as a WebView (positive hides, negative shows). Does not affect `scrollToStart` or `scrollToEnd`. |
@@ -288,6 +289,7 @@ still shows the bar. Before any list scrolls, they use the list that laid out la
 | `isVisible` | `ValueListenable<bool>` | Current visibility. True while minimized. |
 | `visibility` | `ValueListenable<BottomBarVisibility>` | `shown`, `minimized` or `hidden`. |
 | `visibleHeight` | `ValueListenable<double>` | What the bar covers now: `barHeight` shown, the pill's footprint minimized, `0` hidden. `barHeight` itself never shrinks, so padding never jumps. |
+| `bottomInset` | `double` | Bottom safe-area inset included in `barHeight` (0 when disabled or already consumed). |
 | `BottomBarScope.of(context)` | `BottomBarScope` | Throws if absent. |
 | `BottomBarScope.maybeOf(context)` | `BottomBarScope?` | Returns `null` if absent. |
 

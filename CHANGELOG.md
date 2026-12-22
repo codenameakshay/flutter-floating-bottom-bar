@@ -27,7 +27,7 @@
   and `clearTransitionBuilder` on `BottomBarMotion` goes back to `transition`.
   Null still keeps the current value.
 
-- Document every public member, with its default, and check it with the
+- Document every public member and check it with the
   `public_member_api_docs` lint. The docs now say that a layout's
   `borderRadius` replaces the one in `barDecoration`, even when you leave it
   out.
@@ -110,7 +110,7 @@
   builder and no-indicator styles, and for badges and the pill indicator at
   text scale 2. No API change.
 
-- Test on Flutter 3.50.4 as well as the 3.44.4 minimum. `motor` stays on
+- Test on Flutter 3.50.4 as well as Flutter 3.44.4. `motor` stays on
   `^1.1.0`: motor 2 adds members to `Motion`, which this package re-exports,
   so some custom motions would stop compiling. No API change.
 
@@ -143,10 +143,12 @@
 - Shorten the README. The detail of each feature moved to the docs site, and
   the feature table links to it. The API tables stay.
 
-- Bring the Claude Code skill up to 3.3, with code for every feature.
+- Bring the Claude Code skill up to 3.3, with compile-checked feature
+  snippets in `references/features.md`.
 
-- The snippets in `EXAMPLES.md` import `package:material_ui/material_ui.dart`,
-  because Flutter 3.50 deprecates `package:flutter/material.dart`.
+- Example snippets in `EXAMPLES.md` and the docs site import
+  `package:material_ui/material_ui.dart`, because Flutter 3.50 deprecates
+  `package:flutter/material.dart`.
 
 ## 3.2.0
 

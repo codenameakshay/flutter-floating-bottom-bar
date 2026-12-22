@@ -20,7 +20,7 @@ A debugging guide for the package's known footguns. Read this when the user says
 
 **Cause:** `glass()` clears its surface when no content is under the bar. A short list, or a list in `BottomBarBodyPadding` that is scrolled to its end, has nothing under it.
 
-**Fix:** if the user does not want this, set `scrollEdgeSurface` to the same surface as `surface`.
+**Fix:** if the user does not want this, pass `clearScrollEdgeSurface: true` to `copyWith` (3.3.0+), or set `scrollEdgeSurface` to the same surface as `surface`.
 
 ## `selectedColor` has no effect
 
@@ -127,7 +127,7 @@ Read `BottomBarScope.of(context)` below the `BottomBar`, so use a `Builder`.
 
 ## A FAB that overhangs the bar is clipped
 
-**Fix:** since 3.1.0, use `BottomBarItems.centerAction` with the `raised` or `notched` style and remove the `Scaffold` FAB. See [features.md](features.md#centre-action). Only for a custom `Stack` child, set `clip: Clip.none` on the layout.
+**Fix:** since 3.1.0, use `BottomBarItems.centerAction` with the `raised` or `notched` style and remove the `Scaffold` FAB. See [features.md](features.md#centre-action). Only for a custom `Stack` child, set `clipBehavior: Clip.none` on that inner `Stack` (`BottomBarLayout.clip` applies to the outer host `Stack`, not `BottomBar.child`).
 
 ## Custom transition flickers / inverts / scales weirdly
 

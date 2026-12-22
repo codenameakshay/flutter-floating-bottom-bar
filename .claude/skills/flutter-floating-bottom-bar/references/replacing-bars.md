@@ -4,7 +4,7 @@ Recipes for converting common bottom-bar patterns to `flutter_floating_bottom_ba
 
 **Full guides with a property-by-property mapping live at [the docs site](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/):** `BottomNavigationBar`, `NavigationBar`, `google_nav_bar`, `convex_bottom_bar`, `salomon_bottom_bar`, `persistent_bottom_nav_bar_v2` and `animated_bottom_navigation_bar`. Each guide's after code is a compiled file in `example/lib/migrate/`. Prefer those guides over the short notes below when the user is on one of those bars.
 
-**Version check first.** `selectedIndex`/`onSelected`, indicators (except `BottomBarIndicator.container`), badges, the item theme (except `labelBehavior`), the centre action and `BottomBarSurface` are since 3.1.0. The four presets (`glass()`, `material3()`, `pill()`, `minimal()`), `BottomBarIndicator.container`, `BottomBarItemThemeData.labelBehavior`, `followScroll`, groups, docked, minimize, accessory, switcher, panel and rail are since 3.2.0. `material3Flexible()`, `material3Toolbar()`, `sideLabelBreakpoint` and `sideLabelPadding` are since 3.3.0. Check the user's resolved version in `pubspec.lock`. On 3.0.1, drive selection with `selected:` + `onTap:` on each `BottomBarItem` instead.
+**Version check first.** `selectedIndex`/`onSelected`, indicators (except `BottomBarIndicator.container`), badges, the item theme (except `labelBehavior`, `sideLabelBreakpoint` and `sideLabelPadding`), the centre action and `BottomBarSurface` are since 3.1.0. The four presets (`glass()`, `material3()`, `pill()`, `minimal()`), `BottomBarIndicator.container`, `BottomBarItemThemeData.labelBehavior`, `followScroll`, groups, docked, minimize, accessory, switcher, panel and rail are since 3.2.0. `material3Flexible()`, `material3Toolbar()`, `sideLabelBreakpoint`, `sideLabelPadding`, `BottomBarItems.mainAxisAlignment`, `BottomBarThemeData.copyWith(clearSurface:, clearScrollEdgeSurface:)` and `BottomBarMotion.copyWith(clearTransitionBuilder:)` are since 3.3.0. Check the user's resolved version in `pubspec.lock`. On 3.0.1, drive selection with `selected:` + `onTap:` on each `BottomBarItem` instead.
 
 The general transformation is:
 1. Find the `Scaffold` and its `body` + `bottomNavigationBar` (or equivalent).
@@ -95,7 +95,7 @@ Scaffold(
 
 ### After
 
-Same shape as the `BottomNavigationBar` recipe — `NavigationDestination` already gives you `icon` + `selectedIcon`, so the mapping is direct. Add `indicator: const BottomBarIndicator.pill()` (since 3.1.0) to `BottomBarItems` for the M3 indicator. Full table: [navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/navigation-bar/).
+Same shape as the `BottomNavigationBar` recipe — `NavigationDestination` already gives you `icon` + `selectedIcon`, so the mapping is direct. Add `indicator: const BottomBarIndicator.container()` (since 3.2.0; or `BottomBarIndicator.pill()` on 3.1.0) to `BottomBarItems` for the M3 indicator. Full table: [navigation-bar](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/navigation-bar/).
 
 ```dart
 BottomBarItem(
@@ -138,7 +138,7 @@ Scaffold(
 
 ### After
 
-Use `BottomBarItems.centerAction` with `BottomBarCenterActionStyle.notched` (since 3.1.0). The bar's outline is cut around the action with a smooth circular notch, and the action hides with the bar. On 3.0.1 there is no notch: overhang a FAB with a `Stack` + `Positioned(top: -24)` in `BottomBar.child` and set `clip: Clip.none` on the layout.
+Use `BottomBarItems.centerAction` with `BottomBarCenterActionStyle.notched` (since 3.1.0). The bar's outline is cut around the action with a smooth circular notch, and the action hides with the bar. On 3.0.1 there is no notch: overhang a FAB with a `Stack(clipBehavior: Clip.none)` + `Positioned(top: -24)` in `BottomBar.child`.
 
 ```dart
 Scaffold(

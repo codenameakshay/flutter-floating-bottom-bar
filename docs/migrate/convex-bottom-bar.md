@@ -129,7 +129,7 @@ are since 3.1.0. On 3.0.1, set `selected: _index == i` and `onTap` on each
 | `initialActiveIndex` | `BottomBarItems.selectedIndex` (since 3.1.0). Start `_index` at the value you want. |
 | `disableDefaultTabController` | No equivalent. The bar never reads a `DefaultTabController`, so there is nothing to turn off. |
 | `onTap` | `BottomBarItems.onSelected` (since 3.1.0) |
-| `onTabNotify` | No equivalent for blocking a tap. `BottomBarItems.onSelected` (since 3.1.0) is the closest. It runs after the selection changes, so it cannot block a tap. |
+| `onTabNotify` | `BottomBarItems.onSelected` (since 3.1.0). Because your widget owns `selectedIndex`, return without calling `setState` to block a tab change. |
 | `controller` | No equivalent. Pass `controller.index` as `BottomBarItems.selectedIndex` (since 3.1.0), call `controller.animateTo` in `onSelected`, and rebuild when the controller changes. |
 | `color` | `BottomBarItem.color`, or `BottomBarItemThemeData.color` (since 3.1.0) for every item |
 | `activeColor` | `BottomBarItem.selectedColor`, or `BottomBarItemThemeData.selectedColor` (since 3.1.0) for every item |
@@ -140,9 +140,9 @@ are since 3.1.0. On 3.0.1, set `selected: _index == i` and `onTap` on each
 | `curveSize` | `BottomBarCenterActionThemeData.size` (since 3.1.0). It sets the button's side length, not the curve. |
 | `top` | `BottomBarCenterActionThemeData.raise` (since 3.1.0). Convex takes a negative value, so `top: -30` becomes `raise: 30`. |
 | `elevation` | `boxShadow` in `BottomBarThemeData.barDecoration` |
-| `cornerRadius` | `BottomBarLayout.borderRadius`. It rounds all four corners, not only the top two. |
+| `cornerRadius` | `BottomBarLayout.borderRadius`. Pass `BorderRadius.vertical(top: Radius.circular(...))` to round only the top two corners. |
 | `style` | `fixed` and `fixedCircle` map to `BottomBarItems.centerAction` with `BottomBarCenterActionStyle.raised` or `notched` (since 3.1.0). `react`, `reactCircle`, `flip`, `textIn` and `titled` have no equivalent. The closest is an indicator, such as `BottomBarIndicator.pill()` (since 3.1.0). `custom` has no equivalent. Build each item with `BottomBarItem`. |
-| `curve` | No equivalent. The indicator moves on a spring. Set `BottomBarItemThemeData.indicatorMotion` (since 3.1.0) instead. |
+| `curve` | `BottomBarItemThemeData.indicatorMotion` (since 3.1.0). It defaults to a spring, and accepts `CurvedMotion(duration, curve)`. |
 | `chipBuilder` | `BottomBarItem.badge`. Pass any widget, or a `BottomBarBadge` (since 3.1.0). |
 | `TabItem.fontFamily` | No direct parameter. Set `fontFamily` in the `TextStyle` of the label `Text`, or in `BottomBarItemThemeData.labelStyle` (since 3.1.0). |
 | `TabItem.title` | `BottomBarItem.label`, a `Text` widget |

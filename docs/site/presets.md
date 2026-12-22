@@ -72,7 +72,7 @@ In `copyWith`, a null argument keeps the current value.
 ## Common mistakes
 
 - `glass()` looks solid. Nothing is behind it. [Let the list scroll under the bar](body-padding.md#let-the-list-scroll-under-the-bar).
-- You changed the `surface` of a preset and the bar goes back to the old look at the end of the list. Set `scrollEdgeSurface` too.
+- You changed the `surface` of a preset and the bar goes back to the old look at the end of the list. Set `scrollEdgeSurface` too, or pass `clearScrollEdgeSurface: true` to `copyWith`.
 - A `material3Toolbar()` with three or four items has wide gaps. Set `maxWidth` to 12 plus 52 for each item.
 - You call `material3Toolbar(vibrant: Theme.of(context).colorScheme)` once, outside `build`. The colours then stay the same when the theme changes.
 - You pass `layout:` to a `BottomBar` with a preset. It replaces the whole layout of the preset, with its width, margin and corners.

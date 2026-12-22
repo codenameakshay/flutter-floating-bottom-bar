@@ -2,7 +2,7 @@
 
 Switch if you want the bar to float above your content and hide while people
 scroll. Keep `SalomonBottomBar` if you want a bar that stays fixed in the
-`Scaffold` and opens the selected item to show its title beside the icon.
+`Scaffold` and widens the selected item to show its title beside the icon.
 
 ## Before
 
@@ -138,11 +138,11 @@ Remove the old package with `flutter pub remove salomon_bottom_bar`.
 | `selectedItemColor` | `BottomBarItem.selectedColor`, or `BottomBarItemThemeData.selectedColor` (since 3.1.0) for every item |
 | `unselectedItemColor` | `BottomBarItem.color`, or `BottomBarItemThemeData.color` (since 3.1.0) for every item |
 | `selectedColorOpacity` | No equivalent. Closest is `BottomBarIndicator.tint(color: ...)` (since 3.1.0) with a colour at the opacity you want. |
-| `itemShape` | `BottomBarIndicator.tint(borderRadius: ...)` (since 3.1.0). A stadium has no direct match, so use a large radius. |
+| `itemShape` | `BottomBarIndicator.tint(borderRadius: ...)` (since 3.1.0). Pass `borderRadius: null` (or a large radius) for a stadium. |
 | `margin` | `Padding` around `BottomBarItems`, as in the after file. The bar handles the bottom safe area itself. |
 | `itemPadding` | `BottomBarItemThemeData.padding` (since 3.1.0) |
-| `duration` | No equivalent. `BottomBarItemThemeData.motion` (since 3.1.0) takes a spring `Motion`, so there is no fixed length. |
-| `curve` | No equivalent. Springs have no curve. Set `BottomBarItemThemeData.motion` (since 3.1.0) instead. |
+| `duration` | `BottomBarItemThemeData.motion` (since 3.1.0) defaults to a spring and accepts `CurvedMotion(duration, curve)` for a fixed length. |
+| `curve` | `BottomBarItemThemeData.motion` (since 3.1.0) accepts `CurvedMotion(duration, curve)`. |
 | `SalomonBottomBarItem.icon` | `BottomBarItem.icon` |
 | `SalomonBottomBarItem.title` (a `Widget`) | `BottomBarItem.label` (a widget, such as `Text('Home')`) |
 | `SalomonBottomBarItem.selectedColor` | `BottomBarItem.selectedColor` |
@@ -169,10 +169,12 @@ Remove the old package with `flutter pub remove salomon_bottom_bar`.
   both versions. To keep each tab's state, put the pages in an `IndexedStack`
   inside `BottomBarBodyPadding`. The scroll-to-top button and
   `BottomBarController.scrollToStart()` act on the visible tab only.
-- **Selected item.** Salomon's selected item grows to show its title beside
-  the icon. `BottomBar` shows each label under its icon. With
+- **Selected item.** Salomon's selected item widens to show its title beside
+  the icon. By default `BottomBar` shows each label under its icon. With
   `BottomBarLabelBehavior.onlySelected`, the selected label grows in and the
-  indicator follows it. Reduced motion skips the animation.
+  indicator follows it. Add `BottomBarItemThemeData(sideLabelBreakpoint: 0)`
+  (since 3.3.0) to put that label beside the icon, though every tab keeps the
+  same width. Reduced motion skips the animation.
 
 ## Live demo
 

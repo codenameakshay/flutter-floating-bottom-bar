@@ -113,7 +113,7 @@ class _Page extends StatelessWidget {
 | `showSelectedLabels`, `showUnselectedLabels` | `BottomBarItems.labelBehavior`: `alwaysShow`, `onlySelected` or `alwaysHide` |
 | `mouseCursor` | No equivalent. Items use the `InkWell` default cursor. |
 | `enableFeedback` | No equivalent. Items keep the `InkWell` platform feedback. `BottomBarItemThemeData.haptics` (since 3.1.0) adds a selection haptic. |
-| `landscapeLayout` | No equivalent. `BottomBarLayout.adaptive(maxWidth: ...)` caps the bar width on wide screens. |
+| `landscapeLayout` | `BottomBarItemThemeData.sideLabelBreakpoint` (since 3.3.0) moves labels beside icons from a width threshold, like `linear`. `BottomBarLayout.adaptive(maxWidth: ...)` caps the bar width on wide screens, and `BottomBarAdaptive` (since 3.2.0) switches to a rail. |
 | `useLegacyColorScheme` | No equivalent. Item colours come from `ColorScheme` or the item theme. |
 | `BottomNavigationBarItem.icon` | `BottomBarItem.icon` |
 | `BottomNavigationBarItem.activeIcon` | `BottomBarItem.selectedIcon` |

@@ -30,4 +30,4 @@ without a `fallbackColor` takes the fill of the rest of the bar.
 ## Common mistakes
 
 - You see no content under the bar. `BottomBarBodyPadding` stops the list above it. [Let the list scroll under the bar](body-padding.md#let-the-list-scroll-under-the-bar).
-- The bar of a `glass()` preset turns clear at the end of the list and you do not want that. Set `scrollEdgeSurface` to the same surface.
+- The bar of a `glass()` preset turns clear at the end of the list and you do not want that. Pass `clearScrollEdgeSurface: true` to `copyWith`, or set `scrollEdgeSurface` to the same surface.

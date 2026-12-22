@@ -494,17 +494,29 @@ Moved to the [Selection dock](#selection-dock) recipe, which adds long-press sel
 
 ## Demo index
 
+- `example/lib/demos/accessibility_demo.dart`
+- `example/lib/demos/accessory_demo.dart`
+- `example/lib/demos/adaptive_rail_demo.dart`
+- `example/lib/demos/ai_prompt_dock_demo.dart`
+- `example/lib/demos/badges_demo.dart`
 - `example/lib/demos/basic_demo.dart`
 - `example/lib/demos/basic_tab_bar_demo.dart`
-- `example/lib/demos/issues_dock_demo.dart`
-- `example/lib/demos/ai_prompt_dock_demo.dart`
-- `example/lib/demos/nested_scroll_demo.dart`
-- `example/lib/demos/badges_demo.dart`
+- `example/lib/demos/center_action_demo.dart`
 - `example/lib/demos/custom_transition_demo.dart`
+- `example/lib/demos/docked_demo.dart`
+- `example/lib/demos/glass_surface_demo.dart`
 - `example/lib/demos/go_router_shell_demo.dart`
-- `example/lib/demos/tabs_demo.dart`
-- `example/lib/demos/adaptive_rail_demo.dart`
+- `example/lib/demos/groups_demo.dart`
+- `example/lib/demos/indicators_demo.dart`
+- `example/lib/demos/issues_dock_demo.dart`
+- `example/lib/demos/item_theme_demo.dart`
+- `example/lib/demos/minimize_demo.dart`
+- `example/lib/demos/nested_scroll_demo.dart`
+- `example/lib/demos/panel_demo.dart`
+- `example/lib/demos/presets_demo.dart`
 - `example/lib/demos/switcher_demo.dart`
+- `example/lib/demos/tabs_demo.dart`
+- `example/lib/configurator/` (live bar configurator at `#/configurator`)
 - `example/lib/recipes/` (the seven recipes)
 - `example/lib/showcase/` (the ten showcase bars)
 

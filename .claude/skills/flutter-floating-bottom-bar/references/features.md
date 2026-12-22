@@ -54,7 +54,7 @@ BottomBar(
 
 - `accent:` recolours `glass()`, `pill()` and `minimal()`. `backgroundColor:` and `indicatorColor:` recolour `material3()` and `material3Flexible()`. `vibrant: Theme.of(context).colorScheme` recolours `material3Toolbar()`.
 - Do not also pass `layout:` or `motion:` to the `BottomBar`. They replace the whole value of the preset. Use `copyWith` or `merge` on the preset.
-- To change a preset's `surface`, set `scrollEdgeSurface` too. Otherwise the old look comes back at the end of the list.
+- To change a preset's `surface`, pass `clearScrollEdgeSurface: true` to `copyWith` (3.3.0+) or set `scrollEdgeSurface` too. Otherwise the old look comes back at the end of the list. Pass `clearSurface: true` to `copyWith` (3.3.0+) to drop a preset's surface back to `barDecoration`.
 - `maxWidth` is the width of the bar **and** its `leading` and `trailing` pieces. A piece takes the bar's height plus 8 from it. With a piece beside `material3Toolbar()`, add 72 to `maxWidth`.
 - **`glass()` is 98% opaque**, so that labels stay readable over any content. If the user wants to see the page through the bar, use `BottomBarThemeData.glass().copyWith(surface: const BottomBarSurface.glass())`, which is 80% opaque.
 - **`material3Toolbar()` with any count other than five items needs its own `maxWidth`.** The preset is up to 272 wide and does not shrink for fewer. Use 12 plus 52 for each item:

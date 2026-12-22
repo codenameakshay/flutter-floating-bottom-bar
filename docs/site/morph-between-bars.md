@@ -25,7 +25,9 @@ children cross-fade.
   and semantics.
 - If focus was in the old child, it moves into the new child once the switch
   is built. It goes to a node the app focuses, such as a `TextField` with
-  `autofocus`. Otherwise it goes to the new child's first focusable widget.
+  `autofocus`. Otherwise it goes to the new child's first focusable widget. An
+  `autofocus` node also takes focus when nothing has focus or when focus is on
+  another control in the same bar, such as a side button.
 - A child that leaves is disposed when its fade ends. To keep its state while
   it is away, give it a `GlobalKey`.
 - Body padding follows the live height, one frame behind. A list scrolled away

@@ -153,8 +153,8 @@ Remove the old package with `flutter pub remove animated_bottom_navigation_bar`.
 | `hideAnimationCurve` | `BottomBar.motion` with `BottomBarMotion.curved(curve: ...)` |
 | `hideAnimationController` | No equivalent. Ours hides on scroll by itself. To hide or show from code, pass a `BottomBarController` to `BottomBar.controller`, then call `hide()` and `show()`. |
 | `backgroundGradient` | `gradient` in `BottomBarThemeData.barDecoration` |
-| `imageFilter` | No equivalent. `BottomBarSurface.glass(blur: ...)` takes a radius, not an `ImageFilter`. |
-| `blurEffect` | `BottomBarThemeData.surface` with `BottomBarSurface.glass()` |
+| `imageFilter` | No equivalent. `BottomBarSurface.glass(blur: ...)` (since 3.1.0) takes a Gaussian blur sigma, not an `ImageFilter`. |
+| `blurEffect` | `BottomBarThemeData.surface` with `BottomBarSurface.glass()` (since 3.1.0) |
 | `scaleFactor` | No equivalent. `BottomBarItemThemeData.pressedScale` scales a pressed item, not the selected one. |
 | `itemCount` (`.builder` only) | No equivalent. Use the length of `BottomBarItems.children`. |
 | `tabBuilder` (`.builder` only) | No equivalent. Build each `BottomBarItem` yourself in `BottomBarItems.children`. |
@@ -189,7 +189,8 @@ Remove the old package with `flutter pub remove animated_bottom_navigation_bar`.
   `scaleFactor` set this. Ours draws no bubble. The selected colour and icon
   animate on `BottomBarItemThemeData.motion`. Set
   `BottomBarItemThemeData.indicator` to a `BottomBarIndicator` (since 3.1.0) to
-  draw a pill, tint, underline or dot behind the selected item.
+  draw a pill, tint, underline, dot, container (since 3.2.0) or custom builder
+  behind the selected item.
 - **Back button.** No change. Neither bar handles the Android back button.
 - **State per tab.** `_pages[_index]` builds a new page on every switch, in
   both versions. To keep each tab's state, put the pages in an `IndexedStack`

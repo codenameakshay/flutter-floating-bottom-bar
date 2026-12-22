@@ -26,8 +26,8 @@ parameter mapping table.
 - For the seven guides for other bars, every after snippet is a file in
   [`example/lib/migrate`](../../example/lib/migrate) that compiles and runs in
   the example app's tests.
-- APIs marked "since 3.1.0" need version 3.1.0 or later. Each of those seven
-  guides says what to use on 3.0.1.
+- APIs marked "since 3.1.0", "since 3.2.0" or "since 3.3.0" need that version
+  or later. Each of those seven guides says what to use on 3.0.1.
 
 ## The common steps
 
