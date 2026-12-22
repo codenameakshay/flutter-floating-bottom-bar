@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,11 +91,6 @@ final showcaseBars =
       ),
     ];
 
-int _indexFor(String name) {
-  final index = showcaseBars.indexWhere((b) => b.name == name);
-  return index < 0 ? 0 : index;
-}
-
 /// A swipeable gallery of [showcaseBars], opened at [initial].
 class ShowcasePage extends StatefulWidget {
   const ShowcasePage({this.initial = 'music', super.key});
@@ -108,43 +102,17 @@ class ShowcasePage extends StatefulWidget {
 }
 
 class _ShowcasePageState extends State<ShowcasePage> {
-  final _navigator = GlobalKey<NavigatorState>();
-  late final _observer = _InnerRouteObserver(_syncInnerRoute);
-  late int _index = _indexFor(widget.initial);
-  late int _target = _index;
+  late int _index = showcaseBars.indexWhere((b) => b.name == widget.initial);
   late final _pages = PageController(initialPage: _index);
-  Brightness? _brightnessOverride;
-  Brightness? _parentBrightness;
-  bool _hasInnerRoute = false;
-  bool _animatingToTarget = false;
-  int _animationToken = 0;
+  late Brightness _brightness;
 
-  Brightness get _brightness =>
-      _brightnessOverride ?? _parentBrightness ?? Brightness.light;
+  /// Where a running arrow animation will land, so a second tap counts on.
+  int? _target;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final parent = Theme.of(context).brightness;
-    if (_parentBrightness != null && _parentBrightness != parent) {
-      _brightnessOverride = null;
-    }
-    _parentBrightness = parent;
-  }
-
-  @override
-  void didUpdateWidget(ShowcasePage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.initial != oldWidget.initial) {
-      final next = _indexFor(widget.initial);
-      _animationToken++;
-      _animatingToTarget = false;
-      _index = next;
-      _target = next;
-      if (_pages.hasClients) {
-        _pages.jumpToPage(next);
-      }
-    }
+    _brightness = Theme.of(context).brightness;
   }
 
   @override
@@ -153,74 +121,27 @@ class _ShowcasePageState extends State<ShowcasePage> {
     super.dispose();
   }
 
-  void _syncInnerRoute() {
-    final hasInner = _observer.hasInner;
-    if (hasInner == _hasInnerRoute) return;
-    if (SchedulerBinding.instance.schedulerPhase ==
-        SchedulerPhase.persistentCallbacks) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _hasInnerRoute != _observer.hasInner) {
-          setState(() => _hasInnerRoute = _observer.hasInner);
-        }
-      });
-    } else if (mounted) {
-      setState(() => _hasInnerRoute = hasInner);
-    }
-  }
-
-  void _toggleDark() {
-    final dark = _brightness == Brightness.dark;
-    final next = dark ? Brightness.light : Brightness.dark;
-    setState(
-      () => _brightnessOverride = next == _parentBrightness ? null : next,
+  Future<void> _step(int delta) async {
+    final target = (_target ?? _index) + delta;
+    if (target < 0 || target >= showcaseBars.length) return;
+    _target = target;
+    await _pages.animateToPage(
+      target,
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutCubic,
     );
+    if (_target == target) _target = null;
   }
 
-  void _step(int delta) {
-    final next = (_target + delta).clamp(0, showcaseBars.length - 1);
-    if (next == _target) return;
-    final token = ++_animationToken;
-    setState(() {
-      _target = next;
-      _animatingToTarget = true;
-    });
-    _pages
-        .animateToPage(
-          next,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOutCubic,
-        )
-        .whenComplete(() {
-          if (mounted && _animationToken == token) {
-            _animatingToTarget = false;
-          }
-        });
-  }
-
-  void _onUserScrollStart() {
-    _animationToken++;
-    _animatingToTarget = false;
-    if (_target != _index) {
-      setState(() => _target = _index);
-    }
-  }
-
-  void _onPageChanged(int i) {
-    if (_index != i || (!_animatingToTarget && _target != i)) {
-      setState(() {
-        _index = i;
-        if (!_animatingToTarget) _target = i;
-      });
-    }
+  void _pageChanged(int index) {
+    setState(() => _index = index);
     if (kIsWeb) {
       SystemNavigator.routeInformationUpdated(
-        uri: Uri.parse('/showcase-${showcaseBars[i].name}'),
+        uri: Uri.parse('/showcase-${showcaseBars[index].name}'),
         replace: true,
       );
     }
   }
-
-  void _popOuter() => Navigator.of(context).maybePop();
 
   ThemeData _themeOf(int index) => ThemeData(
     colorSchemeSeed: showcaseBars[index].seed,
@@ -229,211 +150,84 @@ class _ShowcasePageState extends State<ShowcasePage> {
 
   @override
   Widget build(BuildContext context) {
-    final brightness = _brightnessOverride ?? Theme.of(context).brightness;
-    final dark = brightness == Brightness.dark;
-    final canPopOuter =
-        ModalRoute.of(context)?.impliesAppBarDismissal ??
-        Navigator.maybeOf(context)?.canPop() ??
-        false;
+    final current = showcaseBars[_index];
+    final dark = _brightness == Brightness.dark;
     return Theme(
       data: _themeOf(_index),
-      child: ScaffoldMessenger(
-        child: _ShowcaseScope(
-          index: _index,
-          target: _target,
-          dark: dark,
-          pages: _pages,
-          canPopOuter: canPopOuter,
-          onPopOuter: _popOuter,
-          onToggleDark: _toggleDark,
-          onStep: _step,
-          onPageChanged: _onPageChanged,
-          onUserScrollStart: _onUserScrollStart,
-          themeOf: _themeOf,
-          child: PopScope(
-            canPop: !_hasInnerRoute,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) _navigator.currentState?.maybePop();
-            },
-            child: Navigator(
-              key: _navigator,
-              observers: [_observer],
-              onGenerateRoute: (_) => MaterialPageRoute<void>(
-                builder: (_) => const _ShowcaseScaffold(),
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(current.title),
+          actions: [
+            IconButton(
+              tooltip: dark ? 'Light mode' : 'Dark mode',
+              onPressed: () => setState(
+                () => _brightness = dark ? Brightness.light : Brightness.dark,
+              ),
+              icon: Icon(
+                dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
               ),
             ),
-          ),
+            IconButton(
+              tooltip: 'Show code',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => Theme(
+                    data: _themeOf(_index),
+                    child: ShowcaseCodePage(name: current.name),
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.code),
+            ),
+          ],
+        ),
+        body: Column(
+          children: [
+            Row(
+              children: [
+                IconButton(
+                  tooltip: 'Previous bar',
+                  onPressed: _index == 0 ? null : () => _step(-1),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                Expanded(
+                  child: Text(
+                    '${_index + 1} of ${showcaseBars.length} · '
+                    '${current.features}',
+                    textAlign: TextAlign.center,
+                    textDirection: TextDirection.ltr,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Next bar',
+                  onPressed: _index == showcaseBars.length - 1
+                      ? null
+                      : () => _step(1),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+            Expanded(
+              child: PageView.builder(
+                controller: _pages,
+                onPageChanged: _pageChanged,
+                itemCount: showcaseBars.length,
+                itemBuilder: (_, i) => _KeepAlive(
+                  child: Theme(data: _themeOf(i), child: showcaseBars[i].bar),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _InnerRouteObserver extends NavigatorObserver {
-  _InnerRouteObserver(this.onChanged);
-
-  final VoidCallback onChanged;
-  int _depth = 0;
-
-  bool get hasInner => _depth > 1;
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    _depth++;
-    onChanged();
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (_depth > 0) _depth--;
-    onChanged();
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (_depth > 0) _depth--;
-    onChanged();
-  }
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
-    if (oldRoute == null && newRoute != null) _depth++;
-    if (oldRoute != null && newRoute == null && _depth > 0) _depth--;
-    onChanged();
-  }
-}
-
-class _ShowcaseScope extends InheritedWidget {
-  const _ShowcaseScope({
-    required this.index,
-    required this.target,
-    required this.dark,
-    required this.pages,
-    required this.canPopOuter,
-    required this.onPopOuter,
-    required this.onToggleDark,
-    required this.onStep,
-    required this.onPageChanged,
-    required this.onUserScrollStart,
-    required this.themeOf,
-    required super.child,
-  });
-
-  final int index;
-  final int target;
-  final bool dark;
-  final PageController pages;
-  final bool canPopOuter;
-  final VoidCallback onPopOuter;
-  final VoidCallback onToggleDark;
-  final ValueChanged<int> onStep;
-  final ValueChanged<int> onPageChanged;
-  final VoidCallback onUserScrollStart;
-  final ThemeData Function(int index) themeOf;
-
-  static _ShowcaseScope of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ShowcaseScope>()!;
-
-  @override
-  bool updateShouldNotify(_ShowcaseScope oldWidget) =>
-      index != oldWidget.index ||
-      target != oldWidget.target ||
-      dark != oldWidget.dark ||
-      pages != oldWidget.pages ||
-      canPopOuter != oldWidget.canPopOuter;
-}
-
-class _ShowcaseScaffold extends StatelessWidget {
-  const _ShowcaseScaffold();
-
-  @override
-  Widget build(BuildContext context) {
-    final scope = _ShowcaseScope.of(context);
-    final current = showcaseBars[scope.index];
-    return Scaffold(
-      appBar: AppBar(
-        leading: scope.canPopOuter
-            ? BackButton(onPressed: scope.onPopOuter)
-            : null,
-        title: Text(current.title),
-        actions: [
-          IconButton(
-            tooltip: scope.dark ? 'Light mode' : 'Dark mode',
-            onPressed: scope.onToggleDark,
-            icon: Icon(
-              scope.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
-            ),
-          ),
-          IconButton(
-            tooltip: 'Show code',
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ShowcaseCodePage(name: current.name),
-              ),
-            ),
-            icon: const Icon(Icons.code),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Row(
-            children: [
-              IconButton(
-                tooltip: 'Previous bar',
-                onPressed: scope.target == 0 ? null : () => scope.onStep(-1),
-                icon: const Icon(Icons.chevron_left),
-              ),
-              Expanded(
-                child: Text(
-                  '${scope.index + 1} of ${showcaseBars.length} · '
-                  '${current.features}',
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.ltr,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              IconButton(
-                tooltip: 'Next bar',
-                onPressed: scope.target == showcaseBars.length - 1
-                    ? null
-                    : () => scope.onStep(1),
-                icon: const Icon(Icons.chevron_right),
-              ),
-            ],
-          ),
-          Expanded(
-            child: NotificationListener<ScrollStartNotification>(
-              onNotification: (notification) {
-                if (notification.depth == 0 &&
-                    notification.dragDetails != null) {
-                  scope.onUserScrollStart();
-                }
-                return false;
-              },
-              child: PageView.builder(
-                controller: scope.pages,
-                onPageChanged: scope.onPageChanged,
-                itemCount: showcaseBars.length,
-                itemBuilder: (_, i) {
-                  final bar = showcaseBars[i];
-                  return _KeepAlive(
-                    key: ValueKey(bar.name),
-                    child: Theme(data: scope.themeOf(i), child: bar.bar),
-                  );
-                },
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _KeepAlive extends StatefulWidget {
-  const _KeepAlive({required this.child, super.key});
+  const _KeepAlive({required this.child});
 
   final Widget child;
 
@@ -474,7 +268,7 @@ class _ShowcaseCodePageState extends State<ShowcaseCodePage> {
 
   @override
   Widget build(BuildContext context) {
-    final code = showcaseSources[widget.name] ?? '';
+    final code = showcaseSources[widget.name]!;
     return Scaffold(
       appBar: AppBar(
         title: Text('${widget.name}.dart'),

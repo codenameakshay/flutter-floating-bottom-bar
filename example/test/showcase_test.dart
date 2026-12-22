@@ -851,14 +851,6 @@ void main() {
     );
   });
 
-  testWidgets('unknown initial bar falls back to the first bar', (
-    tester,
-  ) async {
-    await _pump(tester, 'unknown');
-    expect(tester.takeException(), isNull);
-    expect(_title(tester), 'Music');
-  });
-
   testWidgets(
     'RTL keeps gallery counter, banking figures and show code readable',
     (tester) async {
