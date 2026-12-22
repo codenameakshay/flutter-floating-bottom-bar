@@ -11,6 +11,7 @@ import 'package:motor/motor.dart';
 import '../bottom_bar.dart';
 import '../bottom_bar_theme.dart';
 import '../config/bottom_bar_motion.dart';
+import '../internal/bar_group.dart' show RenderBarGroup;
 import '../internal/item_theme_scope.dart';
 import '../internal/minimize.dart' show RenderMinimizeHost;
 import '../internal/reduce_motion.dart';
@@ -69,6 +70,11 @@ import '../internal/reduce_motion.dart';
 /// switch is built: to wherever the app puts it (a text field with
 /// `autofocus`, or a node the app focuses), or else to the new child's first
 /// focusable widget.
+///
+/// An `autofocus` in the new child also takes focus when nothing has it, or
+/// when it is elsewhere in the same bar, such as on the [BottomBar.trailing]
+/// button that opened a text field. It never takes focus from
+/// [BottomBar.body].
 ///
 /// ## State
 ///
@@ -148,9 +154,24 @@ class _SwitcherFocusScope extends FocusScopeNode {
         directionalTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
       );
 
+  /// Leaves focus alone while something outside the bar has it, such as a
+  /// field in the body. A button in the same bar, such as a side piece that
+  /// opens a composer, gives it up.
   @override
   void autofocus(FocusNode node) {
-    if (hasFocus || enclosingScope?.focusedChild == null) super.autofocus(node);
+    final focused = enclosingScope?.focusedChild;
+    if (hasFocus || focused == null || _inSameBar(focused)) {
+      super.autofocus(node);
+    }
+  }
+
+  bool _inSameBar(FocusNode other) {
+    final bar = context?.findAncestorRenderObjectOfType<RenderBarGroup>();
+    return bar != null &&
+        identical(
+          bar,
+          other.context?.findAncestorRenderObjectOfType<RenderBarGroup>(),
+        );
   }
 }
 
