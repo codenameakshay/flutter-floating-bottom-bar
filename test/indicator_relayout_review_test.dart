@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 const _builtKey = Key('built indicator');
 const _iconKey = Key('first icon');
-const _captureKey = Key('capture');
 
 class _RepaintOnlyPainter extends CustomPainter {
   _RepaintOnlyPainter(Listenable repaint, this.onPaint)
