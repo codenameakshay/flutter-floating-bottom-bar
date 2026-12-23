@@ -13,6 +13,8 @@ class MotionController extends AnimationController {
   MotionController({required this._motion, required super.vsync, super.value})
     : _target = value,
       super.unbounded() {
+    // Reports the first status before anyone listens. Otherwise a bar that
+    // starts shown and jumps to hidden tells its listeners nothing.
     if (value > 0) super.value = value;
   }
 

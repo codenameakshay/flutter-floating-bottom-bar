@@ -23,6 +23,9 @@ For 4.0.0.
 - Report the real speed of a `CurvedMotion`. It was four times too high, so
   an animation that switched from a curve to a spring on its way jumped ahead.
 
+- A rebuild during an animation no longer restarts it when the motion is the
+  same. On a curve, each rebuild started the full time again.
+
 - The `Animation` that a `transitionBuilder` gets has the status `completed`
   when the bar rests in view and `dismissed` when it rests out of view. It
   was `dismissed` until the bar first moved.
