@@ -8,6 +8,7 @@ import '../bottom_bar_localizations.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/label_text_scale.dart';
 import '../internal/reduce_motion.dart';
+import '../internal/update_motion.dart';
 import 'bottom_bar_item_theme.dart';
 import 'bottom_bar_items.dart' show SideLabelScope;
 
@@ -411,8 +412,8 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
     );
     final firstSync = _shown == null;
     final wasHidden = !(_shown ?? false) && !presence.isAnimating;
-    presence.motion = look.motion;
-    roll.motion = look.motion;
+    presence.updateMotion(look.motion);
+    roll.updateMotion(look.motion);
 
     final text = widget._text;
     if (visible || firstSync) {
@@ -447,7 +448,7 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
       vsync: this,
       initialValue: width,
     );
-    widthController.motion = look.motion;
+    widthController.updateMotion(look.motion);
     if (reduced || wasHidden) {
       if (widthController.isAnimating || widthController.value != width) {
         widthController.value = width;

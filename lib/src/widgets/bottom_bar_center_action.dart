@@ -7,6 +7,7 @@ import '../internal/focus_ring.dart';
 import '../internal/haptics.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/reduce_motion.dart';
+import '../internal/update_motion.dart';
 import 'bottom_bar_center_action_theme.dart';
 import 'bottom_bar_item_theme.dart';
 
@@ -219,7 +220,7 @@ class _BottomBarCenterActionState extends State<BottomBarCenterAction>
       vsync: this,
       initialValue: target,
     );
-    press.motion = motion;
+    press.updateMotion(motion);
     if (reduceMotion(context)) {
       if (press.isAnimating || press.value != target) press.value = target;
     } else if (target != _pressTarget) {

@@ -21,6 +21,7 @@ import 'internal/reduce_motion.dart';
 import 'config/bottom_bar_scroll_behavior.dart';
 import 'internal/scroll_notification_dispatcher.dart';
 import 'internal/size_observer.dart';
+import 'internal/update_motion.dart';
 import 'internal/bottom_bar_action.dart';
 import 'internal/visibility_animator.dart';
 import 'widgets/bottom_bar_accessory.dart';
@@ -468,9 +469,9 @@ class _BottomBarState extends State<BottomBar>
     final newScroll = _effectiveScrollBehavior(theme);
 
     if (_motion != newMotion) {
-      _motionController.motion = newMotion.resolveMotion();
-      _edgeController.motion = newMotion.resolveMotion();
-      _minimizeController.motion = newMotion.resolveMotion();
+      _motionController.updateMotion(newMotion.resolveMotion());
+      _edgeController.updateMotion(newMotion.resolveMotion());
+      _minimizeController.updateMotion(newMotion.resolveMotion());
     }
 
     if (_scrollBehavior != newScroll) {

@@ -14,6 +14,7 @@ import '../internal/minimize.dart' show CompactPillButton, itemName, labelText;
 import '../internal/reduce_motion.dart';
 import '../internal/semantics_only.dart';
 import '../internal/tab_position.dart';
+import '../internal/update_motion.dart';
 import 'bottom_bar_badge.dart';
 import 'bottom_bar_indicator.dart';
 import 'bottom_bar_item_theme.dart';
@@ -249,8 +250,8 @@ class _ItemViewState extends State<_ItemView>
       vsync: this,
       initialValue: _pressTarget = pressTarget,
     );
-    selection.motion = motion;
-    press.motion = motion;
+    selection.updateMotion(motion);
+    press.updateMotion(motion);
     _selectionTarget = _drive(
       selection,
       _selectionTarget,
