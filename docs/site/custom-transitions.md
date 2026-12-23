@@ -13,13 +13,10 @@
 - `BottomBarMotion.cupertino(preset: ...)` has the presets `smooth`, `snappy`,
   `bouncy` and `interactive`.
 - `BottomBarMotion.curved(...)` takes a duration and a curve.
-- `BottomBarMotion.motor(...)` takes any `Motion` from the `motor` package. This
-  package exports `Motion`, so you need no other import.
+- `BottomBarMotion.motor(...)` takes any `Motion`, such as a
+  `MaterialSpringMotion` or your own subclass.
 
 {{code motor-motion}}
-
-`motor` stays on `^1.1.0` in every 3.x version. If your app needs motor 2, wait
-for the next major version.
 
 With reduced motion, the bar jumps to its final state.
 

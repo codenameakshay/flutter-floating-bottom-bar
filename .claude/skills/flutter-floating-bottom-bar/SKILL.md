@@ -88,7 +88,7 @@ Reference files live alongside this `SKILL.md` under `references/`. Read them on
 | Need full API surface (every parameter on `BottomBar`, `BottomBarLayout`, `BottomBarMotion`, etc.) | [references/api-reference.md](references/api-reference.md) |
 | Replacing any existing bar (Material `BottomNavigationBar`/`NavigationBar`/`BottomAppBar`, hand-rolled, third-party) | [references/replacing-bars.md](references/replacing-bars.md) |
 | Migrating from v1.x | [references/migration-v1-to-v2.md](references/migration-v1-to-v2.md) |
-| Picking motion (Cupertino preset, curved, raw Motor) and transition (slide/fade/scale/slideAndFade/custom) | [references/motion-recipes.md](references/motion-recipes.md) |
+| Picking motion (Cupertino preset, curved, any `Motion`) and transition (slide/fade/scale/slideAndFade/custom) | [references/motion-recipes.md](references/motion-recipes.md) |
 | Debugging glitches (NestedScrollView, content clipping, FAB notch, custom transition overshoot, controller errors) | [references/common-glitches.md](references/common-glitches.md) |
 
 ## Defaults this skill prefers
@@ -127,10 +127,10 @@ Don't pad with explanations they didn't ask for. The user wants the change to la
 - **Don't** pass a `ScrollController` to `BottomBar` itself. It doesn't accept one. The bar listens to `ScrollNotification` from any descendant scrollable.
 - **Don't** keep v1 `barColor` alongside `theme:` / `BottomBarThemeData`. The v1 fields are gone, with no shim.
 - **Don't** wrap `BottomBarItems` in a `Padding` when the bar minimizes. The bar then has no pill and hides. Presets already pad their items.
-- **Don't** add `motor` to the app. `Motion` is exported, and 3.x stays on `motor ^1.1.0`.
+- **Don't** add or import `package:motor`. Since 4.0.0 `Motion` and its subclasses are this package's own, and a `Motion` from `motor` does not fit.
 - **Don't** give a `BottomBar` with a `Positioned` body unbounded height. It needs a bounded host, such as `Scaffold.body`.
 - **Don't** call `setState` inside `onVisibilityChanged` to drive the bar's visibility — that creates a feedback loop. Use a `BottomBarController` if you need imperative control.
-- **Don't** reach for `BottomBarMotion.motor(...)` unless the user explicitly wants a Motor motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
+- **Don't** reach for `BottomBarMotion.motor(...)` unless the user explicitly wants a motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
 - **Don't** invent parameters that don't exist. The API reference is the source of truth — if a field isn't there, it isn't a thing.
 
 ## Quick reference: the smallest useful integration

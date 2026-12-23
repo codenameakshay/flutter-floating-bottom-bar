@@ -34,7 +34,6 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.0.0
-  motor: ^1.1.0
 
 dev_dependencies:
   flutter_test:

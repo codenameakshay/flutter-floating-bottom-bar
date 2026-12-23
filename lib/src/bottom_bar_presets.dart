@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import 'bottom_bar_theme.dart';
 import 'config/bottom_bar_layout.dart';
 import 'config/bottom_bar_motion.dart';
+import 'motion.dart';
 import 'widgets/bottom_bar_indicator.dart';
 import 'widgets/bottom_bar_item_theme.dart';
 import 'widgets/bottom_bar_items.dart' show BottomBarLabelBehavior;

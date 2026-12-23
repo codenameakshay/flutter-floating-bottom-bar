@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:motor/motor.dart' as motor;
 
 void main() {
   group('BottomBarMotion', () {
@@ -9,8 +8,8 @@ void main() {
       const motion = BottomBarMotion();
       expect(motion.mode, BottomBarMotionMode.cupertino);
       expect(motion.cupertinoPreset, BottomBarCupertinoMotion.snappy);
-      expect(motion.resolveMotion(), isA<motor.CupertinoMotion>());
-      expect(motion.resolveMotion(), isNot(isA<motor.CurvedMotion>()));
+      expect(motion.resolveMotion(), isA<CupertinoMotion>());
+      expect(motion.resolveMotion(), isNot(isA<CurvedMotion>()));
       expect(motion.transition, BottomBarTransition.slide);
       expect(motion.transitionBuilder, isNull);
       expect(motion.slideStart, const Offset(0, 2));
@@ -24,8 +23,8 @@ void main() {
       );
       final resolved = motion.resolveMotion();
       expect(motion.mode, BottomBarMotionMode.curved);
-      expect(resolved, isA<motor.CurvedMotion>());
-      final curved = resolved as motor.CurvedMotion;
+      expect(resolved, isA<CurvedMotion>());
+      final curved = resolved as CurvedMotion;
       expect(curved.duration, const Duration(milliseconds: 320));
       expect(curved.curve, Curves.easeOutBack);
     });
@@ -36,18 +35,18 @@ void main() {
         duration: Duration(milliseconds: 450),
         extraBounce: 0.05,
       );
-      expect(cupertino.resolveMotion(), isA<motor.CupertinoMotion>());
+      expect(cupertino.resolveMotion(), isA<CupertinoMotion>());
 
       const curved = BottomBarMotion.curved(
         duration: Duration(milliseconds: 180),
         curve: Curves.easeInOut,
       );
-      expect(curved.resolveMotion(), isA<motor.CurvedMotion>());
+      expect(curved.resolveMotion(), isA<CurvedMotion>());
 
-      const rawMotor = BottomBarMotion.motor(
-        motor.Motion.linear(Duration(milliseconds: 90)),
+      const custom = BottomBarMotion.motor(
+        Motion.linear(Duration(milliseconds: 90)),
       );
-      expect(rawMotor.resolveMotion(), isA<motor.LinearMotion>());
+      expect(custom.resolveMotion(), isA<LinearMotion>());
     });
 
     test('copyWith preserves untouched fields', () {

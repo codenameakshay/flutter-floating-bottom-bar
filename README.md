@@ -298,7 +298,7 @@ For any other field, pass the value that means off, such as
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `mode` | `BottomBarMotionMode` | `cupertino` | `BottomBarMotion()` defaults to Cupertino spring mode. |
-| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in curved and motor modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
+| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in the other modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
 | `curve` | `Curve` | `Curves.easeOutCubic` | Used by curved motion and controller boundary scrolling. |
 | `cupertinoPreset` | `BottomBarCupertinoMotion` | `snappy` | Default Cupertino preset. |
 | `extraBounce` | `double` | `0` | Bounce added to the Cupertino preset, such as `0.04`. |

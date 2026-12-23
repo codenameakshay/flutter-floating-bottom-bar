@@ -25,7 +25,7 @@ We make `flutter_floating_bottom_bar`, so read this page with that in mind. If y
 
 | Package | Version | Released | Needs at least | Other packages it needs | Licence |
 | --- | --- | --- | --- | --- | --- |
-| flutter_floating_bottom_bar | 3.3.0 | After this check. 3.2.0 is from 2026-11-26. | Flutter 3.44 | `material_ui`, `motor` | MIT |
+| flutter_floating_bottom_bar | 3.3.0 | After this check. 3.2.0 is from 2026-11-26. | Flutter 3.44 | `material_ui` | MIT |
 | google_nav_bar | 5.0.7 | 2024-10-28 | Dart 2.12 | None | MIT |
 | convex_bottom_bar | 3.2.0 | 2023-01-28 | Dart 2.12 | None | Apache 2.0 |
 | persistent_bottom_nav_bar_v2 | 7.0.0 | 2026-11-22 | Flutter 3.47 | `material_ui`, `cupertino_ui`, `go_router` | BSD 3-Clause |
@@ -84,7 +84,6 @@ Our [presets](presets.md) keep a contrast of 4.5:1 for labels, see-through surfa
 - It has no native iOS views. The [glass](glass-surface.md) is a blur and a tint, drawn by Flutter.
 - It needs Flutter 3.44 or later.
 - It uses `package:material_ui/material_ui.dart`. If your app imports `package:flutter/material.dart`, the bar does not see the theme of your app and uses default colours. `persistent_bottom_nav_bar_v2` 7 and `adaptive_platform_ui` 1.1 also use `material_ui`.
-- It depends on `motor` 1.x. An app that needs `motor` 2 cannot use it yet.
 - It does not create pages, navigators or an Android back rule for you.
 - The bar covers the page, so you add [body padding](body-padding.md) for the last row.
 - It hides on scroll by default. Set `BottomBarScrollBehavior(hideOnScroll: false)` to keep it in place.

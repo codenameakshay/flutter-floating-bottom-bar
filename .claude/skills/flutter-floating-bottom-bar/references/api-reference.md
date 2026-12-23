@@ -153,7 +153,7 @@ const BottomBarMotion.curved({
   ...
 });
 
-// Raw Motor motion.
+// Any motion.
 const BottomBarMotion.motor(Motion motorMotion, { ... });
 ```
 
@@ -429,9 +429,9 @@ Future<T?> showBottomBarPanel<T>(
 
 `BottomBarItemThemeData` has the fields listed in [features.md](features.md#item-theme), including `sideLabelBreakpoint` (3.3.0+) and `sideLabelPadding` (3.3.0+). `BottomBarBadgeThemeData` has `backgroundColor`, `textColor`, `textStyle`, `dotSize`, `height`, `padding`, `offset`, `outlineColor`, `outlineWidth` and `motion`. `BottomBarCenterActionThemeData` has `backgroundColor`, `foregroundColor`, `size`, `shape`, `elevation`, `shadowColor`, `raise` and `notchMargin`.
 
-## Re-exports from `package:motor/motor.dart`
+## Motion types
 
-The library re-exports these so you don't need a separate motor import for `BottomBarMotion.motor(...)`:
+For `BottomBarMotion.motor(...)`, item themes and indicators. Since 4.0.0 they are this package's own, not those of `package:motor`. Extend `Motion` and return a `Simulation` from `createSimulation` for your own:
 
 ```dart
 Motion, CupertinoMotion, CurvedMotion, LinearMotion, SpringMotion, MaterialSpringMotion
