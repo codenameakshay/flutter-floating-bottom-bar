@@ -154,12 +154,12 @@ const BottomBarMotion.curved({
 });
 
 // Any motion.
-const BottomBarMotion.motor(Motion motorMotion, { ... });
+const BottomBarMotion.custom(Motion customMotion, { ... });
 ```
 
 `BottomBarCupertinoMotion` enum values: `smooth`, `snappy`, `bouncy`, `interactive`.
 
-`BottomBarMotionMode` enum values: `cupertino`, `curved`, `motor` (set by the constructor you use; publicly exported by `flutter_floating_bottom_bar.dart`).
+`BottomBarMotionMode` enum values: `cupertino`, `curved`, `custom` (set by the constructor you use; publicly exported by `flutter_floating_bottom_bar.dart`).
 
 **`extraBounce`** — additional bounce on top of the preset (e.g. `0.04` makes `bouncy` bouncier).
 **`snapToEnd`** — when the spring settles, snap exactly to the target value (avoids tiny perpetual oscillation).
@@ -431,7 +431,7 @@ Future<T?> showBottomBarPanel<T>(
 
 ## Motion types
 
-For `BottomBarMotion.motor(...)`, item themes and indicators. Since 4.0.0 they are this package's own, not those of `package:motor`. Extend `Motion` and return a `Simulation` from `createSimulation` for your own:
+For `BottomBarMotion.custom(...)`, item themes and indicators. Since 4.0.0 they are this package's own, not those of `package:motor`. Extend `Motion` and return a `Simulation` from `createSimulation` for your own:
 
 ```dart
 Motion, CupertinoMotion, CurvedMotion, LinearMotion, SpringMotion, MaterialSpringMotion

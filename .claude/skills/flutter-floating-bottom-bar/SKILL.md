@@ -130,7 +130,7 @@ Don't pad with explanations they didn't ask for. The user wants the change to la
 - **Don't** add or import `package:motor`. Since 4.0.0 `Motion` and its subclasses are this package's own, and a `Motion` from `motor` does not fit.
 - **Don't** give a `BottomBar` with a `Positioned` body unbounded height. It needs a bounded host, such as `Scaffold.body`.
 - **Don't** call `setState` inside `onVisibilityChanged` to drive the bar's visibility — that creates a feedback loop. Use a `BottomBarController` if you need imperative control.
-- **Don't** reach for `BottomBarMotion.motor(...)` unless the user explicitly wants a motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
+- **Don't** reach for `BottomBarMotion.custom(...)` unless the user explicitly wants a motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
 - **Don't** invent parameters that don't exist. The API reference is the source of truth — if a field isn't there, it isn't a thing.
 
 ## Quick reference: the smallest useful integration

@@ -8,9 +8,9 @@ Dialing in motion that feels right is the package's most opinion-laden surface. 
 
 Three questions, in order:
 
-1. **Does the user want the bar to feel responsive to their gesture?** If yes → spring (`BottomBarMotion.cupertino` or `BottomBarMotion.motor` with a spring). Springs redirect mid-flight when the user reverses scroll direction; curves restart from the new direction with a hard discontinuity.
+1. **Does the user want the bar to feel responsive to their gesture?** If yes → spring (`BottomBarMotion.cupertino` or `BottomBarMotion.custom` with a spring). Springs redirect mid-flight when the user reverses scroll direction; curves restart from the new direction with a hard discontinuity.
 2. **Do they need *deterministic* timing** (e.g. for goldens, screen recordings, or CI tests where consistent durations matter)? If yes → `BottomBarMotion.curved(...)`.
-3. **Do they want a specific motion that none of the four cupertino presets cover?** If yes → `BottomBarMotion.motor(Motion.snappySpring())` or similar.
+3. **Do they want a specific motion that none of the four cupertino presets cover?** If yes → `BottomBarMotion.custom(Motion.snappySpring())` or similar.
 
 For 95% of apps, the answer is "1, give me the spring." Default to it.
 
@@ -75,15 +75,15 @@ Duration cheat sheet (rough):
 ## Any other motion
 
 ```dart
-BottomBarMotion.motor(Motion.snappySpring())
+BottomBarMotion.custom(Motion.snappySpring())
 ```
 
 Reach for this only when the user wants a motion the four Cupertino presets don't cover. Examples:
 
 ```dart
-BottomBarMotion.motor(Motion.smoothSpring())
-BottomBarMotion.motor(const MaterialSpringMotion.standardSpatialDefault())
-BottomBarMotion.motor(Motion.snappySpring())
+BottomBarMotion.custom(Motion.smoothSpring())
+BottomBarMotion.custom(const MaterialSpringMotion.standardSpatialDefault())
+BottomBarMotion.custom(Motion.snappySpring())
 ```
 
 The motion types (`Motion`, `CupertinoMotion`, `CurvedMotion`, `LinearMotion`, `SpringMotion`, `MaterialSpringMotion`) come from `flutter_floating_bottom_bar`. **Do not import `package:motor`**: since 4.0.0 its types do not fit.

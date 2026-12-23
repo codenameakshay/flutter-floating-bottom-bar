@@ -13,10 +13,10 @@
 - `BottomBarMotion.cupertino(preset: ...)` has the presets `smooth`, `snappy`,
   `bouncy` and `interactive`.
 - `BottomBarMotion.curved(...)` takes a duration and a curve.
-- `BottomBarMotion.motor(...)` takes any `Motion`, such as a
+- `BottomBarMotion.custom(...)` takes any `Motion`, such as a
   `MaterialSpringMotion` or your own subclass.
 
-{{code motor-motion}}
+{{code custom-motion}}
 
 With reduced motion, the bar jumps to its final state.
 

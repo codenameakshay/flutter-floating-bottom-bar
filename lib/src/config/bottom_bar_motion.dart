@@ -29,7 +29,7 @@ enum BottomBarMotionMode {
   curved,
 
   /// A caller-supplied [Motion].
-  motor,
+  custom,
 }
 
 /// Built-in Cupertino spring presets for [BottomBarMotion.cupertino].
@@ -67,7 +67,7 @@ enum BottomBarCupertinoMotion {
 /// )
 ///
 /// // Any motion.
-/// const BottomBarMotion.motor(Motion.snappySpring())
+/// const BottomBarMotion.custom(Motion.snappySpring())
 /// ```
 ///
 /// When using a [transitionBuilder] with a spring-based motion, clamp
@@ -121,7 +121,7 @@ class BottomBarMotion {
        cupertinoPreset = BottomBarCupertinoMotion.snappy,
        extraBounce = 0,
        snapToEnd = true,
-       motorMotion = null;
+       customMotion = null;
 
   /// Creates a Cupertino spring motion using one of the built-in presets.
   ///
@@ -143,7 +143,7 @@ class BottomBarMotion {
   }) : mode = BottomBarMotionMode.cupertino,
        curve = _defaultCurve,
        cupertinoPreset = preset,
-       motorMotion = null;
+       customMotion = null;
 
   /// Creates a deterministic duration + curve animation.
   ///
@@ -162,7 +162,7 @@ class BottomBarMotion {
        cupertinoPreset = BottomBarCupertinoMotion.snappy,
        extraBounce = 0,
        snapToEnd = true,
-       motorMotion = null;
+       customMotion = null;
 
   /// Creates a motion driven by a caller-supplied [Motion].
   ///
@@ -171,8 +171,8 @@ class BottomBarMotion {
   /// your own physics, or your own subclass of [Motion]. The
   /// [duration] and [curve] parameters are only used for the
   /// scroll-to-boundary animation, not for show/hide.
-  const BottomBarMotion.motor(
-    this.motorMotion, {
+  const BottomBarMotion.custom(
+    this.customMotion, {
     this.duration = _defaultCurvedDuration,
     this.curve = _defaultCurve,
     this.transition = BottomBarTransition.slide,
@@ -180,7 +180,7 @@ class BottomBarMotion {
     this.slideStart = const Offset(0, 2),
     this.slideEnd = Offset.zero,
     this.directionalSlide = false,
-  }) : mode = BottomBarMotionMode.motor,
+  }) : mode = BottomBarMotionMode.custom,
        cupertinoPreset = BottomBarCupertinoMotion.snappy,
        extraBounce = 0,
        snapToEnd = true;
@@ -207,9 +207,9 @@ class BottomBarMotion {
   /// Defaults to true.
   final bool snapToEnd;
 
-  /// Custom motion used when [mode] is [BottomBarMotionMode.motor], and
+  /// Custom motion used when [mode] is [BottomBarMotionMode.custom], and
   /// null in the other modes.
-  final Motion? motorMotion;
+  final Motion? customMotion;
 
   /// Built-in preset to use when [transitionBuilder] is null. Defaults to
   /// [BottomBarTransition.slide].
@@ -267,7 +267,7 @@ class BottomBarMotion {
     BottomBarCupertinoMotion? cupertinoPreset,
     double? extraBounce,
     bool? snapToEnd,
-    Motion? motorMotion,
+    Motion? customMotion,
     BottomBarTransition? transition,
     Widget Function(BuildContext, Animation<double>, Widget)? transitionBuilder,
     bool clearTransitionBuilder = false,
@@ -307,8 +307,8 @@ class BottomBarMotion {
         slideEnd: slideEnd,
         directionalSlide: directionalSlide,
       ),
-      BottomBarMotionMode.motor => BottomBarMotion.motor(
-        motorMotion ?? this.motorMotion ?? Motion.curved(duration, curve),
+      BottomBarMotionMode.custom => BottomBarMotion.custom(
+        customMotion ?? this.customMotion ?? Motion.curved(duration, curve),
         duration: duration,
         curve: curve,
         transition: transition,
@@ -349,8 +349,8 @@ class BottomBarMotion {
         };
       case BottomBarMotionMode.curved:
         return Motion.curved(duration, curve);
-      case BottomBarMotionMode.motor:
-        return motorMotion ?? Motion.curved(duration, curve);
+      case BottomBarMotionMode.custom:
+        return customMotion ?? Motion.curved(duration, curve);
     }
   }
 
@@ -364,7 +364,7 @@ class BottomBarMotion {
         other.cupertinoPreset == cupertinoPreset &&
         other.extraBounce == extraBounce &&
         other.snapToEnd == snapToEnd &&
-        other.motorMotion == motorMotion &&
+        other.customMotion == customMotion &&
         other.transition == transition &&
         other.transitionBuilder == transitionBuilder &&
         other.slideStart == slideStart &&
@@ -380,7 +380,7 @@ class BottomBarMotion {
     cupertinoPreset,
     extraBounce,
     snapToEnd,
-    motorMotion,
+    customMotion,
     transition,
     transitionBuilder,
     slideStart,

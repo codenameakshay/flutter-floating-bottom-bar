@@ -43,7 +43,7 @@ void main() {
       );
       expect(curved.resolveMotion(), isA<CurvedMotion>());
 
-      const custom = BottomBarMotion.motor(
+      const custom = BottomBarMotion.custom(
         Motion.linear(Duration(milliseconds: 90)),
       );
       expect(custom.resolveMotion(), isA<LinearMotion>());

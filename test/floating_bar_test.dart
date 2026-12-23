@@ -409,14 +409,16 @@ void main() {
 
     await tester.pumpWidget(
       appWithMotion(
-        const BottomBarMotion.motor(Motion.linear(Duration(seconds: 1))),
+        const BottomBarMotion.custom(Motion.linear(Duration(seconds: 1))),
       ),
     );
     await tester.pumpAndSettle();
 
     await tester.pumpWidget(
       appWithMotion(
-        const BottomBarMotion.motor(Motion.linear(Duration(milliseconds: 100))),
+        const BottomBarMotion.custom(
+          Motion.linear(Duration(milliseconds: 100)),
+        ),
       ),
     );
     await tester.pumpAndSettle();

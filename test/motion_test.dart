@@ -330,7 +330,7 @@ void main() {
       MaterialApp(
         home: BottomBar(
           controller: controller,
-          motion: const BottomBarMotion.motor(_Constant()),
+          motion: const BottomBarMotion.custom(_Constant()),
           body: const SizedBox.expand(),
           child: const SizedBox(height: 40, key: Key('bar')),
         ),
