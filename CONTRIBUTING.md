@@ -88,7 +88,7 @@ CI:
 - The `goldens` job in `.github/workflows/ci.yml` runs `make goldens` on
   `ubuntu-latest`, in the same image, on every pull request.
 - When it fails, the job uploads the diffs as the `golden-failures` artifact.
-- The macOS matrix runs `make check`.
+- The `verify` matrix runs `make check`.
 
 Gallery:
 
