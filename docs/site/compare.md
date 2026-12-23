@@ -25,7 +25,7 @@ We make `flutter_floating_bottom_bar`, so read this page with that in mind. If y
 
 | Package | Version | Released | Needs at least | Other packages it needs | Licence |
 | --- | --- | --- | --- | --- | --- |
-| flutter_floating_bottom_bar | 3.3.0 | After this check. 3.2.0 is from 2026-11-26. | Flutter 3.44 | `material_ui` (3.x also needs `motor`) | MIT |
+| flutter_floating_bottom_bar | 3.3.0 | 2026-12-23 | Flutter 3.44 | `material_ui` (3.x also needs `motor`) | MIT |
 | google_nav_bar | 5.0.7 | 2024-10-28 | Dart 2.12 | None | MIT |
 | convex_bottom_bar | 3.2.0 | 2023-01-28 | Dart 2.12 | None | Apache 2.0 |
 | persistent_bottom_nav_bar_v2 | 7.0.0 | 2026-11-22 | Flutter 3.47 | `material_ui`, `cupertino_ui`, `go_router` | BSD 3-Clause |
