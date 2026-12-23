@@ -184,7 +184,7 @@ class _CurveSimulation extends Simulation {
 
   @override
   double x(double time) {
-    if (time >= _seconds) return _end;
+    if (_seconds <= 0 || time >= _seconds) return _end;
     return _start +
         (_end - _start) * _curve.transform(clampDouble(time / _seconds, 0, 1));
   }

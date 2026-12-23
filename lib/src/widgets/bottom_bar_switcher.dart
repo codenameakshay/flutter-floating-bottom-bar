@@ -672,12 +672,19 @@ class RenderBottomBarSwitcher extends RenderBox
     final target = current == null ? constraints.smallest : current.size;
     if (_target == null || _snap || hiddenByMinimize) {
       _inLayout = true;
-      _width.value = target.width;
-      _height.value = target.height;
-      _inLayout = false;
+      try {
+        if (_width.isAnimating || _width.value != target.width) {
+          _width.value = target.width;
+        }
+        if (_height.isAnimating || _height.value != target.height) {
+          _height.value = target.height;
+        }
+      } finally {
+        _inLayout = false;
+      }
     } else if (target != _target) {
-      _width.moveTo(target.width);
-      _height.moveTo(target.height);
+      if (target.width != _target!.width) _width.moveTo(target.width);
+      if (target.height != _target!.height) _height.moveTo(target.height);
     }
     _target = target;
     size = constraints.constrain(Size(_width.value, _height.value));

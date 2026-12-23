@@ -11,15 +11,19 @@ import '../motion.dart';
 @internal
 class MotionController extends AnimationController {
   MotionController({required this._motion, required super.vsync, super.value})
-    : super.unbounded();
+    : _target = value,
+      super.unbounded() {
+    if (value > 0) super.value = value;
+  }
 
   Motion _motion;
-  double _target = 0;
+  double _target;
 
   Motion get motion => _motion;
 
   /// A change mid-flight carries on to the same target at the same speed.
   set motion(Motion value) {
+    if (value == _motion) return;
     _motion = value;
     if (isAnimating) moveTo(_target);
   }
