@@ -1,5 +1,16 @@
 ## Unreleased
 
+## 3.3.1
+
+### Fixes
+
+- A rebuild no longer restarts an animation that is still running when its
+  motion has not changed. With a curve, such as `BottomBarMotion.curved` with
+  an inline `transitionBuilder`, or a `CurvedMotion` in an item or badge
+  theme, each rebuild started the full time again, so the bar, an item, a
+  badge or a centre action could keep moving for as long as the page kept
+  rebuilding. The default springs were not visibly affected.
+
 ## 3.3.0
 
 ### Presets
