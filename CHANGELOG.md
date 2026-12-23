@@ -1,5 +1,21 @@
 ## Unreleased
 
+## 3.3.1
+
+### Fixes
+
+- A rebuild no longer restarts an animation that is still running when the
+  new motion equals the old one. With a curve, such as `BottomBarMotion.curved`
+  with an inline `transitionBuilder`, or a `CurvedMotion` in an item or badge
+  theme, each rebuild started the full time again, so the bar, an item, a
+  badge or a centre action could keep moving for as long as the page kept
+  rebuilding. The default springs moved as they should. A curve such as
+  `Cubic` equals only itself, so make it `const` or keep one instance.
+
+- A rebuild with an inline `transitionBuilder` during a hide no longer changes
+  the animation's status from `reverse` to `forward`. This happened with
+  springs too.
+
 ## 3.3.0
 
 ### Presets
