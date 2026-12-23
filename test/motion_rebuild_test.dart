@@ -180,8 +180,165 @@ void main() {
     );
     addTearDown(controller.dispose);
 
+    controller.animateTo(1);
     controller.updateMotion(const CupertinoMotion.smooth(snapToEnd: true));
+    controller.stop(canceled: true);
 
     expect((controller.motion as SpringMotion).snapToEnd, isTrue);
   });
+
+  testWidgets('a rebuild does not restart a badge that appears', (
+    tester,
+  ) async {
+    var count = 0;
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          theme: theme(),
+          body: const SizedBox.expand(),
+          child: BottomBarItem(
+            icon: const Icon(Icons.inbox),
+            label: const Text('Inbox'),
+            badge: BottomBarBadge.count(count),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    setState(() => count = 1);
+    await _rebuildThroughMotion(tester, rebuild);
+  });
+
+  testWidgets('a rebuild does not restart a bar that minimizes', (
+    tester,
+  ) async {
+    final controller = BottomBarController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          controller: controller,
+          motion: BottomBarMotion.curved(
+            duration: _duration,
+            transitionBuilder: (_, _, child) => child,
+          ),
+          compactChild: const SizedBox.square(dimension: 48),
+          body: const SizedBox.expand(),
+          child: const SizedBox(height: 56),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    controller.minimize();
+    await _rebuildThroughMotion(tester, rebuild);
+  });
+
+  testWidgets('a rebuild does not restart the scroll edge surface', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          motion: BottomBarMotion.curved(
+            duration: _duration,
+            transitionBuilder: (_, _, child) => child,
+          ),
+          scrollBehavior: const BottomBarScrollBehavior(hideOnScroll: false),
+          theme: const BottomBarThemeData(
+            surface: BottomBarSurface.solid(color: Colors.red),
+            scrollEdgeSurface: BottomBarSurface.solid(color: Colors.blue),
+          ),
+          body: ListView(
+            controller: scroll,
+            children: const [SizedBox(height: 3000)],
+          ),
+          child: const SizedBox(height: 56),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await tester.pump();
+    await _rebuildThroughMotion(tester, rebuild);
+  });
+
+  testWidgets('a rebuild does not turn the status of a hide to forward', (
+    tester,
+  ) async {
+    final controller = BottomBarController();
+    addTearDown(controller.dispose);
+    late Animation<double> visibility;
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          controller: controller,
+          motion: BottomBarMotion(
+            transitionBuilder: (_, animation, child) {
+              visibility = animation;
+              return child;
+            },
+          ),
+          body: const SizedBox.expand(),
+          child: const SizedBox(height: 56),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    controller.hide();
+    await tester.pump();
+    rebuild();
+    await tester.pump(_frame);
+    expect(visibility.status, AnimationStatus.reverse);
+    await tester.pumpAndSettle();
+    expect(visibility.status, AnimationStatus.dismissed);
+  });
+
+  testWidgets('a spring with no duration builds while nothing moves', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          theme: const BottomBarThemeData(
+            items: BottomBarItemThemeData(
+              motion: CupertinoMotion(duration: Duration.zero),
+            ),
+          ),
+          body: const SizedBox.expand(),
+          child: BottomBarItem(
+            icon: const Icon(Icons.home),
+            label: const Text('Home'),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a controller at rest takes a motion that only compares equal', (
+    tester,
+  ) async {
+    const motion = CupertinoMotion.smooth();
+    final controller = SingleMotionController(motion: motion, vsync: tester);
+    addTearDown(controller.dispose);
+
+    controller.updateMotion(const _OwnMotion());
+
+    expect(motion == const _OwnMotion(), isTrue);
+    expect(controller.motion, isA<_OwnMotion>());
+  });
+}
+
+/// An app's own motion that inherits the spring equality.
+class _OwnMotion extends CupertinoMotion {
+  const _OwnMotion() : super.smooth();
 }
