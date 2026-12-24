@@ -464,10 +464,11 @@ class _BottomBarState extends State<BottomBar>
     final newMotion = _effectiveMotion(theme);
     final newScroll = _effectiveScrollBehavior(theme);
 
-    if (_motion != newMotion) {
-      _motionController.motion = newMotion.resolveMotion();
-      _edgeController.motion = newMotion.resolveMotion();
-      _minimizeController.motion = newMotion.resolveMotion();
+    if (!identical(_motion, newMotion)) {
+      final resolved = newMotion.resolveMotion();
+      _motionController.motion = resolved;
+      _edgeController.motion = resolved;
+      _minimizeController.motion = resolved;
     }
 
     if (_scrollBehavior != newScroll) {

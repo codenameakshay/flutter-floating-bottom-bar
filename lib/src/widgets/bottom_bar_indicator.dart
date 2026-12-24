@@ -596,7 +596,6 @@ class IndicatorMotion extends ChangeNotifier {
       stretch = value?._stretch ?? false;
 
   set motion(Motion value) {
-    if (_lead.motion == value) return;
     _lead.motion = value;
     _trail.motion = _trailFor(value);
   }

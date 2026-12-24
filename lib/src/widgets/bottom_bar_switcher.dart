@@ -215,7 +215,6 @@ class _BottomBarSwitcherState extends State<BottomBarSwitcher>
 
   void _syncMotion() {
     final motion = widget.motion ?? _inheritedMotion();
-    if (_entries.isNotEmpty && motion == _motion) return;
     _motion = motion;
     for (final entry in _entries) {
       entry.presence.motion = motion;
@@ -548,7 +547,6 @@ class RenderBottomBarSwitcher extends RenderBox
   final Set<int> _pointers = {};
 
   set motion(Motion value) {
-    if (_width.motion == value) return;
     _width.motion = value;
     _height.motion = value;
   }

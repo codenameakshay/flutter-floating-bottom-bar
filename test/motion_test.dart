@@ -96,6 +96,11 @@ void main() {
     expect(loose.copyWith(bounce: 0).duration, loose.duration);
   });
 
+  test('an identical zero-duration spring equals itself', () {
+    const zero = CupertinoMotion(duration: Duration.zero);
+    expect(zero == zero, isTrue);
+  });
+
   testWidgets('a spring overshoots, reports its status and can turn around', (
     tester,
   ) async {

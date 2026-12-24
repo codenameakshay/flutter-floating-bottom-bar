@@ -234,11 +234,12 @@ abstract class SpringMotion extends Motion {
 
   @override
   bool operator ==(Object other) =>
+      identical(this, other) ||
       other is SpringMotion &&
-      other.description.damping == description.damping &&
-      other.description.mass == description.mass &&
-      other.description.stiffness == description.stiffness &&
-      other.snapToEnd == snapToEnd;
+          other.description.damping == description.damping &&
+          other.description.mass == description.mass &&
+          other.description.stiffness == description.stiffness &&
+          other.snapToEnd == snapToEnd;
 
   @override
   int get hashCode => Object.hash(
