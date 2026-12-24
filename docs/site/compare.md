@@ -11,7 +11,7 @@ We make `flutter_floating_bottom_bar`, so read this page with that in mind. If y
 - **You want a bulge that moves to the selected tab.** Pick [`convex_bottom_bar`](https://pub.dev/packages/convex_bottom_bar). It is a Flutter Favorite and has seven built-in styles. Our bar has a fixed notch or a raised button in the centre only.
 - **You want a dip that slides along the bar with a round button in it.** Pick [`curved_navigation_bar`](https://pub.dev/packages/curved_navigation_bar). We have no such style.
 - **You want the selected tab to open its label beside the icon.** Pick [`google_nav_bar`](https://pub.dev/packages/google_nav_bar) or [`salomon_bottom_bar`](https://pub.dev/packages/salomon_bottom_bar). Both are small and depend on nothing but Flutter. Our bar can do this too, with `BottomBarLabelBehavior.onlySelected` and `BottomBarItemThemeData(sideLabelBreakpoint: 0)`, but every tab keeps the same width.
-- **Your app is on a Flutter version before 3.44.** Version 3.3.0 of our package does not install there. `google_nav_bar`, `convex_bottom_bar`, `curved_navigation_bar` and `salomon_bottom_bar` accept older versions.
+- **Your app is on a Flutter version before 3.44.** Version 3.3.1 of our package does not install there. `google_nav_bar`, `convex_bottom_bar`, `curved_navigation_bar` and `salomon_bottom_bar` accept older versions.
 - **You want a plain Material 3 bar that stays in place.** Use Flutter's own `NavigationBar`. You do not need a package.
 
 ## Pick this package when
@@ -25,7 +25,7 @@ We make `flutter_floating_bottom_bar`, so read this page with that in mind. If y
 
 | Package | Version | Released | Needs at least | Other packages it needs | Licence |
 | --- | --- | --- | --- | --- | --- |
-| flutter_floating_bottom_bar | 3.3.0 | 2026-12-23 | Flutter 3.44 | `material_ui` (3.x also needs `motor`) | MIT |
+| flutter_floating_bottom_bar | 3.3.1 | 2026-12-23 | Flutter 3.44 | `material_ui` (3.x also needs `motor`) | MIT |
 | google_nav_bar | 5.0.7 | 2024-10-28 | Dart 2.12 | None | MIT |
 | convex_bottom_bar | 3.2.0 | 2023-01-28 | Dart 2.12 | None | Apache 2.0 |
 | persistent_bottom_nav_bar_v2 | 7.0.0 | 2026-11-22 | Flutter 3.47 | `material_ui`, `cupertino_ui`, `go_router` | BSD 3-Clause |

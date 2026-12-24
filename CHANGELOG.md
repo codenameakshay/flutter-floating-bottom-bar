@@ -28,12 +28,25 @@ For 4.0.0.
 - Report the real speed of a `CurvedMotion`. It was four times too high, so
   an animation that switched from a curve to a spring on its way jumped ahead.
 
-- A rebuild during an animation no longer restarts it when the motion is the
-  same. On a curve, each rebuild started the full time again.
-
 - The `Animation` that a `transitionBuilder` gets has the status `completed`
   when the bar rests in view and `dismissed` when it rests out of view. It
   was `dismissed` until the bar first moved.
+
+## 3.3.1
+
+### Fixes
+
+- A rebuild no longer restarts an animation that is still running when the
+  new motion equals the old one. With a curve, such as `BottomBarMotion.curved`
+  with an inline `transitionBuilder`, or a `CurvedMotion` in an item or badge
+  theme, each rebuild started the full time again, so the bar, an item, a
+  badge or a centre action could keep moving for as long as the page kept
+  rebuilding. The default springs moved as they should. A curve such as
+  `Cubic` equals only itself, so make it `const` or keep one instance.
+
+- A rebuild with an inline `transitionBuilder` during a hide no longer changes
+  the animation's status from `reverse` to `forward`. This happened with
+  springs too.
 
 ## 3.3.0
 

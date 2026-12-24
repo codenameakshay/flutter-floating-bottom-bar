@@ -1,6 +1,6 @@
 name: flutter_floating_bottom_bar
 description: A floating bottom navigation bar that hides, shrinks or follows the finger on scroll. Glass and Material 3 presets, badges, a navigation rail, or any widget you like.
-version: 3.3.0
+version: 3.3.1
 homepage: https://hashstudios.in
 repository: https://github.com/codenameakshay/flutter-floating-bottom-bar
 issue_tracker: https://github.com/codenameakshay/flutter-floating-bottom-bar/issues

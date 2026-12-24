@@ -23,9 +23,12 @@ class MotionController extends AnimationController {
 
   Motion get motion => _motion;
 
-  /// A change mid-flight carries on to the same target at the same speed.
+  /// A change mid-flight carries on to the same target at the same speed. An
+  /// equal motion does not restart it.
   set motion(Motion value) {
-    if (value == _motion) return;
+    // At rest nothing restarts, so take every value: an app's own motion can
+    // equal a different one, and comparing a zero duration spring asserts.
+    if (isAnimating && value == _motion) return;
     _motion = value;
     if (isAnimating) moveTo(_target);
   }
