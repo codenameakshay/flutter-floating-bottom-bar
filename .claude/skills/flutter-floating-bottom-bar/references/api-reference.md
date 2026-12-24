@@ -153,13 +153,13 @@ const BottomBarMotion.curved({
   ...
 });
 
-// Raw Motor motion.
-const BottomBarMotion.motor(Motion motorMotion, { ... });
+// Any motion.
+const BottomBarMotion.custom(Motion customMotion, { ... });
 ```
 
 `BottomBarCupertinoMotion` enum values: `smooth`, `snappy`, `bouncy`, `interactive`.
 
-`BottomBarMotionMode` enum values: `cupertino`, `curved`, `motor` (set by the constructor you use; publicly exported by `flutter_floating_bottom_bar.dart`).
+`BottomBarMotionMode` enum values: `cupertino`, `curved`, `custom` (set by the constructor you use; publicly exported by `flutter_floating_bottom_bar.dart`).
 
 **`extraBounce`** — additional bounce on top of the preset (e.g. `0.04` makes `bouncy` bouncier).
 **`snapToEnd`** — when the spring settles, snap exactly to the target value (avoids tiny perpetual oscillation).
@@ -429,9 +429,9 @@ Future<T?> showBottomBarPanel<T>(
 
 `BottomBarItemThemeData` has the fields listed in [features.md](features.md#item-theme), including `sideLabelBreakpoint` (3.3.0+) and `sideLabelPadding` (3.3.0+). `BottomBarBadgeThemeData` has `backgroundColor`, `textColor`, `textStyle`, `dotSize`, `height`, `padding`, `offset`, `outlineColor`, `outlineWidth` and `motion`. `BottomBarCenterActionThemeData` has `backgroundColor`, `foregroundColor`, `size`, `shape`, `elevation`, `shadowColor`, `raise` and `notchMargin`.
 
-## Re-exports from `package:motor/motor.dart`
+## Motion types
 
-The library re-exports these so you don't need a separate motor import for `BottomBarMotion.motor(...)`:
+For `BottomBarMotion.custom(...)`, item themes and indicators. Since 4.0.0 they are this package's own, not those of `package:motor`. Extend `Motion` and return a `Simulation` from `createSimulation` for your own:
 
 ```dart
 Motion, CupertinoMotion, CurvedMotion, LinearMotion, SpringMotion, MaterialSpringMotion

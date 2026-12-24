@@ -570,7 +570,7 @@ void main() {
       for (final motion in [
         BottomBarMotion.cupertino(transitionBuilder: builder),
         BottomBarMotion.curved(transitionBuilder: builder),
-        BottomBarMotion.motor(
+        BottomBarMotion.custom(
           const LinearMotion(Duration(seconds: 1)),
           transitionBuilder: builder,
         ),

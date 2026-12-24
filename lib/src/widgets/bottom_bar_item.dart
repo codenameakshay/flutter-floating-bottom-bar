@@ -2,7 +2,6 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import '../bottom_bar_localizations.dart';
 import '../internal/bar_surface.dart';
@@ -11,10 +10,11 @@ import '../internal/focus_ring.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/label_text_scale.dart';
 import '../internal/minimize.dart' show CompactPillButton, itemName, labelText;
+import '../internal/motion_controller.dart';
 import '../internal/reduce_motion.dart';
 import '../internal/semantics_only.dart';
 import '../internal/tab_position.dart';
-import '../internal/update_motion.dart';
+import '../motion.dart';
 import 'bottom_bar_badge.dart';
 import 'bottom_bar_indicator.dart';
 import 'bottom_bar_item_theme.dart';
@@ -167,10 +167,10 @@ class _ItemViewState extends State<_ItemView>
   );
 
   /// Selection progress: 0 unselected, 1 selected.
-  SingleMotionController? _selection;
+  MotionController? _selection;
 
   /// Content scale: 1 at rest, the theme's pressed scale while pressed.
-  SingleMotionController? _press;
+  MotionController? _press;
   double? _selectionTarget;
   double? _pressTarget;
   bool _pressed = false;
@@ -240,18 +240,18 @@ class _ItemViewState extends State<_ItemView>
         : 0.0;
     final springs = _springs(theme, _ink(selectionScope));
     final pressTarget = _pressed ? theme.pressedScale ?? 1 : 1.0;
-    final selection = _selection ??= SingleMotionController(
+    final selection = _selection ??= MotionController(
       motion: motion,
       vsync: this,
-      initialValue: _selectionTarget = selectionTarget,
+      value: _selectionTarget = selectionTarget,
     );
-    final press = _press ??= SingleMotionController(
+    final press = _press ??= MotionController(
       motion: motion,
       vsync: this,
-      initialValue: _pressTarget = pressTarget,
+      value: _pressTarget = pressTarget,
     );
-    selection.updateMotion(motion);
-    press.updateMotion(motion);
+    selection.motion = motion;
+    press.motion = motion;
     _selectionTarget = _drive(
       selection,
       _selectionTarget,
@@ -262,7 +262,7 @@ class _ItemViewState extends State<_ItemView>
   }
 
   static double _drive(
-    SingleMotionController controller,
+    MotionController controller,
     double? previous,
     double target,
     bool reduced,
@@ -272,17 +272,15 @@ class _ItemViewState extends State<_ItemView>
         controller.value = target;
       }
     } else if (previous != target) {
-      controller.animateTo(target);
+      controller.moveTo(target);
     }
     return target;
   }
 
   /// A spring stops within tolerance of its target, so a settled item uses
   /// the exact target and renders exactly as it did before animating.
-  static double _settledValue(
-    SingleMotionController controller,
-    double target,
-  ) => controller.isAnimating ? controller.value : target;
+  static double _settledValue(MotionController controller, double target) =>
+      controller.isAnimating ? controller.value : target;
 
   void _onHighlightChanged(bool value) {
     _pressed = value;

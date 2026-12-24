@@ -298,12 +298,12 @@ For any other field, pass the value that means off, such as
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `mode` | `BottomBarMotionMode` | `cupertino` | `BottomBarMotion()` defaults to Cupertino spring mode. |
-| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in curved and motor modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
+| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in the other modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
 | `curve` | `Curve` | `Curves.easeOutCubic` | Used by curved motion and controller boundary scrolling. |
 | `cupertinoPreset` | `BottomBarCupertinoMotion` | `snappy` | Default Cupertino preset. |
 | `extraBounce` | `double` | `0` | Bounce added to the Cupertino preset, such as `0.04`. |
 | `snapToEnd` | `bool` | `true` | Lands a Cupertino spring exactly on its target when it settles. |
-| `motorMotion` | `Motion?` | `null` | The motion passed to `BottomBarMotion.motor()`. |
+| `customMotion` | `Motion?` | `null` | The motion passed to `BottomBarMotion.custom()`. |
 | `transition` | `BottomBarTransition` | `slide` | Built-in transition when `transitionBuilder` is null. |
 | `transitionBuilder` | `Widget Function(BuildContext, Animation<double>, Widget)?` | `null` | Overrides the enum. Must preserve layout footprint and stay paint-only. |
 | `slideStart` | `Offset` | `Offset(0, 2)` | Hidden offset in bar sizes. For `slide`, measured from the owning `BottomBar` edge the bar slides toward, so `Offset(0, 1)` just hides the bar. For `slideAndFade`, measured from the bar's resting position. |

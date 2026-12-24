@@ -230,7 +230,7 @@ onVisibilityChanged: (visible) {
 
 **Symptoms:** user sets `duration:` on a Cupertino motion expecting an exact, fixed animation time — the spring finishes earlier or settles longer than the given duration.
 
-**Cause:** in `motor ^1.1.0`, `CupertinoMotion` passes `duration` into `SpringDescription.withDurationAndBounce(duration: duration, bounce: bounce)`. Changing `duration` does lower stiffness and slow the spring, but it is still an approximate perceptual spring duration rather than a fixed curve timing — actual settle time depends on the spring physics and bounce.
+**Cause:** `CupertinoMotion` passes `duration` into `SpringDescription.withDurationAndBounce(duration: duration, bounce: bounce)`. Changing `duration` does lower stiffness and slow the spring, but it is still an approximate perceptual spring duration rather than a fixed curve timing — actual settle time depends on the spring physics and bounce.
 
 **Fix:** if the user wants an exact deterministic duration, switch to `BottomBarMotion.curved(duration: ..., curve: ...)`. If they want a softer spring without overshoot, use `BottomBarCupertinoMotion.smooth`.
 

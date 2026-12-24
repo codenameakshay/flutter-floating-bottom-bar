@@ -7,7 +7,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 import 'package:flutter/widgets.dart';
-import 'package:motor/motor.dart';
 
 import '../bottom_bar.dart';
 import '../bottom_bar_theme.dart';
@@ -15,7 +14,9 @@ import '../config/bottom_bar_motion.dart';
 import '../internal/bar_group.dart' show RenderBarGroup;
 import '../internal/item_theme_scope.dart';
 import '../internal/minimize.dart' show RenderMinimizeHost;
+import '../internal/motion_controller.dart';
 import '../internal/reduce_motion.dart';
+import '../motion.dart';
 
 /// Swaps a [BottomBar]'s content with a morph of the bar itself.
 ///
@@ -128,7 +129,7 @@ class _Entry {
   Widget widget;
 
   /// 0 when out of the bar, 1 when in. Springs may overshoot.
-  final MotionController<double> presence;
+  final MotionController presence;
 
   final FocusNode focusNode = FocusNode(
     debugLabel: 'BottomBarSwitcher child',
@@ -214,7 +215,6 @@ class _BottomBarSwitcherState extends State<BottomBarSwitcher>
 
   void _syncMotion() {
     final motion = widget.motion ?? _inheritedMotion();
-    if (_entries.isNotEmpty && motion == _motion) return;
     _motion = motion;
     for (final entry in _entries) {
       entry.presence.motion = motion;
@@ -249,12 +249,7 @@ class _BottomBarSwitcherState extends State<BottomBarSwitcher>
   _Entry _createEntry(Widget child, {required bool present}) {
     final entry = _Entry(
       child,
-      MotionController<double>(
-        motion: _motion,
-        vsync: this,
-        converter: MotionConverter.single,
-        initialValue: present ? 1 : 0,
-      ),
+      MotionController(motion: _motion, vsync: this, value: present ? 1 : 0),
     );
     entry.presence.addStatusListener((_) => _settle(entry));
     return entry;
@@ -291,7 +286,7 @@ class _BottomBarSwitcherState extends State<BottomBarSwitcher>
 
   void _retarget(_Entry entry, double target) {
     if (entry.presence.isAnimating || entry.presence.value != target) {
-      entry.presence.animateTo(target);
+      entry.presence.moveTo(target);
     } else if (target == 0 && _drop(entry)) {
       _entries.remove(entry);
     }
@@ -526,12 +521,10 @@ class RenderBottomBarSwitcher extends RenderBox
     required this._textDirection,
     required this._repaint,
   }) {
-    _size = MotionController<Size>(
-      motion: motion,
-      vsync: vsync,
-      converter: MotionConverter.size,
-      initialValue: Size.zero,
-    )..addListener(_onSizeTick);
+    _width = MotionController(motion: motion, vsync: vsync)
+      ..addListener(_onSizeTick);
+    _height = MotionController(motion: motion, vsync: vsync)
+      ..addListener(_onSizeTick);
   }
 
   /// The children start fading this far into their presence and finish this
@@ -541,7 +534,8 @@ class RenderBottomBarSwitcher extends RenderBox
   /// How far a child scales toward the bar's size while it fades.
   static const double _maxScale = 1.1;
 
-  late final MotionController<Size> _size;
+  late final MotionController _width;
+  late final MotionController _height;
   bool _inLayout = false;
 
   void _onSizeTick() {
@@ -553,15 +547,15 @@ class RenderBottomBarSwitcher extends RenderBox
   final Set<int> _pointers = {};
 
   set motion(Motion value) {
-    if (_size.motion == value) return;
-    _size.motion = value;
+    _width.motion = value;
+    _height.motion = value;
   }
 
   bool _snap;
   set snap(bool value) {
     if (value == _snap) return;
     _snap = value;
-    if (value && _size.isAnimating) markNeedsLayout();
+    if (value && isMorphing) markNeedsLayout();
   }
 
   AlignmentGeometry _alignment;
@@ -593,7 +587,7 @@ class RenderBottomBarSwitcher extends RenderBox
 
   /// Whether the size is still springing.
   @visibleForTesting
-  bool get isMorphing => _size.isAnimating;
+  bool get isMorphing => _width.isAnimating || _height.isAnimating;
 
   Alignment get _resolvedAlignment => _alignment.resolve(_textDirection);
 
@@ -625,7 +619,8 @@ class RenderBottomBarSwitcher extends RenderBox
 
   @override
   void dispose() {
-    _size.dispose();
+    _width.dispose();
+    _height.dispose();
     _clipLayer.layer = null;
     var child = firstChild;
     while (child != null) {
@@ -674,15 +669,23 @@ class RenderBottomBarSwitcher extends RenderBox
     final current = _currentChild;
     final target = current == null ? constraints.smallest : current.size;
     if (_target == null || _snap || hiddenByMinimize) {
-      if (_size.isAnimating) _size.stop(canceled: true);
       _inLayout = true;
-      if (_size.value != target) _size.value = target;
-      _inLayout = false;
+      try {
+        if (_width.isAnimating || _width.value != target.width) {
+          _width.value = target.width;
+        }
+        if (_height.isAnimating || _height.value != target.height) {
+          _height.value = target.height;
+        }
+      } finally {
+        _inLayout = false;
+      }
     } else if (target != _target) {
-      _size.animateTo(target);
+      if (target.width != _target!.width) _width.moveTo(target.width);
+      if (target.height != _target!.height) _height.moveTo(target.height);
     }
     _target = target;
-    size = constraints.constrain(_size.value);
+    size = constraints.constrain(Size(_width.value, _height.value));
 
     final alignment = _resolvedAlignment;
     child = firstChild;

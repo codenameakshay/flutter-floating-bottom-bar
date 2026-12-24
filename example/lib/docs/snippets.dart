@@ -205,6 +205,7 @@ class SnippetState extends State<Snippet> {
     'controller': controllerButton,
     'curved-motion': curvedMotion,
     'custom-child': customChild,
+    'custom-motion': customMotion,
     'custom-transition': customTransition,
     'docked': docked,
     'follow': follow,
@@ -219,7 +220,6 @@ class SnippetState extends State<Snippet> {
     'item-theme': itemTheme,
     'keep-visible': keepVisible,
     'minimize': minimize,
-    'motor-motion': motorMotion,
     'nested-scroll': nestedScroll,
     'panel': panel,
     'preset': preset,
@@ -963,10 +963,10 @@ class SnippetState extends State<Snippet> {
     // #endregion
   }
 
-  Widget motorMotion() {
-    // #region motor-motion
+  Widget customMotion() {
+    // #region custom-motion
     return const BottomBar(
-      motion: BottomBarMotion.motor(Motion.snappySpring()),
+      motion: BottomBarMotion.custom(Motion.snappySpring()),
       body: BottomBarBodyPadding(child: Feed()),
       child: SizedBox(height: 56, child: Center(child: Text('Springs'))),
     );

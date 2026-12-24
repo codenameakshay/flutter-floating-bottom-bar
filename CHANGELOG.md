@@ -1,5 +1,37 @@
 ## Unreleased
 
+For 4.0.0.
+
+### Breaking
+
+- Remove the `motor` dependency. `Motion`, `CurvedMotion`, `LinearMotion`,
+  `SpringMotion`, `CupertinoMotion` and `MaterialSpringMotion` are now this
+  package's own classes, with the same names, constructors and defaults. If
+  you never import `package:motor`, you need no change for this. If you do,
+  import `package:flutter_floating_bottom_bar` for the motions that you give
+  to a bar. A `Motion` from `motor` no longer fits, and the bar no longer
+  limits which version of `motor` your app uses.
+
+- Rename `BottomBarMotion.motor` to `BottomBarMotion.custom`,
+  `BottomBarMotionMode.motor` to `BottomBarMotionMode.custom`, and the
+  `motorMotion` field and `copyWith` argument to `customMotion`. They work as
+  before.
+
+- Your own subclass of `Motion` needs only `createSimulation`. The
+  `needsSettle` and `unboundedWillSettle` getters are gone.
+
+### Fixes
+
+- Two springs that differ only in `snapToEnd` are no longer equal, so a theme
+  that changes only that takes effect.
+
+- Report the real speed of a `CurvedMotion`. It was four times too high, so
+  an animation that switched from a curve to a spring on its way jumped ahead.
+
+- The `Animation` that a `transitionBuilder` gets has the status `completed`
+  when the bar rests in view and `dismissed` when it rests out of view. It
+  was `dismissed` until the bar first moved.
+
 ## 3.3.1
 
 ### Fixes

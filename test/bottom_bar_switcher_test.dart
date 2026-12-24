@@ -426,6 +426,86 @@ void main() {
       expect(find.text('Home'), findsOneWidget);
       expect(_opacities(tester), [1.0]);
     });
+
+    testWidgets(
+      'a height change mid-flight does not restart an ongoing width morph',
+      (tester) async {
+        var width = 100.0;
+        var height = 60.0;
+        late StateSetter setOuter;
+
+        await tester.pumpWidget(
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Center(
+              child: StatefulBuilder(
+                builder: (context, setState) {
+                  setOuter = setState;
+                  return BottomBarSwitcher(
+                    motion: const LinearMotion(Duration(milliseconds: 400)),
+                    child: SizedBox(width: width, height: height),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+        expect(_switcher(tester).size, const Size(100, 60));
+
+        setOuter(() => width = 300);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(_switcher(tester).size.width, moreOrLessEquals(200, epsilon: 1));
+        expect(_switcher(tester).size.height, 60);
+
+        setOuter(() => height = 120);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 200));
+        expect(_switcher(tester).size.width, moreOrLessEquals(300, epsilon: 1));
+        expect(_switcher(tester).size.height, moreOrLessEquals(90, epsilon: 1));
+        await tester.pumpAndSettle();
+        expect(_switcher(tester).size, const Size(300, 120));
+      },
+    );
+
+    testWidgets('disposing mid-morph leaves no active tickers', (tester) async {
+      var tall = false;
+      late StateSetter setOuter;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: StatefulBuilder(
+              builder: (context, setState) {
+                setOuter = setState;
+                return BottomBarSwitcher(
+                  motion: const LinearMotion(Duration(milliseconds: 400)),
+                  child: tall
+                      ? const SizedBox(
+                          key: ValueKey('tall'),
+                          width: 240,
+                          height: 120,
+                        )
+                      : const SizedBox(
+                          key: ValueKey('short'),
+                          width: 120,
+                          height: 60,
+                        ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+
+      setOuter(() => tall = true);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_switcher(tester).isMorphing, isTrue);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('outline', () {
@@ -819,6 +899,77 @@ void main() {
       final items = tester.widget<BottomBarItems>(find.byType(BottomBarItems));
       expect(items.selectedIndex, 2);
     });
+
+    testWidgets(
+      'a GlobalKey child parks and returns across reduced-motion toggles',
+      (tester) async {
+        final key = GlobalKey();
+        var mode = 0;
+        var reduced = false;
+        late StateSetter setOuter;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                setOuter = setState;
+                return MediaQuery(
+                  data: MediaQuery.of(
+                    context,
+                  ).copyWith(disableAnimations: reduced),
+                  child: Scaffold(
+                    body: Center(
+                      child: BottomBarSwitcher(
+                        motion: const LinearMotion(Duration(milliseconds: 400)),
+                        child: switch (mode) {
+                          0 => _Counter(key: key),
+                          1 => _actions(),
+                          _ => _composer(),
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        );
+        await tester.tap(find.text('Count 0'));
+        await tester.pump();
+        expect(find.text('Count 1'), findsOneWidget);
+
+        setOuter(() {
+          reduced = true;
+          mode = 1;
+        });
+        await tester.pump();
+        expect(key.currentContext, isNotNull);
+
+        setOuter(() {
+          reduced = false;
+          mode = 0;
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        setOuter(() => reduced = true);
+        await tester.pump();
+        expect(find.text('Count 1'), findsOneWidget);
+
+        setOuter(() {
+          reduced = false;
+          mode = 2;
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        setOuter(() => reduced = true);
+        await tester.pump();
+        expect(key.currentContext, isNotNull);
+
+        setOuter(() => mode = 0);
+        await tester.pump();
+        expect(find.text('Count 1'), findsOneWidget);
+      },
+    );
   });
 
   group('focus', () {

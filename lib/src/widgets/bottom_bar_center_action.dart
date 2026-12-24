@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart' show internal;
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import '../internal/bar_surface.dart';
 import '../internal/focus_ring.dart';
 import '../internal/haptics.dart';
 import '../internal/item_theme_scope.dart';
+import '../internal/motion_controller.dart';
 import '../internal/reduce_motion.dart';
-import '../internal/update_motion.dart';
+import '../motion.dart';
 import 'bottom_bar_center_action_theme.dart';
 import 'bottom_bar_item_theme.dart';
 
@@ -173,7 +173,7 @@ class _BottomBarCenterActionState extends State<BottomBarCenterAction>
     duration: Duration(milliseconds: 300),
   );
 
-  SingleMotionController? _press;
+  MotionController? _press;
   double _pressTarget = 1;
   bool _pressed = false;
 
@@ -215,16 +215,16 @@ class _BottomBarCenterActionState extends State<BottomBarCenterAction>
     final theme = itemThemeOf(context);
     final motion = theme.motion ?? _defaultMotion;
     final target = _pressed ? theme.pressedScale ?? 1 : 1.0;
-    final press = _press ??= SingleMotionController(
+    final press = _press ??= MotionController(
       motion: motion,
       vsync: this,
-      initialValue: target,
+      value: target,
     );
-    press.updateMotion(motion);
+    press.motion = motion;
     if (reduceMotion(context)) {
       if (press.isAnimating || press.value != target) press.value = target;
     } else if (target != _pressTarget) {
-      press.animateTo(target);
+      press.moveTo(target);
     }
     _pressTarget = target;
   }

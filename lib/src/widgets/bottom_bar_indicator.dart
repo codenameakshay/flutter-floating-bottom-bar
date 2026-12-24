@@ -4,10 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import '../internal/bar_surface.dart';
 import '../internal/item_theme_scope.dart';
+import '../internal/motion_controller.dart';
+import '../motion.dart';
 import 'bottom_bar_items.dart' show SideLabelScope;
 import 'bottom_bar_switcher.dart';
 
@@ -536,15 +537,11 @@ class IndicatorMotion extends ChangeNotifier {
     required Motion motion,
     Axis axis = Axis.horizontal,
   }) : _to = index,
-       _lead = SingleMotionController(
-         motion: motion,
-         vsync: vsync,
-         initialValue: 1,
-       ),
-       _trail = SingleMotionController(
+       _lead = MotionController(motion: motion, vsync: vsync, value: 1),
+       _trail = MotionController(
          motion: _trailFor(motion),
          vsync: vsync,
-         initialValue: 1,
+         value: 1,
        ) {
     _axis = axis;
     _from = List.generate(4, (_) => {index: 1.0});
@@ -571,8 +568,8 @@ class IndicatorMotion extends ChangeNotifier {
     }
   }
 
-  final SingleMotionController _lead;
-  final SingleMotionController _trail;
+  final MotionController _lead;
+  final MotionController _trail;
   late final List<Map<int, double>> _from;
   final List<bool> _trails = List.filled(4, false);
   int _to;
@@ -599,7 +596,6 @@ class IndicatorMotion extends ChangeNotifier {
       stretch = value?._stretch ?? false;
 
   set motion(Motion value) {
-    if (_lead.motion == value) return;
     _lead.motion = value;
     _trail.motion = _trailFor(value);
   }
@@ -617,8 +613,7 @@ class IndicatorMotion extends ChangeNotifier {
   /// Whether the indicator follows a drag.
   bool get dragging => _dragX != null;
 
-  SingleMotionController _controller(int edge) =>
-      _trails[edge] ? _trail : _lead;
+  MotionController _controller(int edge) => _trails[edge] ? _trail : _lead;
 
   double _progress(int edge) {
     final controller = _controller(edge);
@@ -846,10 +841,10 @@ class IndicatorMotion extends ChangeNotifier {
       if (trailing && !_trails.contains(true)) {
         controller.value = 1;
       } else {
-        controller.animateTo(
+        controller.moveTo(
           1,
           from: start,
-          withVelocity: span > 1e-6 ? dot / span : 0,
+          velocity: span > 1e-6 ? dot / span : 0,
         );
       }
     }

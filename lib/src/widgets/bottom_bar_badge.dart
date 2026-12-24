@@ -2,13 +2,13 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import '../bottom_bar_localizations.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/label_text_scale.dart';
+import '../internal/motion_controller.dart';
 import '../internal/reduce_motion.dart';
-import '../internal/update_motion.dart';
+import '../motion.dart';
 import 'bottom_bar_item_theme.dart';
 import 'bottom_bar_items.dart' show SideLabelScope;
 
@@ -357,14 +357,14 @@ class _Look {
 class _BottomBarBadgeState extends State<BottomBarBadge>
     with TickerProviderStateMixin {
   /// 0 hidden, 1 shown. Overshoots on the way in.
-  SingleMotionController? _presence;
+  MotionController? _presence;
 
   /// Roll progress from [_from] to [_to]. Values below 0 or above 1 keep a
   /// retargeted roll continuous.
-  SingleMotionController? _roll;
+  MotionController? _roll;
 
   /// Badge width in logical pixels.
-  SingleMotionController? _width;
+  MotionController? _width;
 
   bool? _shown;
   Size? _size;
@@ -400,20 +400,20 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
     final look = _Look(context, widget);
     final reduced = reduceMotion(context);
     final visible = widget._visible;
-    final presence = _presence ??= SingleMotionController(
+    final presence = _presence ??= MotionController(
       motion: look.motion,
       vsync: this,
-      initialValue: visible ? 1 : 0,
+      value: visible ? 1 : 0,
     );
-    final roll = _roll ??= SingleMotionController(
+    final roll = _roll ??= MotionController(
       motion: look.motion,
       vsync: this,
-      initialValue: 1,
+      value: 1,
     );
     final firstSync = _shown == null;
     final wasHidden = !(_shown ?? false) && !presence.isAnimating;
-    presence.updateMotion(look.motion);
-    roll.updateMotion(look.motion);
+    presence.motion = look.motion;
+    roll.motion = look.motion;
 
     final text = widget._text;
     if (visible || firstSync) {
@@ -434,7 +434,7 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
       if (reduced) {
         presence.value = visible ? 1 : 0;
       } else {
-        presence.animateTo(visible ? 1 : 0);
+        presence.moveTo(visible ? 1 : 0);
       }
     } else if (reduced && presence.isAnimating) {
       presence.value = visible ? 1 : 0;
@@ -443,18 +443,18 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
 
     final size = _size = look.size(_to);
     final width = size.width;
-    final widthController = _width ??= SingleMotionController(
+    final widthController = _width ??= MotionController(
       motion: look.motion,
       vsync: this,
-      initialValue: width,
+      value: width,
     );
-    widthController.updateMotion(look.motion);
+    widthController.motion = look.motion;
     if (reduced || wasHidden) {
       if (widthController.isAnimating || widthController.value != width) {
         widthController.value = width;
       }
     } else if (_widthTarget != width) {
-      widthController.animateTo(width);
+      widthController.moveTo(width);
     }
     _widthTarget = width;
   }
@@ -478,7 +478,7 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
       _to = text;
       _toCount = count;
       _direction = direction;
-      roll.animateTo(1, from: 0);
+      roll.moveTo(1, from: 0);
       return;
     }
     final v = roll.value;
@@ -490,7 +490,7 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
       _to = text;
       _toCount = count;
       _direction = direction;
-      roll.animateTo(1, from: 1 - v, withVelocity: -velocity);
+      roll.moveTo(1, from: 1 - v, velocity: -velocity);
     } else if (v < 0.5) {
       // The incoming text is still mostly out of view: swap it.
       _to = text;
@@ -501,11 +501,11 @@ class _BottomBarBadgeState extends State<BottomBarBadge>
       _from = _to;
       _to = text;
       _toCount = count;
-      roll.animateTo(1, from: v - 1);
+      roll.moveTo(1, from: v - 1);
     }
   }
 
-  static double _settled(SingleMotionController controller, double target) =>
+  static double _settled(MotionController controller, double target) =>
       controller.isAnimating ? controller.value : target;
 
   @override
