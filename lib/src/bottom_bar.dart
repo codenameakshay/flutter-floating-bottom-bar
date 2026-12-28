@@ -4,7 +4,6 @@ import 'package:flutter/gestures.dart' show kMinFlingVelocity;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import 'bottom_bar_controller.dart';
 import 'bottom_bar_localizations.dart';
@@ -17,11 +16,11 @@ import 'internal/item_theme_scope.dart';
 import 'internal/minimize.dart';
 import 'config/bottom_bar_layout.dart';
 import 'config/bottom_bar_motion.dart';
+import 'internal/motion_controller.dart';
 import 'internal/reduce_motion.dart';
 import 'config/bottom_bar_scroll_behavior.dart';
 import 'internal/scroll_notification_dispatcher.dart';
 import 'internal/size_observer.dart';
-import 'internal/update_motion.dart';
 import 'internal/bottom_bar_action.dart';
 import 'internal/visibility_animator.dart';
 import 'widgets/bottom_bar_accessory.dart';
@@ -299,11 +298,11 @@ class BottomBar extends StatefulWidget {
 class _BottomBarState extends State<BottomBar>
     with TickerProviderStateMixin
     implements BottomBarBindingForController, BottomBarVisibilityBinding {
-  late BoundedSingleMotionController _motionController;
+  late MotionController _motionController;
 
   /// 0 paints [BottomBarThemeData.surface], 1 paints
   /// [BottomBarThemeData.scrollEdgeSurface].
-  late BoundedSingleMotionController _edgeController;
+  late MotionController _edgeController;
   late ScrollNotificationDispatcher _dispatcher;
   late BottomBarMotion _motion;
   late BottomBarScrollBehavior _scrollBehavior;
@@ -344,7 +343,7 @@ class _BottomBarState extends State<BottomBar>
   bool _goPending = false;
 
   /// 0 is the full bar, 1 the compact pill.
-  late BoundedSingleMotionController _minimizeController;
+  late MotionController _minimizeController;
   final GlobalKey _minimizeHostKey = GlobalKey();
 
   /// Holds no focus itself; tells whether focus is inside the full bar.
@@ -396,20 +395,17 @@ class _BottomBarState extends State<BottomBar>
     _motion = _effectiveMotion(theme);
     _scrollBehavior = _effectiveScrollBehavior(theme);
 
-    _motionController = BoundedSingleMotionController(
+    _motionController = MotionController(
       motion: _motion.resolveMotion(),
       vsync: this,
-      initialValue: 1,
+      value: 1,
     );
-    _edgeController = BoundedSingleMotionController(
+    _edgeController = MotionController(
       motion: _motion.resolveMotion(),
       vsync: this,
     );
     _minimizeController =
-        BoundedSingleMotionController(
-            motion: _motion.resolveMotion(),
-            vsync: this,
-          )
+        MotionController(motion: _motion.resolveMotion(), vsync: this)
           ..addStatusListener(_handleMinimizeStatus)
           ..addListener(_syncAccessoryPlacement);
 
@@ -468,10 +464,11 @@ class _BottomBarState extends State<BottomBar>
     final newMotion = _effectiveMotion(theme);
     final newScroll = _effectiveScrollBehavior(theme);
 
-    if (_motion != newMotion) {
-      _motionController.updateMotion(newMotion.resolveMotion());
-      _edgeController.updateMotion(newMotion.resolveMotion());
-      _minimizeController.updateMotion(newMotion.resolveMotion());
+    if (!identical(_motion, newMotion)) {
+      final resolved = newMotion.resolveMotion();
+      _motionController.motion = resolved;
+      _edgeController.motion = resolved;
+      _minimizeController.motion = resolved;
     }
 
     if (_scrollBehavior != newScroll) {
@@ -1068,7 +1065,7 @@ class _BottomBarState extends State<BottomBar>
   /// Springs [controller] to [target] from wherever it is, so a change
   /// mid-flight turns around smoothly. Reduced motion snaps.
   void _animate(
-    BoundedSingleMotionController controller,
+    MotionController controller,
     double target, {
     double? velocity,
   }) {
@@ -1078,7 +1075,7 @@ class _BottomBarState extends State<BottomBar>
       controller.value = target;
       return;
     }
-    controller.animateTo(target, forward: target == 1, withVelocity: velocity);
+    controller.moveTo(target, velocity: velocity);
   }
 
   // -- scroll edge -----------------------------------------------------------
@@ -1145,7 +1142,7 @@ class _BottomBarState extends State<BottomBar>
       }
       return;
     }
-    if (changed) _edgeController.animateTo(target, forward: atEdge);
+    if (changed) _edgeController.moveTo(target);
   }
 
   /// Whether no content of [position]'s list reaches under the bar. Inside a

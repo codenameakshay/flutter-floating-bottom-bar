@@ -153,7 +153,7 @@ Remove the old package with `flutter pub remove google_nav_bar`.
 | `tabShadow` | No equivalent. The closest is `BottomBarIndicator.builder`, which draws your own `BoxShadow`. |
 | `haptic` | `BottomBarItemThemeData.haptics` (since 3.1.0), set to `BottomBarHaptics.selectionClick` or `BottomBarHaptics.none`. It is bar-wide, not per tab. |
 | `tabBackgroundGradient` | No equivalent. The closest is `BottomBarIndicator.builder`, which can paint a `Gradient`. |
-| `mainAxisAlignment` | `BottomBarItems.mainAxisAlignment` (since 3.3.0; `spacing` is deprecated until 4.0). The default is `spaceAround`, not `spaceBetween`. Items in a bounded row already share the width equally, so it changes little there. |
+| `mainAxisAlignment` | `BottomBarItems.mainAxisAlignment` (since 3.3.0; `spacing` before that). The default is `spaceAround`, not `spaceBetween`. Items in a bounded row already share the width equally, so it changes little there. |
 | `style` | `BottomBarItemThemeData.sideLabelBreakpoint` (since 3.3.0). Null (the default) keeps labels under icons, as with `GnavStyle.oldSchool`. Set `0` to put labels beside icons at every width, though every tab keeps the same width. |
 | `textSize` | `fontSize` in `BottomBarItemThemeData.labelStyle` (since 3.1.0) |
 | `GButton.icon` | `BottomBarItem.icon`, which takes a widget such as `Icon(Icons.home)` |

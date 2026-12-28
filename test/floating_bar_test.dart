@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/semantics.dart';
 import 'helpers/tooltip_finder.dart';
-import 'package:motor/motor.dart' as motor;
 
 void main() {
   Widget buildHarness({
@@ -387,7 +386,7 @@ void main() {
     expect(fade.opacity.value, greaterThan(0.1));
   });
 
-  testWidgets('theme-provided Motor motion updates the controller', (
+  testWidgets('theme-provided custom motion updates the controller', (
     tester,
   ) async {
     final controller = BottomBarController();
@@ -410,15 +409,15 @@ void main() {
 
     await tester.pumpWidget(
       appWithMotion(
-        const BottomBarMotion.motor(motor.Motion.linear(Duration(seconds: 1))),
+        const BottomBarMotion.custom(Motion.linear(Duration(seconds: 1))),
       ),
     );
     await tester.pumpAndSettle();
 
     await tester.pumpWidget(
       appWithMotion(
-        const BottomBarMotion.motor(
-          motor.Motion.linear(Duration(milliseconds: 100)),
+        const BottomBarMotion.custom(
+          Motion.linear(Duration(milliseconds: 100)),
         ),
       ),
     );

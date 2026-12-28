@@ -2,8 +2,8 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
+import '../motion.dart';
 import 'bottom_bar_badge.dart';
 import 'bottom_bar_center_action_theme.dart';
 import 'bottom_bar_indicator.dart';

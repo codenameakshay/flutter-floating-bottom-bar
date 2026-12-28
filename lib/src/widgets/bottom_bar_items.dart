@@ -4,13 +4,13 @@ import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import '../internal/bottom_bar_item_height.dart';
 import '../internal/haptics.dart';
 import '../internal/item_theme_scope.dart';
 import '../internal/reduce_motion.dart';
 import '../internal/tab_position.dart';
+import '../motion.dart';
 import 'bottom_bar_center_action.dart';
 import 'bottom_bar_indicator.dart';
 import 'bottom_bar_item_theme.dart';
@@ -85,11 +85,6 @@ class BottomBarItems extends StatelessWidget {
   const BottomBarItems({
     super.key,
     required this.children,
-    @Deprecated(
-      'Use mainAxisAlignment instead. It takes the same values. '
-      'spacing will be removed in 4.0.',
-    )
-    MainAxisAlignment spacing = MainAxisAlignment.spaceAround,
     MainAxisAlignment? mainAxisAlignment,
     this._labelBehavior,
     this.selectedIndex,
@@ -102,7 +97,7 @@ class BottomBarItems extends StatelessWidget {
     this.dragToSelect = false,
     this.centerAction,
     this.direction = Axis.horizontal,
-  }) : mainAxisAlignment = mainAxisAlignment ?? spacing;
+  }) : mainAxisAlignment = mainAxisAlignment ?? MainAxisAlignment.spaceAround;
 
   /// The widgets to display in the row — typically [BottomBarItem] instances.
   final List<Widget> children;
@@ -116,13 +111,6 @@ class BottomBarItems extends StatelessWidget {
   /// items closer together, make the bar narrower with
   /// [BottomBarLayout.maxWidth].
   final MainAxisAlignment mainAxisAlignment;
-
-  /// The old name of [mainAxisAlignment].
-  @Deprecated(
-    'Use mainAxisAlignment instead. It takes the same values. '
-    'spacing will be removed in 4.0.',
-  )
-  MainAxisAlignment get spacing => mainAxisAlignment;
 
   /// The label behavior configured for this row, or
   /// [BottomBarLabelBehavior.alwaysShow] if the constructor argument was
@@ -250,9 +238,7 @@ class BottomBarItems extends StatelessWidget {
     }
     Widget row(List<Widget> rowChildren, {bool reveal = false}) {
       final row = Row(
-        // A subclass may still override the old getter.
-        // ignore: deprecated_member_use_from_same_package
-        mainAxisAlignment: spacing,
+        mainAxisAlignment: mainAxisAlignment,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: rowChildren,
       );

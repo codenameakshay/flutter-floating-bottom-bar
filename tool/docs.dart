@@ -81,6 +81,7 @@ const _menu = <String, List<(String, String)>>{
       'migrate/animated-bottom-navigation-bar',
       'animated_bottom_navigation_bar',
     ),
+    ('migrate/from-v3', 'Version 3.x'),
     ('migrate/from-v1', 'Version 1.x'),
   ],
   'Reference': [('api', 'API tables'), ('claude-skill', 'Claude skill')],

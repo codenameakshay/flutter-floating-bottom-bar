@@ -6,7 +6,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart';
 
 import '../bottom_bar.dart';
 import '../bottom_bar_controller.dart';
@@ -18,6 +17,7 @@ import '../internal/bar_outline.dart';
 import '../internal/bar_surface.dart';
 import '../internal/minimize.dart';
 import '../internal/reduce_motion.dart';
+import '../motion.dart';
 import 'bottom_bar_adaptive.dart';
 import 'bottom_bar_surface.dart';
 

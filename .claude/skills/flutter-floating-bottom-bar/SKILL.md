@@ -1,11 +1,11 @@
 ---
 name: flutter-floating-bottom-bar
-description: Integrate, replace, migrate to, or debug the `flutter_floating_bottom_bar` Flutter package (3.x) — a floating bar above scrollable content that hides, minimizes or follows the finger on scroll. Use this skill whenever the user mentions floating bottom bars, hide-on-scroll bars, an iOS 26 or liquid-glass tab bar, a Material 3 Expressive navigation bar or toolbar, a mini player above the tabs, a notched or centre button, tab badges, a navigation rail that turns into a bottom bar, or replacing `BottomNavigationBar` / `NavigationBar` / `BottomAppBar` or a nav-bar package (salomon, google_nav_bar, convex, persistent_bottom_nav_bar_v2, animated_bottom_navigation_bar). Also use it to upgrade from v1.x or v2.x, and to fix glitches (jumpy springs, content behind the bar, wrong colours, NestedScrollView, custom transitions, notch, double-attached controllers). Trigger even when the user does not say "flutter_floating_bottom_bar" by name — phrases like "I want a floating tab bar", "make my bottom bar hide on scroll", "iOS-style bottom navigation", or pasting a `BottomNavigationBar` and asking to "make it nicer" all qualify.
+description: Integrate, replace, migrate to, or debug the `flutter_floating_bottom_bar` Flutter package (4.x) — a floating bar above scrollable content that hides, minimizes or follows the finger on scroll. Use this skill whenever the user mentions floating bottom bars, hide-on-scroll bars, an iOS 26 or liquid-glass tab bar, a Material 3 Expressive navigation bar or toolbar, a mini player above the tabs, a notched or centre button, tab badges, a navigation rail that turns into a bottom bar, or replacing `BottomNavigationBar` / `NavigationBar` / `BottomAppBar` or a nav-bar package (salomon, google_nav_bar, convex, persistent_bottom_nav_bar_v2, animated_bottom_navigation_bar). Also use it to upgrade from v1.x, v2.x or v3.x, and to fix glitches (jumpy springs, content behind the bar, wrong colours, NestedScrollView, custom transitions, notch, double-attached controllers). Trigger even when the user does not say "flutter_floating_bottom_bar" by name — phrases like "I want a floating tab bar", "make my bottom bar hide on scroll", "iOS-style bottom navigation", or pasting a `BottomNavigationBar` and asking to "make it nicer" all qualify.
 ---
 
 # flutter_floating_bottom_bar integration & migration
 
-`flutter_floating_bottom_bar` (3.3) is a Flutter package that floats any widget — `TabBar`, search bar, custom `Row`, `BottomBarItems` — above scrollable content and reacts to scroll notifications automatically. No `ScrollController` plumbing required.
+`flutter_floating_bottom_bar` (4.0) is a Flutter package that floats any widget — `TabBar`, search bar, custom `Row`, `BottomBarItems` — above scrollable content and reacts to scroll notifications automatically. No `ScrollController` plumbing required.
 
 You're being invoked because the user wants to **integrate it into their app**, **replace an existing bottom bar**, **migrate from an older version**, **dial in motion that feels great**, or **fix a glitch**. Your job is to do the work end-to-end: read what they have, plan the change, apply it, and verify it analyses cleanly. Don't ask the user to write the code themselves — that's what they invoked you for.
 
@@ -36,7 +36,7 @@ Read what's actually in the user's project before touching anything.
 - **The page that hosts the bar** — find the scrollable (`ListView`, `CustomScrollView`, `NestedScrollView`, `TabBarView`, `PageView`+inner scrollables). The new `BottomBar` will wrap this scrollable as its `body`.
 - **Theme signals** — `MaterialApp.theme`, `useMaterial3`, custom `ThemeData`. These drive your preset + theme choice.
 - **The Material import** — `flutter/material.dart` or `material_ui`. See rule 1.
-- **The package version in `pubspec.lock`** — some APIs need 3.1.0, 3.2.0 or 3.3.0. Eight APIs are `3.3.0`-only (not in `3.2.0`): `BottomBarThemeData.material3Flexible()`, `BottomBarThemeData.material3Toolbar()`, `BottomBarItemThemeData.sideLabelBreakpoint`, `BottomBarItemThemeData.sideLabelPadding`, `BottomBarItems.mainAxisAlignment`, `BottomBarThemeData.copyWith(clearSurface:, clearScrollEdgeSurface:)`, and `BottomBarMotion.copyWith(clearTransitionBuilder:)`. Check `pubspec.lock` and do not emit those in an app pinned to `3.2.0` unless upgrading to `3.3.0` (run `flutter pub upgrade flutter_floating_bottom_bar` if older).
+- **The package version in `pubspec.lock`** — 4.0.0 renamed `BottomBarMotion.motor`, `BottomBarMotionMode.motor` and `motorMotion` to `custom` / `customMotion`, and removed `BottomBarItems.spacing`, `Motion.needsSettle`, `Motion.unboundedWillSettle` and `package:motor`. On 3.x, keep the `motor` names (and override `needsSettle` and `unboundedWillSettle` in a custom `Motion`), or upgrade with the [3.x guide](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v3/). Some APIs need 3.1.0, 3.2.0 or 3.3.0. Eight APIs are `3.3.0`-only (not in `3.2.0`): `BottomBarThemeData.material3Flexible()`, `BottomBarThemeData.material3Toolbar()`, `BottomBarItemThemeData.sideLabelBreakpoint`, `BottomBarItemThemeData.sideLabelPadding`, `BottomBarItems.mainAxisAlignment`, `BottomBarThemeData.copyWith(clearSurface:, clearScrollEdgeSurface:)`, and `BottomBarMotion.copyWith(clearTransitionBuilder:)`. Check `pubspec.lock` and do not emit those in an app pinned to `3.2.0` unless upgrading (run `flutter pub add flutter_floating_bottom_bar:^4.0.0`).
 
 If the user pasted a snippet rather than pointing at a file, work from the snippet — but mention what you'd want to see (their `pubspec.yaml`, the surrounding scaffold) if it would change the answer.
 
@@ -88,7 +88,8 @@ Reference files live alongside this `SKILL.md` under `references/`. Read them on
 | Need full API surface (every parameter on `BottomBar`, `BottomBarLayout`, `BottomBarMotion`, etc.) | [references/api-reference.md](references/api-reference.md) |
 | Replacing any existing bar (Material `BottomNavigationBar`/`NavigationBar`/`BottomAppBar`, hand-rolled, third-party) | [references/replacing-bars.md](references/replacing-bars.md) |
 | Migrating from v1.x | [references/migration-v1-to-v2.md](references/migration-v1-to-v2.md) |
-| Picking motion (Cupertino preset, curved, raw Motor) and transition (slide/fade/scale/slideAndFade/custom) | [references/motion-recipes.md](references/motion-recipes.md) |
+| Upgrading from 3.x to 4.0 | [3.x upgrade guide](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v3/) |
+| Picking motion (Cupertino preset, curved, any `Motion`) and transition (slide/fade/scale/slideAndFade/custom) | [references/motion-recipes.md](references/motion-recipes.md) |
 | Debugging glitches (NestedScrollView, content clipping, FAB notch, custom transition overshoot, controller errors) | [references/common-glitches.md](references/common-glitches.md) |
 
 ## Defaults this skill prefers
@@ -127,10 +128,10 @@ Don't pad with explanations they didn't ask for. The user wants the change to la
 - **Don't** pass a `ScrollController` to `BottomBar` itself. It doesn't accept one. The bar listens to `ScrollNotification` from any descendant scrollable.
 - **Don't** keep v1 `barColor` alongside `theme:` / `BottomBarThemeData`. The v1 fields are gone, with no shim.
 - **Don't** wrap `BottomBarItems` in a `Padding` when the bar minimizes. The bar then has no pill and hides. Presets already pad their items.
-- **Don't** add `motor` to the app. `Motion` is exported, and 3.x stays on `motor ^1.1.0`.
+- **Don't** add or import `package:motor` for bar motions. On 3.x this package re-exports them, and since 4.0.0 they are this package's own so a `Motion` from `motor` does not fit.
 - **Don't** give a `BottomBar` with a `Positioned` body unbounded height. It needs a bounded host, such as `Scaffold.body`.
 - **Don't** call `setState` inside `onVisibilityChanged` to drive the bar's visibility — that creates a feedback loop. Use a `BottomBarController` if you need imperative control.
-- **Don't** reach for `BottomBarMotion.motor(...)` unless the user explicitly wants a Motor motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
+- **Don't** reach for `BottomBarMotion.custom(...)` (`BottomBarMotion.motor(...)` on 3.x) unless the user explicitly wants a motion the built-in Cupertino presets or curved mode don't cover. Cupertino + curved cover ~95% of cases.
 - **Don't** invent parameters that don't exist. The API reference is the source of truth — if a field isn't there, it isn't a thing.
 
 ## Quick reference: the smallest useful integration

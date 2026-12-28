@@ -185,7 +185,10 @@ differences in behaviour:
 [`salomon_bottom_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/salomon-bottom-bar/),
 [`persistent_bottom_nav_bar_v2`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/persistent-bottom-nav-bar-v2/)
 and [`animated_bottom_navigation_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/).
-For [version 1.x of this package](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v1/),
+
+Already on this package? The
+[3.x guide](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v3/) lists the few names
+that changed in 4.0. For [version 1.x](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v1/),
 there is a parameter mapping table.
 
 ## Claude Code skill
@@ -240,7 +243,6 @@ scrollable is eligible, it still shows the bar.
 | `centerAction` | `BottomBarCenterAction?` | `null` | See [Centre action](#centre-action). |
 | `direction` | `Axis` | `Axis.horizontal` | `Axis.vertical` stacks the items, as in a rail. |
 | `mainAxisAlignment` | `MainAxisAlignment` | `spaceAround` | The row's alignment. Items inside a bar share its full width, so it rarely shows. |
-| `spacing` | `MainAxisAlignment` | `spaceAround` | Deprecated. The old name of `mainAxisAlignment`, removed in 4.0. |
 
 `onSelected`, `onReselected`, `onLongPressed`, `scrollToStartOnReselect`,
 `dragToSelect`, `indicator` and `indicatorMotion` do nothing while
@@ -298,12 +300,12 @@ For any other field, pass the value that means off, such as
 | Field | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `mode` | `BottomBarMotionMode` | `cupertino` | `BottomBarMotion()` defaults to Cupertino spring mode. |
-| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in curved and motor modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
+| `duration` | `Duration` | `500ms` in Cupertino mode, `240ms` in the other modes | Estimated spring duration in Cupertino mode; curve duration and scroll-to-boundary animation timing otherwise. |
 | `curve` | `Curve` | `Curves.easeOutCubic` | Used by curved motion and controller boundary scrolling. |
 | `cupertinoPreset` | `BottomBarCupertinoMotion` | `snappy` | Default Cupertino preset. |
 | `extraBounce` | `double` | `0` | Bounce added to the Cupertino preset, such as `0.04`. |
 | `snapToEnd` | `bool` | `true` | Lands a Cupertino spring exactly on its target when it settles. |
-| `motorMotion` | `Motion?` | `null` | The motion passed to `BottomBarMotion.motor()`. |
+| `customMotion` | `Motion?` | `null` | The motion passed to `BottomBarMotion.custom()`. |
 | `transition` | `BottomBarTransition` | `slide` | Built-in transition when `transitionBuilder` is null. |
 | `transitionBuilder` | `Widget Function(BuildContext, Animation<double>, Widget)?` | `null` | Overrides the enum. Must preserve layout footprint and stay paint-only. |
 | `slideStart` | `Offset` | `Offset(0, 2)` | Hidden offset in bar sizes. For `slide`, measured from the owning `BottomBar` edge the bar slides toward, so `Offset(0, 1)` just hides the bar. For `slideAndFade`, measured from the bar's resting position. |

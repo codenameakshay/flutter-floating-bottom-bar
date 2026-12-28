@@ -1,9 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_floating_bottom_bar/flutter_floating_bottom_bar.dart';
-import 'package:flutter_floating_bottom_bar/src/internal/update_motion.dart';
+import 'package:flutter_floating_bottom_bar/src/internal/motion_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:motor/motor.dart' show SingleMotionController;
 
 const _duration = Duration(milliseconds: 400);
 const _frame = Duration(milliseconds: 50);
@@ -174,14 +173,14 @@ void main() {
   testWidgets('a spring that only starts to snap still replaces the old one', (
     tester,
   ) async {
-    final controller = SingleMotionController(
+    final controller = MotionController(
       motion: const CupertinoMotion.smooth(),
       vsync: tester,
     );
     addTearDown(controller.dispose);
 
-    controller.animateTo(1);
-    controller.updateMotion(const CupertinoMotion.smooth(snapToEnd: true));
+    controller.moveTo(1);
+    controller.motion = const CupertinoMotion.smooth(snapToEnd: true);
     controller.stop(canceled: true);
 
     expect((controller.motion as SpringMotion).snapToEnd, isTrue);
@@ -328,17 +327,273 @@ void main() {
     tester,
   ) async {
     const motion = CupertinoMotion.smooth();
-    final controller = SingleMotionController(motion: motion, vsync: tester);
+    final controller = MotionController(motion: motion, vsync: tester);
     addTearDown(controller.dispose);
 
-    controller.updateMotion(const _OwnMotion());
+    controller.motion = const _OwnMotion();
 
     expect(motion == const _OwnMotion(), isTrue);
     expect(controller.motion, isA<_OwnMotion>());
   });
+
+  testWidgets('a zero-duration spring rebuilds in a non-const item theme', (
+    tester,
+  ) async {
+    const zero = CupertinoMotion(duration: Duration.zero);
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          theme: BottomBarThemeData(
+            items: BottomBarItemThemeData(motion: zero),
+          ),
+          body: const SizedBox.expand(),
+          child: BottomBarItem(
+            icon: const Icon(Icons.home),
+            label: const Text('Home'),
+            onTap: () {},
+          ),
+        ),
+      ),
+    );
+    rebuild();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a zero-duration spring builds on an indicator while at rest', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          body: const SizedBox.expand(),
+          child: BottomBarItems(
+            selectedIndex: 0,
+            onSelected: (_) {},
+            indicatorMotion: const CupertinoMotion(duration: Duration.zero),
+            children: const [
+              BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+              BottomBarItem(icon: Icon(Icons.search), label: Text('Search')),
+            ],
+          ),
+        ),
+      ),
+    );
+    rebuild();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'an indicator at rest takes a motion subclass that compares equal',
+    (tester) async {
+      var index = 0;
+      var calls = 0;
+      Motion motion = const CupertinoMotion.smooth();
+
+      await tester.pumpWidget(
+        app(
+          (_) => BottomBar(
+            body: const SizedBox.expand(),
+            child: BottomBarItems(
+              selectedIndex: index,
+              onSelected: (_) {},
+              indicator: const BottomBarIndicator.pill(),
+              indicatorMotion: motion,
+              children: const [
+                BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+                BottomBarItem(icon: Icon(Icons.search), label: Text('Search')),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      setState(() => motion = _CountingMotion(() => calls++));
+      await tester.pump();
+
+      setState(() => index = 1);
+      await tester.pumpAndSettle();
+
+      expect(calls, greaterThan(0));
+    },
+  );
+
+  testWidgets('a rebuild does not restart a moving indicator', (tester) async {
+    var index = 0;
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          body: const SizedBox.expand(),
+          child: BottomBarItems(
+            selectedIndex: index,
+            onSelected: (_) {},
+            indicator: const BottomBarIndicator.pill(),
+            indicatorMotion: _curve(),
+            children: const [
+              BottomBarItem(icon: Icon(Icons.home), label: Text('Home')),
+              BottomBarItem(icon: Icon(Icons.search), label: Text('Search')),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    setState(() => index = 1);
+    await _rebuildThroughMotion(tester, rebuild);
+  });
+
+  testWidgets('a zero-duration spring rebuilds on a switcher while at rest', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          body: const SizedBox.expand(),
+          child: BottomBarSwitcher(
+            motion: CupertinoMotion(duration: Duration.zero),
+            child: const SizedBox(height: 56),
+          ),
+        ),
+      ),
+    );
+    rebuild();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'a switcher at rest takes a motion subclass that compares equal',
+    (tester) async {
+      var wide = false;
+      var calls = 0;
+      Motion motion = const CupertinoMotion.smooth();
+
+      await tester.pumpWidget(
+        app(
+          (_) => BottomBar(
+            body: const SizedBox.expand(),
+            child: BottomBarSwitcher(
+              motion: motion,
+              child: wide
+                  ? const SizedBox(key: ValueKey('b'), height: 80)
+                  : const SizedBox(key: ValueKey('a'), height: 48),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      setState(() => motion = _CountingMotion(() => calls++));
+      await tester.pump();
+
+      setState(() => wide = true);
+      await tester.pumpAndSettle();
+
+      // Outgoing presence, incoming presence, and height morph.
+      expect(calls, 3);
+    },
+  );
+
+  testWidgets('a rebuild does not restart a switcher morph', (tester) async {
+    var tall = false;
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          body: const SizedBox.expand(),
+          child: BottomBarSwitcher(
+            motion: _curve(),
+            child: tall
+                ? const SizedBox(key: ValueKey('b'), height: 80)
+                : const SizedBox(key: ValueKey('a'), height: 48),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    setState(() => tall = true);
+    await _rebuildThroughMotion(tester, rebuild);
+  });
+
+  testWidgets('a zero-duration custom spring rebuilds on a bar while at rest', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        (_) => BottomBar(
+          motion: BottomBarMotion.custom(
+            CupertinoMotion(duration: Duration.zero),
+          ),
+          body: const SizedBox.expand(),
+          child: const SizedBox(height: 56),
+        ),
+      ),
+    );
+    rebuild();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'a bar at rest takes a custom motion subclass that compares equal',
+    (tester) async {
+      final controller = BottomBarController();
+      addTearDown(controller.dispose);
+      var calls = 0;
+      BottomBarMotion motion = const BottomBarMotion.custom(
+        CupertinoMotion.smooth(),
+      );
+
+      await tester.pumpWidget(
+        app(
+          (_) => BottomBar(
+            controller: controller,
+            motion: motion,
+            body: const SizedBox.expand(),
+            child: const SizedBox(height: 56),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      setState(
+        () => motion = BottomBarMotion.custom(_CountingMotion(() => calls++)),
+      );
+      await tester.pump();
+
+      controller.hide();
+      await tester.pumpAndSettle();
+
+      expect(calls, 1);
+    },
+  );
 }
 
 /// An app's own motion that inherits the spring equality.
 class _OwnMotion extends CupertinoMotion {
   const _OwnMotion() : super.smooth();
+}
+
+/// A motion subclass that inherits spring equality and counts simulations.
+class _CountingMotion extends CupertinoMotion {
+  const _CountingMotion(this.onSimulate) : super.smooth();
+
+  final VoidCallback onSimulate;
+
+  @override
+  Simulation createSimulation({
+    double start = 0,
+    double end = 1,
+    double velocity = 0,
+  }) {
+    onSimulate();
+    return super.createSimulation(start: start, end: end, velocity: velocity);
+  }
 }
