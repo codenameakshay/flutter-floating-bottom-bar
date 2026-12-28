@@ -1,6 +1,6 @@
 # Migrating from v1.x
 
-The API below is from v2.0 and is the same in 3.x. Go straight to `^3.3.0`. 3.x also needs Flutter 3.44, Dart 3.12, and `material_ui` (`flutter pub add material_ui`), importing Material from `package:material_ui/material_ui.dart` in place of `package:flutter/material.dart`.
+The API below is from v2.0 and is the same in 4.x. Go straight to `^4.0.0`. It also needs Flutter 3.44, Dart 3.12, and `material_ui` (`flutter pub add material_ui`), importing Material from `package:material_ui/material_ui.dart` in place of `package:flutter/material.dart`.
 
 v2.0 is a major release. **No compatibility shim ships with v2** — every v1 call site needs an explicit migration. This file is the precise mapping.
 

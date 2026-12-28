@@ -1,6 +1,9 @@
 ## Unreleased
 
-For 4.0.0.
+## 4.0.0
+
+The [upgrade guide](docs/migrate/from-v3.md) lists what to change. Most apps
+need no change.
 
 ### Breaking
 
@@ -16,6 +19,9 @@ For 4.0.0.
   `BottomBarMotionMode.motor` to `BottomBarMotionMode.custom`, and the
   `motorMotion` field and `copyWith` argument to `customMotion`. They work as
   before.
+
+- Remove `BottomBarItems.spacing`, which 3.3.0 deprecated. Use
+  `mainAxisAlignment`, which takes the same values.
 
 - Your own subclass of `Motion` needs only `createSimulation`. The
   `needsSettle` and `unboundedWillSettle` getters are gone.

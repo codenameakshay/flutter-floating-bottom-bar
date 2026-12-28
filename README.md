@@ -185,7 +185,10 @@ differences in behaviour:
 [`salomon_bottom_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/salomon-bottom-bar/),
 [`persistent_bottom_nav_bar_v2`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/persistent-bottom-nav-bar-v2/)
 and [`animated_bottom_navigation_bar`](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/animated-bottom-navigation-bar/).
-For [version 1.x of this package](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v1/),
+
+Already on this package? The
+[3.x guide](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v3/) lists the few names
+that changed in 4.0. For [version 1.x](https://codenameakshay.github.io/flutter-floating-bottom-bar/docs/migrate/from-v1/),
 there is a parameter mapping table.
 
 ## Claude Code skill
@@ -240,7 +243,6 @@ scrollable is eligible, it still shows the bar.
 | `centerAction` | `BottomBarCenterAction?` | `null` | See [Centre action](#centre-action). |
 | `direction` | `Axis` | `Axis.horizontal` | `Axis.vertical` stacks the items, as in a rail. |
 | `mainAxisAlignment` | `MainAxisAlignment` | `spaceAround` | The row's alignment. Items inside a bar share its full width, so it rarely shows. |
-| `spacing` | `MainAxisAlignment` | `spaceAround` | Deprecated. The old name of `mainAxisAlignment`, removed in 4.0. |
 
 `onSelected`, `onReselected`, `onLongPressed`, `scrollToStartOnReselect`,
 `dragToSelect`, `indicator` and `indicatorMotion` do nothing while

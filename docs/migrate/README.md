@@ -2,8 +2,9 @@
 
 The seven guides for other bars move one bottom bar to
 `flutter_floating_bottom_bar`, with before and after code, a property map and
-a list of behaviour differences. [from-v1.md](from-v1.md) is a v1.x-to-v2.x
-parameter mapping table.
+a list of behaviour differences. The last two are for older versions of this
+package: [from-v3.md](from-v3.md) lists what changed in 4.0, and
+[from-v1.md](from-v1.md) maps the v1.x parameters to v2.x.
 
 | From | Guide | Live demo |
 | --- | --- | --- |
@@ -14,6 +15,7 @@ parameter mapping table.
 | `salomon_bottom_bar` | [salomon-bottom-bar.md](salomon-bottom-bar.md) | [item-theme](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/item-theme) |
 | `persistent_bottom_nav_bar_v2` | [persistent-bottom-nav-bar-v2.md](persistent-bottom-nav-bar-v2.md) | [go-router-shell](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/go-router-shell) |
 | `animated_bottom_navigation_bar` | [animated-bottom-navigation-bar.md](animated-bottom-navigation-bar.md) | [center-action](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/center-action) |
+| `flutter_floating_bottom_bar` 3.x | [from-v3.md](from-v3.md) | [presets](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/presets) |
 | `flutter_floating_bottom_bar` 1.x | [from-v1.md](from-v1.md) | [minimal-api](https://codenameakshay.github.io/flutter-floating-bottom-bar/#/minimal-api) |
 
 ## Before you start

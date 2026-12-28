@@ -1,6 +1,6 @@
 # API reference
 
-Compact reference for `flutter_floating_bottom_bar` 3.3. For a class that is not here, read its dartdoc on [pub.dev](https://pub.dev/documentation/flutter_floating_bottom_bar/latest/) or its source in the pub cache. Do not guess a parameter. [features.md](features.md) has code for each feature.
+Compact reference for `flutter_floating_bottom_bar` 4.0. For a class that is not here, read its dartdoc on [pub.dev](https://pub.dev/documentation/flutter_floating_bottom_bar/latest/) or its source in the pub cache. Do not guess a parameter. [features.md](features.md) has code for each feature.
 
 ## Table of contents
 
@@ -345,7 +345,7 @@ const BottomBarItem({
 
 const BottomBarItems({
   required List<Widget> children,
-  MainAxisAlignment? mainAxisAlignment, // (3.3.0+) spaceAround; `spacing` is its deprecated old name
+  MainAxisAlignment? mainAxisAlignment, // (3.3.0+) spaceAround; `spacing` before 3.3.0
   int? selectedIndex,
   ValueChanged<int>? onSelected,
   BottomBarIndicator? indicator,

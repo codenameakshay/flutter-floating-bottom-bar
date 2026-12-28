@@ -16,6 +16,7 @@ scroll and theme objects. The table lists each old name and its new place.
 No backward-compatibility shim ships with v2.
 
 Version 3.0.0 moved the package to `material_ui`. See the
-[3.0.0 notes](../../CHANGELOG.md#300).
+[3.0.0 notes](../../CHANGELOG.md#300). Version 4.0.0 changed a few names. See
+[Upgrade from version 3.x](from-v3.md).
 
 [All migration guides](README.md)
