@@ -1,4 +1,4 @@
-# Features of 3.x, with code that compiles
+# Features of 3.x and 4.x, with code that compiles
 
 Each sample is copied from a file that CI compiles. `index` is an `int` field in the page's `State`. `Feed` is the user's own page. `items` is a list of `BottomBarItem`s. Every section links a docs page with the details.
 

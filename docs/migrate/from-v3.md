@@ -13,15 +13,15 @@ It needs Flutter 3.44 and Dart 3.12, the same as 3.x. Are you on 2.x? Do the
 
 ## Names to change
 
-Your app needs a change only if you find one of these in it. The analyzer
-reports each one.
+Update any of these names that appear in your app. The analyzer reports each
+one.
 
 | 3.x | 4.0 |
 | --- | --- |
 | `BottomBarItems(spacing: ...)` and `BottomBarItems.spacing` | `mainAxisAlignment`, with the same values |
 | `BottomBarMotion.motor(...)` | `BottomBarMotion.custom(...)`, with the same arguments |
 | `BottomBarMotionMode.motor` | `BottomBarMotionMode.custom` |
-| `motorMotion`, the field and the `copyWith` argument | `customMotion` |
+| `BottomBarMotion.motorMotion` and `copyWith(motorMotion: ...)` | `customMotion` |
 
 `BottomBarItems.mainAxisAlignment` works in 3.3.0 too, so you can change that
 name before you upgrade.
@@ -37,18 +37,23 @@ constructors and defaults are the same.
   `Motion` from `motor` no longer fits.
 - `motor` has classes with the same names. In a file that uses both packages,
   import `motor` with a prefix: `import 'package:motor/motor.dart' as motor;`.
-- `NoMotion` and `TrimmedMotion` exist only in `motor`. Use `Motion.none()` for
-  the first one. The second one has no replacement here.
+- `NoMotion`, `TrimmedMotion` (with `.trimmed`, `.sliced` and `.segment`) and
+  `MotionCurve` (with `.toCurve` and `.toCurveWithVelocity`) exist only in
+  `motor`. Use `Motion.none()` for `NoMotion`. The others have no replacement
+  here.
 - If only the bar used `motor`, remove it with `flutter pub remove motor`. If
   your app uses it elsewhere, any version works now.
 
 ## If you wrote your own `Motion`
 
-Your subclass needs only `createSimulation`. Remove the overrides of
-`needsSettle` and `unboundedWillSettle`, which are gone.
+Your subclass needs only `createSimulation`. `Motion.needsSettle` and
+`Motion.unboundedWillSettle` are gone, so remove any overrides or reads of
+them.
 
 ## What moves differently
 
+- Two springs that differ only in `snapToEnd` are no longer equal, so a theme
+  that changes only `snapToEnd` now takes effect.
 - An animation that switches from a curve to a spring on its way no longer
   jumps ahead. A `CurvedMotion` reported four times its real speed.
 - A `transitionBuilder` gets an animation with the status `completed` when the
