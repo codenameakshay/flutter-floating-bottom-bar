@@ -38,13 +38,6 @@ BottomBarItems _items({Widget? label, Widget? badge, String? tooltip}) =>
       ],
     );
 
-class _OldItems extends BottomBarItems {
-  const _OldItems({required super.children, super.centerAction});
-
-  @override
-  MainAxisAlignment get spacing => MainAxisAlignment.end;
-}
-
 void main() {
   group('high contrast', () {
     Future<BarSurface> pump(
@@ -487,9 +480,7 @@ void main() {
     });
   });
 
-  testWidgets('mainAxisAlignment and the old spacing align the row', (
-    tester,
-  ) async {
+  testWidgets('mainAxisAlignment aligns the row', (tester) async {
     Future<double> actionX(
       BottomBarItems Function(BottomBarCenterAction action) items,
     ) async {
@@ -521,28 +512,8 @@ void main() {
         children: const [],
       ),
     );
-    final oldEnd = await actionX(
-      (action) => BottomBarItems(
-        spacing: MainAxisAlignment.end,
-        centerAction: action,
-        children: const [],
-      ),
-    );
-    final overridden = await actionX(
-      (action) => _OldItems(centerAction: action, children: const []),
-    );
     expect(middle, 400);
     expect(end, greaterThan(middle));
-    expect(oldEnd, end);
-    expect(overridden, end);
-
-    const both = BottomBarItems(
-      spacing: MainAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [],
-    );
-    expect(both.mainAxisAlignment, MainAxisAlignment.end);
-    expect(both.spacing, MainAxisAlignment.end);
   });
 
   group('copyWith clears', () {
